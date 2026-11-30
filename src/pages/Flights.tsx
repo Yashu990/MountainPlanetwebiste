@@ -28,7 +28,7 @@ export default function Flights() {
   return (
     <div className="-mb-24 bg-white pb-24">
       <h1 className="sr-only">Flight ticket booking in Nepal</h1>
-      <BookingWidget key={`${prefill.From ?? ''}-${prefill.To ?? ''}`} initial="flights" overlap={false} portal fixed heading="Flight Ticket Booking" prefill={prefill} title="Flight search" />
+      <BookingWidget key={`${prefill.From ?? ''}-${prefill.To ?? ''}`} initial="flights" overlap={false} portal fixed bg="/img/hero/tengboche-valley.jpg" heading="Flight Ticket Booking" prefill={prefill} title="Flight search" />
 
       <nav aria-label="Breadcrumb" className={`${wrap} mt-3 flex items-center gap-1.5 text-[15px]`}>
         <Link to="/" className="text-[#1A5FA8] hover:underline">Home</Link>

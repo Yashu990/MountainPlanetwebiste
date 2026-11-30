@@ -245,7 +245,7 @@ const inputCls = (bad = false) => `mt-1.5 h-12 w-full rounded-2xl border bg-whit
 
 type Phase = 'form' | 'searching' | 'results' | 'request';
 
-export default function BookingWidget({ initial = 'packages', overlap = true, prefill, title, portal = false, fixed = false, heading }: { initial?: ServiceId; overlap?: boolean; prefill?: Record<string, string>; title?: string; /** Compact travel-portal look used on the home page. */ portal?: boolean; /** Portal only: lock to one service (no service pills), as on a service page. */ fixed?: boolean; /** Portal only: faded title on the right of the band. */ heading?: string }) {
+export default function BookingWidget({ initial = 'packages', overlap = true, prefill, title, portal = false, fixed = false, heading, bg }: { initial?: ServiceId; overlap?: boolean; prefill?: Record<string, string>; title?: string; /** Compact travel-portal look used on the home page. */ portal?: boolean; /** Portal only: lock to one service (no service pills), as on a service page. */ fixed?: boolean; /** Portal only: faded title on the right of the band. */ heading?: string; /** Portal only: background photo behind the band. */ bg?: string }) {
   const [tab, setTab] = useState<ServiceId>(initial);
   // flights: one way or round trip (Return date only shows for round trips)
   const [trip, setTrip] = useState<'oneway' | 'round'>(prefill?.Return ? 'round' : 'oneway');
@@ -495,12 +495,19 @@ export default function BookingWidget({ initial = 'packages', overlap = true, pr
       <section aria-label={title ?? 'Search and enquire'} className="relative z-20">
         <datalist id="mp-places">{PLACES.map((p) => <option key={p} value={p} />)}</datalist>
         <datalist id="mp-airports">{AIRPORTS.map((p) => <option key={p} value={p} />)}</datalist>
-        <div className="bg-gradient-to-r from-[#1A5FA8] via-[#2A7FCC] to-[#45AFE6] pb-6 pt-4 sm:pb-7 sm:pt-5">
-          <div className="mx-auto w-full max-w-[1220px] px-3 sm:px-6">
-            {/* service choice: white pills on the blue band */}
-            <div className="flex items-center justify-between gap-4">
-              {fixed ? (
-                tab === 'flights' ? (
+        <div className={`relative overflow-hidden ${bg ? 'bg-[#0E3350] pb-10 pt-14 sm:pb-12 sm:pt-20' : 'bg-gradient-to-r from-[#1A5FA8] via-[#2A7FCC] to-[#45AFE6] pb-6 pt-4 sm:pb-7 sm:pt-5'}`}>
+          {bg && (
+            <>
+              <img src={bg} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+              {/* blue tint keeps the portal look and the white text readable */}
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0F4C8A]/85 via-[#1A5FA8]/55 to-[#2A86D6]/25" aria-hidden />
+              <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#0E3350]/60 to-transparent" aria-hidden />
+            </>
+          )}
+          <div className="relative mx-auto w-full max-w-[1220px] px-3 sm:px-6">
+            {(bg || heading || tab === 'flights') && <div className="flex items-center justify-between gap-4">
+              {/* the header already has the service tabs, so the band only shows the flights trip type */}
+              {tab === 'flights' ? (
                   <div role="radiogroup" aria-label="Trip type" className="flex gap-1.5 py-0.5">
                     {([['oneway', 'One Way'], ['round', 'Round Trip']] as const).map(([id, label]) => (
                       <button key={id} type="button" role="radio" aria-checked={trip === id}
@@ -510,26 +517,13 @@ export default function BookingWidget({ initial = 'packages', overlap = true, pr
                       </button>
                     ))}
                   </div>
-                ) : <span />
-              ) : (
-              <div role="tablist" aria-label="What would you like to plan?" className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5">
-                {TABS.map(({ id, label, icon: Icon }) => {
-                  const on = tab === id;
-                  return (
-                    <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={on} aria-controls="booking-panel" onClick={() => switchTab(id)}
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${on ? 'bg-white text-[#1A5FA8] shadow-sm' : 'text-white/90 hover:bg-white/15'}`}>
-                      <Icon className="h-4 w-4" /> {label}
-                    </button>
-                  );
-                })}
-              </div>
-              )}
-              <p className={`hidden shrink-0 text-[20px] font-bold text-white/55 ${fixed ? 'md:block' : 'xl:block'}`}>{heading ?? 'Plan Nepal with locals'}</p>
-            </div>
+              ) : <span />}
+              <p className={`hidden shrink-0 font-bold md:block ${bg ? 'text-[26px] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,.45)]' : 'text-[20px] text-white/55'}`}>{heading ?? 'Plan Nepal with locals'}</p>
+            </div>}
 
             {/* one white search bar: segments split by thin lines, big bold values, orange button on the end */}
-            <form id="booking-panel" role={fixed ? 'search' : 'tabpanel'} aria-labelledby={fixed ? undefined : `tab-${tab}`} aria-label={fixed ? (title ?? t.label) : undefined} noValidate onSubmit={submit}
-              className="mt-3.5 flex flex-col overflow-hidden rounded-xl bg-white shadow-[0_14px_34px_-12px_rgba(10,40,80,.55)] lg:flex-row">
+            <form id="booking-panel" role="search" aria-label={title ?? t.label} noValidate onSubmit={submit}
+              className={`flex flex-col overflow-hidden rounded-xl bg-white ${bg || heading || tab === 'flights' ? 'mt-3.5' : 'mt-1'} shadow-[0_14px_34px_-12px_rgba(10,40,80,.55)] lg:flex-row`}>
               <div className="grid flex-1 grid-cols-2 lg:flex lg:divide-x lg:divide-line">
                 {shownFields.map((f, i) => {
                   const err = errors[f.key];

@@ -43,7 +43,7 @@ export function PortalHero() {
 
       {/* tablets and desktop: the blue search band */}
       <div className="hidden md:block">
-        <BookingWidget overlap={false} portal />
+        <BookingWidget overlap={false} portal fixed bg="/img/hero/poonhill-panorama.jpg" heading="Holidays in Nepal, planned by locals" />
         {/* light strip of extra links under the band */}
         <nav aria-label="More ways to plan" className="border-b border-line bg-white">
           <ul className={`${wrap} no-scrollbar flex items-center gap-7 overflow-x-auto py-3`}>

@@ -18,9 +18,8 @@ export default function CarRentals() {
   useEffect(() => { document.title = 'Car Rentals & Transfers · Mountain Planet Nepal'; }, []);
   return (
     <div className="pb-8">
-      <PageHeader eyebrow="Car rentals & transport" title="Travel your way," accent="with a local driver." tone="bg-sky" img="/img/mustang.jpg" imgAlt="A road through the red cliffs of Mustang"
+      <PageHeader bg="/img/mustang.jpg" search={<BookingWidget initial="cars" overlap={false} portal title="Car rental enquiry" bare />} eyebrow="Car rentals & transport" title="Travel your way," accent="with a local driver." tone="bg-sky" img="/img/mustang.jpg" imgAlt="A road through the red cliffs of Mustang"
         text="Vehicles with experienced local drivers for airport transfers, sightseeing, trekking trailheads and long road trips across Nepal." />
-      <BookingWidget initial="cars" overlap={false} portal title="Car rental enquiry" />
 
       <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
         <SectionHead eyebrow="Our vehicles" tone="eyebrow-blue" title="Choose a" accent="vehicle" text="Every vehicle comes with a driver. Tell us your group size and route and we will confirm the right vehicle, availability and price." />

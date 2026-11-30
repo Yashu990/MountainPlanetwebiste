@@ -210,8 +210,8 @@ export function TalkToExpert({ expertImg = '/img/expert.png' }: { expertImg?: st
 
   return (
     <section aria-labelledby="expert-title" className="mt-14 overflow-hidden bg-[#FBEBD7] md:mt-20 md:pt-10">
-      <div className={`${wrap} grid items-center gap-6 md:grid-cols-2`}>
-        <div className="py-10 text-center md:pb-12 md:pt-2">
+      <div className={`${wrap} grid grid-cols-1 items-center gap-6 md:grid-cols-2`}>
+        <div className="min-w-0 py-10 text-center md:pb-12 md:pt-2">
           <h2 id="expert-title" className="text-[30px] font-bold tracking-tight text-[#2B2240] sm:text-[36px]">Talk to Our Expert</h2>
           <p className="mt-1 text-[16px] text-ink-soft">Our travel experts are just one call away.</p>
           {done ? (
@@ -224,7 +224,7 @@ export function TalkToExpert({ expertImg = '/img/expert.png' }: { expertImg?: st
               <div className={`mt-2.5 flex items-center overflow-hidden rounded-md border bg-white shadow-sm ${err ? 'border-red-500' : 'border-[#9A9AA5]'}`}>
                 <label className="relative flex shrink-0 items-center gap-1 pl-3 pr-1 text-[20px]">
                   <span aria-hidden>{flag}</span>
-                  <select aria-label="Country code" value={code} onChange={(e) => setCode(e.target.value)} className="w-auto cursor-pointer appearance-none border-0 bg-transparent !pr-5 text-[15px] text-ink outline-none [background-position:right_0_center]">
+                  <select aria-label="Country code" value={code} onChange={(e) => setCode(e.target.value)} className="w-[84px] cursor-pointer appearance-none truncate border-0 bg-transparent !pr-5 text-[15px] text-ink outline-none [background-position:right_0_center] sm:w-[120px]">
                     {CODES.map((c) => <option key={c.code} value={c.code}>{c.code} {c.name}</option>)}
                   </select>
                 </label>

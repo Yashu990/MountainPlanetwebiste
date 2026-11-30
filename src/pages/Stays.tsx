@@ -13,9 +13,8 @@ export default function Stays() {
   useEffect(() => { document.title = 'Hotels in Nepal: 3, 4 & 5 Star · Mountain Planet Nepal'; }, []);
   return (
     <div className="-mb-24 bg-white pb-24">
-      <PageHeader eyebrow="Hotels" title="Hotels in Nepal," accent="3, 4 & 5 star." crumbs={[{ label: 'Hotels' }]}
+      <PageHeader bg="/img/hero/phewa-lake.jpg" search={<BookingWidget initial="hotels" overlap={false} portal title="Hotel enquiry" bare />} eyebrow="Hotels" title="Hotels in Nepal," accent="3, 4 & 5 star." crumbs={[{ label: 'Hotels' }]}
         text="Luxury and boutique hotels, lakeside resorts, jungle lodges and family homestays. Tell us where and when, and our team sends current prices." />
-      <BookingWidget initial="hotels" overlap={false} portal title="Hotel enquiry" />
 
       <HotelsByStar />
       <HotelsForEveryMood />

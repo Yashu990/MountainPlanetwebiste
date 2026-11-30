@@ -18,5 +18,9 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+    rules: {
+      // Hot-reload hint only (development), as in the official Vite template: warn, don't fail the lint.
+      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+    },
   },
 ]);

@@ -43,8 +43,29 @@ const RegisterPage = lazy(() => import('./pages/AuthPages').then((m) => ({ defau
 const ForgotPasswordPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.ForgotPasswordPage })));
 const ResetPasswordPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.ResetPasswordPage })));
 
+/** Search-result descriptions for the main pages (the first matching prefix wins). */
+const DESCRIPTIONS: [RegExp, string][] = [
+  [/^\/flights/, 'Book domestic flights in Nepal (Lukla, Pokhara, Jomsom, Bharatpur and more) and international connections to Kathmandu, with help from a local team.'],
+  [/^\/stays/, '3, 4 and 5 star hotels in Kathmandu, Pokhara, Chitwan, Nagarkot and beyond, chosen and booked by a Kathmandu team.'],
+  [/^\/homestays/, 'Stay with local families in Nepal: Gurung, Tamang, Tharu and Newar homestay villages such as Ghandruk, Ghalegaun and Bandipur.'],
+  [/^\/explore/, 'Nepal holiday packages and tours: Everest and Annapurna treks, cultural tours, wildlife safaris and adventure trips.'],
+  [/^\/tour\//, 'Itinerary, highlights, inclusions and price for this Nepal trip, tailored to your dates by Mountain Planet Nepal.'],
+  [/^\/yatra/, 'Kailash Mansarovar Yatra 2027 packages from Nepal, plus Muktinath, Pashupatinath, Janakpur and Lumbini pilgrimage tours.'],
+  [/^\/heritage/, 'Temples, UNESCO World Heritage Sites, monasteries, museums, lakes and viewpoints across Nepal, with real photos.'],
+  [/^\/festivals/, 'Festivals of Nepal: Dashain, Tihar, Holi, Teej, Indra Jatra, Bisket Jatra, Losar and more, with months and places.'],
+  [/^\/nepal-travel-for-indians/, 'Nepal travel guide for Indians: no visa needed, accepted ID, border crossings, nearest railway stations and Indian rupees.'],
+  [/^\/car-rentals/, 'Cars, jeeps and vans with local drivers in Nepal for airport transfers, sightseeing, trailheads and road trips.'],
+  [/^\/activities/, 'Trekking, sightseeing, wildlife safaris, paragliding, rafting and helicopter tours in Nepal.'],
+  [/^\/destinations/, 'Destinations in Nepal: Everest, Annapurna, Pokhara, Kathmandu, Chitwan, Lumbini, Janakpur, Mustang and more.'],
+];
+const DEFAULT_DESCRIPTION = 'Mountain Planet Nepal: Kathmandu-based travel company for treks, holiday packages, hotels, homestays, car rentals, flights and pilgrimages across Nepal.';
+
 function ScrollTop() {
   const { pathname, hash } = useLocation();
+  useEffect(() => {
+    const desc = DESCRIPTIONS.find(([re]) => re.test(pathname))?.[1] ?? DEFAULT_DESCRIPTION;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', desc);
+  }, [pathname]);
   useEffect(() => {
     if (!pathname.startsWith('/tour') && !pathname.startsWith('/guide')) document.title = 'Mountain Planet Nepal · Treks, Tours & Himalayan Adventures';
     if (!hash) {

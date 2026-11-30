@@ -245,7 +245,7 @@ const inputCls = (bad = false) => `mt-1.5 h-12 w-full rounded-2xl border bg-whit
 
 type Phase = 'form' | 'searching' | 'results' | 'request';
 
-export default function BookingWidget({ initial = 'packages', overlap = true, prefill, title, portal = false, fixed = false, heading, bg }: { initial?: ServiceId; overlap?: boolean; prefill?: Record<string, string>; title?: string; /** Compact travel-portal look used on the home page. */ portal?: boolean; /** Portal only: lock to one service (no service pills), as on a service page. */ fixed?: boolean; /** Portal only: faded title on the right of the band. */ heading?: string; /** Portal only: background photo behind the band. */ bg?: string }) {
+export default function BookingWidget({ initial = 'packages', overlap = true, prefill, title, portal = false, heading, bg, bare = false }: { initial?: ServiceId; overlap?: boolean; prefill?: Record<string, string>; title?: string; /** Compact travel-portal look used on the home page. */ portal?: boolean; /** Kept for older callers: the band never shows service pills now. */ fixed?: boolean; /** Portal only: faded title on the right of the band. */ heading?: string; /** Portal only: background photo behind the band. */ bg?: string; /** Portal only: no band of its own (it sits inside a page header that has one). */ bare?: boolean }) {
   const [tab, setTab] = useState<ServiceId>(initial);
   // flights: one way or round trip (Return date only shows for round trips)
   const [trip, setTrip] = useState<'oneway' | 'round'>(prefill?.Return ? 'round' : 'oneway');
@@ -495,7 +495,7 @@ export default function BookingWidget({ initial = 'packages', overlap = true, pr
       <section aria-label={title ?? 'Search and enquire'} className="relative z-20">
         <datalist id="mp-places">{PLACES.map((p) => <option key={p} value={p} />)}</datalist>
         <datalist id="mp-airports">{AIRPORTS.map((p) => <option key={p} value={p} />)}</datalist>
-        <div className={`relative overflow-hidden ${bg ? 'bg-[#0E3350] pb-10 pt-14 sm:pb-12 sm:pt-20' : 'bg-gradient-to-r from-[#1A5FA8] via-[#2A7FCC] to-[#45AFE6] pb-6 pt-4 sm:pb-7 sm:pt-5'}`}>
+        <div className={`relative overflow-hidden ${bare ? 'pb-8 pt-1 sm:pb-10' : bg ? 'bg-[#0E3350] pb-10 pt-14 sm:pb-12 sm:pt-20' : 'bg-gradient-to-r from-[#1A5FA8] via-[#2A7FCC] to-[#45AFE6] pb-6 pt-4 sm:pb-7 sm:pt-5'}`}>
           {bg && (
             <>
               <img src={bg} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />

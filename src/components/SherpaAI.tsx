@@ -58,11 +58,10 @@ export default function SherpaAI() {
   };
 
   useEffect(() => {
-    if (agentOpen && pendingAsk) {
-      send(pendingAsk);
-      clearPendingAsk();
-    }
-    if (agentOpen) setTimeout(() => inputRef.current?.focus(), 300);
+    // a question asked from elsewhere on the site: send it once the panel has opened
+    const ask = agentOpen && pendingAsk ? setTimeout(() => { send(pendingAsk); clearPendingAsk(); }, 0) : undefined;
+    const focus = agentOpen ? setTimeout(() => inputRef.current?.focus(), 300) : undefined;
+    return () => { clearTimeout(ask); clearTimeout(focus); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [agentOpen, pendingAsk]);
 

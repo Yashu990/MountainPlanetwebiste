@@ -11,9 +11,8 @@ export default function Activities() {
   useEffect(() => { document.title = 'Tours & Activities · Mountain Planet Nepal'; }, []);
   return (
     <div className="pb-8">
-      <PageHeader eyebrow="Tours & activities" title="Trek, explore," accent="and feel alive." tone="bg-lavender" img="/img/paragliding.jpg" imgAlt="A paraglider above Phewa Lake in Pokhara"
+      <PageHeader bg="/img/hero/sarangkot-paragliding.jpg" search={<BookingWidget initial="tours" overlap={false} portal title="Search tours and activities" bare />} eyebrow="Tours & activities" title="Trek, explore," accent="and feel alive." tone="bg-lavender" img="/img/paragliding.jpg" imgAlt="A paraglider above Phewa Lake in Pokhara"
         text="Trekking, sightseeing, cultural tours, wildlife safaris, paragliding, rafting and helicopter flights, all with licensed local guides." />
-      <BookingWidget initial="tours" overlap={false} portal title="Search tours and activities" />
 
       <div className="mx-auto mt-20 max-w-7xl space-y-16 px-4 sm:px-6">
         {ACTIVITY_TYPES.map((a, k) => {

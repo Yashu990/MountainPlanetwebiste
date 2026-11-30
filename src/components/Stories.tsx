@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Camera, ChevronLeft, ChevronRight, ImagePlus, Loader2, MapPin, Quote, Star, Trash2, X } from 'lucide-react';
 import { tours } from '../data/tours';
@@ -90,7 +90,12 @@ export function StoryLightbox({ story, onClose }: { story: Story | null; onClose
   const [i, setI] = useState(0);
   const { toast } = useStore();
   useLockScroll(!!story);
-  useEffect(() => setI(0), [story]);
+  // start at the first photo whenever a different story opens (state adjusted during render, no effect needed)
+  const [shown, setShown] = useState(story);
+  if (story !== shown) {
+    setShown(story);
+    setI(0);
+  }
   useEffect(() => {
     if (!story) return;
     const n = story.photos.length;
@@ -175,7 +180,8 @@ export function ShareStoryModal({ open, onClose }: { open: boolean; onClose: () 
   const [rating, setRating] = useState(5);
   const [text, setText] = useState('');
   const [files, setFiles] = useState<File[]>([]);
-  const [previews, setPreviews] = useState<string[]>([]);
+  // preview URLs follow the chosen files; they are released when the files change or the form closes
+  const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
   const [consent, setConsent] = useState(false);
   const [honey, setHoney] = useState('');
   const [busy, setBusy] = useState(false);
@@ -185,11 +191,7 @@ export function ShareStoryModal({ open, onClose }: { open: boolean; onClose: () 
   const inputRef = useRef<HTMLInputElement>(null);
   useLockScroll(open);
 
-  useEffect(() => {
-    const urls = files.map((f) => URL.createObjectURL(f));
-    setPreviews(urls);
-    return () => urls.forEach((u) => URL.revokeObjectURL(u));
-  }, [files]);
+  useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
 
   useEffect(() => {
     if (!open) return;

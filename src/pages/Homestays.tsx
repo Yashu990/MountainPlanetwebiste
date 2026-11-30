@@ -20,7 +20,7 @@ export default function Homestays() {
   useEffect(() => { document.title = 'Homestays in Nepal · Mountain Planet Nepal'; }, []);
   return (
     <div className="pb-8">
-      <PageHeader img="/img/people.jpg" eyebrow="Homestays" title="Live like a local," accent="leave like family." tone="bg-peach"
+      <PageHeader bg="/img/hero/dhampus-village.jpg" search={<BookingWidget initial="homestays" overlap={false} portal title="Homestay enquiry" bare />} img="/img/people.jpg" eyebrow="Homestays" title="Live like a local," accent="leave like family." tone="bg-peach"
         text="Stay with local families in mountain villages and Terai communities. Share meals, daily life and the warmth of Nepali hospitality."
         media={
           <div className="relative hidden lg:block">
@@ -28,7 +28,6 @@ export default function Homestays() {
             <img src="/img/annapurna.jpg" alt="Annapurna range above terraced village fields" className="absolute -left-2 bottom-8 w-[44%] rotate-[-4deg] rounded-[22px] border-[6px] border-white object-cover shadow-lift" />
           </div>
         } />
-      <BookingWidget initial="homestays" overlap={false} portal title="Homestay enquiry" />
       <HomestayVillages />
 
       <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">

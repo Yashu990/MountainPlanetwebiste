@@ -199,10 +199,18 @@ export function useStories() {
     setLoading(false);
   }, []);
   useEffect(() => {
-    reload();
+    let alive = true;
+    fetchStories().then((s) => {
+      if (!alive) return;
+      setStories(s);
+      setLoading(false);
+    });
     const onChange = () => reload();
     window.addEventListener('mpn-stories-changed', onChange);
-    return () => window.removeEventListener('mpn-stories-changed', onChange);
+    return () => {
+      alive = false;
+      window.removeEventListener('mpn-stories-changed', onChange);
+    };
   }, [reload]);
   return { stories, loading, reload };
 }

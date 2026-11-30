@@ -821,5 +821,29 @@ export const PHOTO_CREDITS: Record<string, PhotoCredit> = {
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Chandragiri_Cable_Car,Kathmandu,Nepal_August_2026_(64).jpg"
+  },
+  "maulakalika": {
+    "title": "Maulakalika Temple",
+    "img": "/img/places/maulakalika.jpg",
+    "artist": "Ricky Partel",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Maula_Kalika_Temple_20171007_105131.jpg"
+  },
+  "army-museum": {
+    "title": "Nepal Army Museum",
+    "img": "/img/places/army-museum.jpg",
+    "artist": "रमेश सिंह बोहरा",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Army_museum_chhauni_KTM.jpg"
+  },
+  "chungsi-cave": {
+    "title": "Canyon on the way to Chungsi Cave",
+    "img": "/img/places/chungsi-cave.jpg",
+    "artist": "Jean-Marie Hullot from France",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Spectacular_canyon_towards_Chungsi_cave_(15683381458).jpg"
   }
 };

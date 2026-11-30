@@ -328,7 +328,7 @@ export function TravelGuides() {
     <section aria-labelledby="guides-title" className={`${wrap} mt-12 md:mt-16`}>
       <Center id="guides-title">Read Our Travel Guides</Center>
       <ul className="mt-6 grid gap-5 sm:grid-cols-3">
-        {guides.map((g) => (
+        {guides.slice(0, 6).map((g) => (
           <li key={g.slug}>
             <Link to={`/guide/${g.slug}`} className="group block overflow-hidden rounded-xl bg-white shadow-card ring-1 ring-line">
               <span className="relative block aspect-[16/9] overflow-hidden">

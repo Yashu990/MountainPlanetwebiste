@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { useAuth } from '../lib/auth';
+import ServiceIcon from './ServiceIcon';
+import type { IconTone } from '../lib/iconTones';
 import { CONTACT } from '../data/tours';
 import { waLink, WHATSAPP_DISPLAY, FLIGHT_ROUTES } from '../data/services';
 import { WhatsAppIcon } from './BookingWidget';
@@ -14,15 +16,15 @@ import { WhatsAppIcon } from './BookingWidget';
 type Icon = ComponentType<{ className?: string }>;
 
 /** Service tabs shown directly in the bar (desktop), travel-portal style: icon above label. */
-const primary: { label: string; to: string; icon: Icon }[] = [
-  { label: 'Flights', to: '/flights', icon: Plane },
-  { label: 'Hotels', to: '/stays', icon: BedDouble },
-  { label: 'Homestays', to: '/homestays', icon: House },
-  { label: 'Holidays', to: '/explore', icon: Luggage },
-  { label: 'Cars', to: '/car-rentals', icon: Car },
-  { label: 'Activities', to: '/activities', icon: Compass },
-  { label: 'Destinations', to: '/destinations', icon: MapPin },
-  { label: 'Heritage', to: '/heritage', icon: Landmark },
+const primary: { label: string; to: string; icon: Icon; tone: IconTone }[] = [
+  { label: 'Flights', to: '/flights', icon: Plane, tone: 'flights' },
+  { label: 'Hotels', to: '/stays', icon: BedDouble, tone: 'hotels' },
+  { label: 'Homestays', to: '/homestays', icon: House, tone: 'homestays' },
+  { label: 'Holidays', to: '/explore', icon: Luggage, tone: 'holidays' },
+  { label: 'Cars', to: '/car-rentals', icon: Car, tone: 'cars' },
+  { label: 'Activities', to: '/activities', icon: Compass, tone: 'activities' },
+  { label: 'Destinations', to: '/destinations', icon: MapPin, tone: 'destinations' },
+  { label: 'Heritage', to: '/heritage', icon: Landmark, tone: 'heritage' },
 ];
 
 /** Top-row help links (desktop), each with a short sub-line. */
@@ -294,7 +296,7 @@ export default function Header() {
               const inner = (
                 <>
                   <I className="h-[18px] w-[18px] shrink-0 text-accent-deep" />
-                  <span className="leading-tight"><b className="block text-[13.5px] font-semibold text-ink">{label}</b><span className="block text-[11.5px] text-muted">{sub}</span></span>
+                  <span className="whitespace-nowrap leading-tight"><b className="block text-[13.5px] font-semibold text-ink">{label}</b><span className="hidden text-[11.5px] text-muted xl:block">{sub}</span></span>
                 </>
               );
               const cls = 'flex items-center gap-2 rounded-lg px-3 py-1.5 transition hover:bg-canvas';
@@ -318,17 +320,17 @@ export default function Header() {
           </Link>
 
           <nav aria-label="Main menu" className="-ml-3 hidden h-full items-stretch lg:flex">
-            {primary.map(({ label, to, icon: I }) => (
+            {primary.map(({ label, to, icon: I, tone }) => (
               <NavLink
                 key={to}
                 to={to}
                 className={({ isActive: a }) =>
-                  `relative flex items-center gap-1.5 px-2.5 text-[14px] font-semibold transition xl:gap-2 xl:px-3.5 xl:text-[15px] ${a ? 'text-[#1A5FA8]' : 'text-ink hover:text-[#1A5FA8]'}`
+                  `group relative flex items-center gap-1.5 px-1.5 text-[13.5px] font-semibold transition xl:gap-2 xl:px-2.5 xl:text-[14.5px] ${a ? 'text-[#1A5FA8]' : 'text-ink hover:text-[#1A5FA8]'}`
                 }
               >
                 {({ isActive: a }) => (
                   <>
-                    <I className={`h-[20px] w-[20px] ${a ? 'text-[#1A5FA8]' : 'text-ink-soft'}`} />
+                    <ServiceIcon icon={I} tone={tone} size={28} active={a} />
                     {label}
                     {a && <motion.span layoutId="nav-line" className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-[#1A5FA8]" />}
                   </>

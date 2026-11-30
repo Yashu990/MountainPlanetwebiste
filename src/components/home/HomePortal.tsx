@@ -10,6 +10,8 @@ import {
   Luggage, BedDouble, House, Car, Compass, MapPin, BookOpen, Tag, FileCheck, CalendarDays, Mountain, Heart, CircleHelp,
 } from 'lucide-react';
 import { useStories, type Story } from '../../lib/stories';
+import ServiceIcon from '../ServiceIcon';
+import type { IconTone } from '../../lib/iconTones';
 import { ShareStoryModal, StoryCard, StoryLightbox } from '../Stories';
 import BookingWidget, { WhatsAppIcon } from '../BookingWidget';
 import { Title, Rail, TourCard } from '../portal';
@@ -23,19 +25,19 @@ import { STORY } from '../../data/company';
 
 export function PortalHero() {
   const tiles = [
-    { label: 'Holidays', sub: 'Treks & tours', to: '/explore', icon: Luggage, tint: 'bg-[#FFF1E6] text-[#E2630F]' },
-    { label: 'Flights', sub: 'Mountain flights', to: '/flights', icon: Plane, tint: 'bg-sky text-[#1A5FA8]' },
-    { label: 'Hotels', sub: 'Stays & resorts', to: '/stays', icon: BedDouble, tint: 'bg-lavender text-lavender-deep' },
+    { label: 'Holidays', sub: 'Treks & tours', to: '/explore', icon: Luggage, tone: 'holidays' as IconTone },
+    { label: 'Flights', sub: 'Mountain flights', to: '/flights', icon: Plane, tone: 'flights' as IconTone },
+    { label: 'Hotels', sub: 'Stays & resorts', to: '/stays', icon: BedDouble, tone: 'hotels' as IconTone },
   ];
   const more = [
-    { label: 'Homestays', to: '/homestays', icon: House },
-    { label: 'Car Rentals', to: '/car-rentals', icon: Car },
-    { label: 'Activities', to: '/activities', icon: Compass },
-    { label: 'Destinations', to: '/destinations', icon: MapPin },
-    { label: 'Plan a Trip', to: '/plan', icon: Route },
-    { label: 'Travel Guides', to: '/explore?cat=Guides', icon: BookOpen },
-    { label: 'Stories', to: '/stories', icon: Camera },
-    { label: 'Kailash Yatra', to: '/yatra', icon: Mountain },
+    { label: 'Homestays', to: '/homestays', icon: House, tone: 'homestays' as IconTone },
+    { label: 'Car Rentals', to: '/car-rentals', icon: Car, tone: 'cars' as IconTone },
+    { label: 'Activities', to: '/activities', icon: Compass, tone: 'activities' as IconTone },
+    { label: 'Destinations', to: '/destinations', icon: MapPin, tone: 'destinations' as IconTone },
+    { label: 'Plan a Trip', to: '/plan', icon: Route, tone: 'plan' as IconTone },
+    { label: 'Travel Guides', to: '/explore?cat=Guides', icon: BookOpen, tone: 'guides' as IconTone },
+    { label: 'Stories', to: '/stories', icon: Camera, tone: 'stories' as IconTone },
+    { label: 'Kailash Yatra', to: '/yatra', icon: Mountain, tone: 'kailash' as IconTone },
   ];
   return (
     <section aria-label="Search and services">
@@ -46,11 +48,11 @@ export function PortalHero() {
         <BookingWidget overlap={false} portal fixed bg="/img/hero/poonhill-panorama.jpg" heading="Holidays in Nepal, planned by locals" />
         {/* light strip of extra links under the band */}
         <nav aria-label="More ways to plan" className="border-b border-line bg-white">
-          <ul className={`${wrap} no-scrollbar flex items-center gap-7 overflow-x-auto py-3`}>
-            {STRIP.map(({ label, to, icon: I }) => (
+          <ul className={`${wrap} no-scrollbar flex items-center gap-6 overflow-x-auto py-2.5`}>
+            {STRIP.map(({ label, to, icon: I, tone }) => (
               <li key={label} className="shrink-0">
-                <Link to={to} className="flex items-center gap-2 text-[15px] font-semibold text-ink transition hover:text-[#1A5FA8]">
-                  <I className="h-5 w-5 text-[#1A5FA8]" /> {label}
+                <Link to={to} className="group flex items-center gap-2 text-[14.5px] font-semibold text-ink transition hover:text-[#1A5FA8]">
+                  <ServiceIcon icon={I} tone={tone} size={28} /> {label}
                 </Link>
               </li>
             ))}
@@ -61,21 +63,21 @@ export function PortalHero() {
       {/* phones: big service tiles + an icon grid, like a travel app */}
       <div className={`${wrap} pt-4 md:hidden`}>
         <ul className="grid grid-cols-3 gap-2.5">
-          {tiles.map(({ label, sub, to, icon: I, tint }) => (
+          {tiles.map(({ label, sub, to, icon: I, tone }) => (
             <li key={label}>
               <Link to={to} className="relative flex h-[118px] flex-col overflow-hidden rounded-2xl bg-white p-3 shadow-card ring-1 ring-line active:scale-[.98]">
                 <b className="text-[15px] font-bold text-ink">{label}</b>
                 <span className="text-[11px] font-semibold text-forest">{sub}</span>
-                <span className={`absolute -bottom-3 -right-3 grid h-[72px] w-[72px] place-items-center rounded-full ${tint}`}><I className="h-8 w-8 -translate-x-1.5 -translate-y-1.5" /></span>
+                <ServiceIcon icon={I} tone={tone} size={52} className="absolute bottom-2.5 right-2.5" />
               </Link>
             </li>
           ))}
         </ul>
         <ul className="mt-3 grid grid-cols-4 gap-y-4 rounded-2xl bg-white px-2 py-4 shadow-card ring-1 ring-line">
-          {more.map(({ label, to, icon: I }) => (
+          {more.map(({ label, to, icon: I, tone }) => (
             <li key={label}>
-              <Link to={to} className="flex flex-col items-center gap-1.5 text-center text-[12px] font-semibold leading-tight text-ink">
-                <I className="h-7 w-7 text-[#1A5FA8]" strokeWidth={1.6} />
+              <Link to={to} className="group flex flex-col items-center gap-1.5 text-center text-[12px] font-semibold leading-tight text-ink">
+                <ServiceIcon icon={I} tone={tone} size={46} />
                 {label}
               </Link>
             </li>
@@ -86,16 +88,16 @@ export function PortalHero() {
   );
 }
 
-const STRIP = [
-  { label: 'Kailash Yatra', to: '/yatra', icon: Mountain },
-  { label: 'Travel from India', to: '/nepal-travel-for-indians', icon: Route },
-  { label: 'Holiday Deals', to: '/explore?sort=price', icon: Tag },
-  { label: 'Trekking Permits', to: '/guide/nepal-trekking-permits', icon: FileCheck },
-  { label: 'Best Time to Trek', to: '/guide/best-time-to-trek-nepal', icon: CalendarDays },
-  { label: 'Altitude Guide', to: '/guide/altitude-sickness-guide', icon: Mountain },
-  { label: 'Traveller Stories', to: '/stories', icon: Camera },
-  { label: 'Saved Trips', to: '/saved', icon: Heart },
-  { label: 'FAQs', to: '/faq', icon: CircleHelp },
+const STRIP: { label: string; to: string; icon: typeof Mountain; tone: IconTone }[] = [
+  { label: 'Kailash Yatra', to: '/yatra', icon: Mountain, tone: 'kailash' },
+  { label: 'Travel from India', to: '/nepal-travel-for-indians', icon: Route, tone: 'india' },
+  { label: 'Holiday Deals', to: '/explore?sort=price', icon: Tag, tone: 'deals' },
+  { label: 'Trekking Permits', to: '/guide/nepal-trekking-permits', icon: FileCheck, tone: 'permits' },
+  { label: 'Best Time to Trek', to: '/guide/best-time-to-trek-nepal', icon: CalendarDays, tone: 'calendar' },
+  { label: 'Altitude Guide', to: '/guide/altitude-sickness-guide', icon: Mountain, tone: 'altitude' },
+  { label: 'Traveller Stories', to: '/stories', icon: Camera, tone: 'stories' },
+  { label: 'Saved Trips', to: '/saved', icon: Heart, tone: 'saved' },
+  { label: 'FAQs', to: '/faq', icon: CircleHelp, tone: 'faq' },
 ];
 
 /* ------------------------------------------------------------- offers */

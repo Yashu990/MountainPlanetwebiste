@@ -14,6 +14,8 @@ import { enquiryRoutes, adminEnquiryRoutes } from './routes/enquiries.js';
 import { storyRoutes, adminStoryRoutes } from './routes/stories.js';
 import { contentRoutes, adminContentRoutes } from './routes/content.js';
 import { healthRoutes, newsletterRoutes, auditRoutes } from './routes/misc.js';
+import { userRoutes, adminCustomerRoutes } from './routes/users.js';
+import { loadUser } from './lib/userAuth.js';
 
 export interface Deps {
   db: DB;
@@ -52,9 +54,11 @@ export function createApp(cfg: Config, db: DB, mailer: Mailer = createMailer(cfg
     origin: (origin, cb) => cb(null, !origin || cfg.corsOrigins.includes(origin) || cfg.corsOrigins.includes('*')),
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true, // customer session cookie (when the website is on another origin in development)
     maxAge: 86400,
   }));
   app.use(express.json({ limit: '200kb' }));
+  app.use('/api', loadUser(db, cfg));
 
   // uploaded story photos
   mkdirSync(cfg.UPLOAD_DIR, { recursive: true });
@@ -70,6 +74,7 @@ export function createApp(cfg: Config, db: DB, mailer: Mailer = createMailer(cfg
   app.use('/api/content', contentRoutes(deps));
   app.use('/api/newsletter', newsletterRoutes(deps));
   app.use('/api/auth', authRoutes(deps));
+  app.use('/api/users', userRoutes(deps));
 
   // admin API (JWT)
   app.use('/api/admin/enquiries', adminEnquiryRoutes(deps));
@@ -77,6 +82,7 @@ export function createApp(cfg: Config, db: DB, mailer: Mailer = createMailer(cfg
   app.use('/api/admin/content', adminContentRoutes(deps));
   app.use('/api/admin/users', adminUserRoutes(deps));
   app.use('/api/admin/audit', auditRoutes(deps));
+  app.use('/api/admin/customers', adminCustomerRoutes(deps));
 
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Not found.')));
   app.use(errorHandler(cfg.NODE_ENV === 'production'));

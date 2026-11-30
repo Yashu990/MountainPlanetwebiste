@@ -18,6 +18,7 @@ let uploadDir = '';
 let ownerToken = '';
 let editorToken = '';
 const sent: string[] = [];
+const mails: { to: string; subject: string; text: string }[] = [];
 
 async function api(path: string, init: RequestInit & { token?: string; json?: unknown } = {}) {
   const headers: Record<string, string> = { ...(init.headers as Record<string, string>) };
@@ -37,7 +38,7 @@ before(async () => {
   db = openDatabase(':memory:');
   db.prepare('INSERT INTO admins (id, email, name, password_hash, role) VALUES (?, ?, ?, ?, ?)').run(newId(), 'owner@test.dev', 'Owner', await hashPassword('owner-password-1'), 'owner');
   db.prepare('INSERT INTO admins (id, email, name, password_hash, role) VALUES (?, ?, ?, ?, ?)').run(newId(), 'editor@test.dev', 'Editor', await hashPassword('editor-password-1'), 'editor');
-  const app = createApp(cfg, db, { send: async (subject) => { sent.push(subject); } });
+  const app = createApp(cfg, db, { send: async (subject) => { sent.push(subject); }, sendTo: async (to, subject, text) => { mails.push({ to, subject, text }); return true; } });
   server = app.listen(0);
   await new Promise((r) => server.once('listening', r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;

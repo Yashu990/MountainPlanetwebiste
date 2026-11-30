@@ -21,7 +21,9 @@ export const enquiryInput = z.object({
   sourcePage: z.string().max(300).optional(),
   /** Honeypot: real visitors never see or fill this field. */
   website: z.string().max(0, 'Spam detected.').optional(),
-}).refine((e) => e.channel !== 'web' || e.email || e.phone, { message: 'Please add an email address or a phone number so we can reply.', path: ['email'] });
+  /** set by the server, not the client */
+  loggedIn: z.boolean().optional(),
+}).refine((e) => e.channel !== 'web' || e.email || e.phone || e.loggedIn, { message: 'Please add an email address or a phone number so we can reply.', path: ['email'] });
 
 interface EnquiryRow { id: string; created_at: string; service: string; name: string; email: string | null; phone: string | null; country: string | null; message: string | null; details: Record<string, unknown>; channel: string; status: string; notes: string }
 
@@ -43,11 +45,11 @@ export function enquiryRoutes({ db, mailer, limits }: Deps) {
 
   /** POST /api/enquiries: public; called by every enquiry form and search on the website. */
   r.post('/', limits.enquiry, async (req, res) => {
-    const e = parse(enquiryInput, req.body);
+    const e = parse(enquiryInput, { ...req.body, loggedIn: !!req.user });
     const id = newId();
-    db.prepare(`INSERT INTO enquiries (id, service, name, email, phone, country, message, details, channel, source_page, ip_hash)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .run(id, e.service, e.name, e.email || null, e.phone || null, e.country || null, e.message || null, JSON.stringify(e.details), e.channel, e.sourcePage || null, ipHash(req));
+    db.prepare(`INSERT INTO enquiries (id, service, name, email, phone, country, message, details, channel, source_page, ip_hash, user_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(id, e.service, e.name, e.email || req.user?.email || null, e.phone || null, e.country || null, e.message || null, JSON.stringify(e.details), e.channel, e.sourcePage || null, ipHash(req), req.user?.id ?? null);
     void mailer.send(`New ${e.service} enquiry: ${e.name}`, summary(e), e.email || undefined);
     res.status(201).json({ id, status: 'received' });
   });

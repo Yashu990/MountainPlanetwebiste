@@ -18,6 +18,10 @@ const schema = z.object({
   /** Base URL for uploaded photo links. Empty = relative links ("/uploads/..."), right when the API shares the website's domain. */
   PUBLIC_URL: z.union([z.literal(''), z.string().url()]).default('http://localhost:4000'),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
+  /** Website address used in password-reset emails. Empty = the address the request came from. */
+  APP_URL: z.string().optional().default(''),
+  /** How long a customer stays logged in */
+  USER_SESSION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   DATABASE_FILE: z.string().default('./data/mountain-planet.db'),
   UPLOAD_DIR: z.string().default('./uploads'),
   JWT_SECRET: z.string().default('dev-only-secret-change-me'),

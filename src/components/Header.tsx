@@ -3,9 +3,10 @@ import type { ComponentType, ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Heart, Sparkles, X, Mail, MapPin, Plus, ArrowRight, Plane, Luggage, BedDouble, Car, Compass, BookOpen, House, Trees, ChevronRight, Camera, Headset, Landmark, Mountain,
+  Heart, Sparkles, X, Mail, MapPin, Plus, ArrowRight, Plane, Luggage, BedDouble, Car, Compass, BookOpen, House, Trees, ChevronRight, Camera, Headset, Landmark, Mountain, CircleUser,
 } from 'lucide-react';
 import { useStore } from '../lib/store';
+import { useAuth } from '../lib/auth';
 import { CONTACT } from '../data/tours';
 import { waLink, WHATSAPP_DISPLAY, FLIGHT_ROUTES } from '../data/services';
 import { WhatsAppIcon } from './BookingWidget';
@@ -178,6 +179,31 @@ function MenuBody({ onNavigate, compact }: { onNavigate: () => void; compact?: b
   );
 }
 
+/** "Log in / Sign up" when signed out; the customer's name (to My account) when signed in. */
+function AccountButton({ compact = false }: { compact?: boolean }) {
+  const { enabled, user, loading } = useAuth();
+  const isActive = useIsActive();
+  if (!enabled || loading) return null;
+  if (compact) {
+    return (
+      <Link to={user ? '/account' : '/login'} aria-label={user ? 'My account' : 'Log in or sign up'} title={user ? 'My account' : 'Log in'}
+        className={`grid h-10 w-10 place-items-center rounded-full transition ${isActive('/account') ? 'bg-sky text-[#1A5FA8]' : 'text-ink-soft hover:bg-canvas'}`}>
+        {user ? <span className="grid h-7 w-7 place-items-center rounded-full bg-[#1A5FA8] text-[12px] font-bold text-white">{user.name.trim()[0]?.toUpperCase()}</span> : <CircleUser className="h-[21px] w-[21px]" />}
+      </Link>
+    );
+  }
+  return user ? (
+    <Link to="/account" className={`flex shrink-0 items-center gap-2 rounded-full px-2 py-1.5 transition hover:bg-canvas ${isActive('/account') ? 'bg-sky/60' : ''}`}>
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-[#1A5FA8] text-[13px] font-bold text-white">{user.name.trim()[0]?.toUpperCase()}</span>
+      <span className="leading-tight"><b className="block max-w-[120px] truncate text-[13.5px] font-semibold text-ink">Hi, {user.name.split(' ')[0]}</b><span className="block text-[11.5px] text-muted">My account</span></span>
+    </Link>
+  ) : (
+    <Link to="/login" className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold text-[#1A5FA8] ring-1 ring-[#1A5FA8]/40 transition hover:bg-sky/60">
+      <CircleUser className="h-4 w-4" /> Log in / Sign up
+    </Link>
+  );
+}
+
 /** Heart icon with the number of shortlisted trips. */
 function SavedLink() {
   const { saved } = useStore();
@@ -277,6 +303,7 @@ export default function Header() {
                 : <Link key={label} to={to!} className={`${cls} ${isActive(to!) ? 'bg-sky/60' : ''}`}>{inner}</Link>;
             })}
           </nav>
+          <AccountButton />
           <Link to="/plan" className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#1A5FA8] to-[#2A86D6] px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_18px_-10px_rgba(26,95,168,.9)] transition hover:brightness-110 ${isActive('/plan') ? 'ring-2 ring-[#2A86D6]/40 ring-offset-2' : ''}`}>
             Plan your trip <ArrowRight className="h-4 w-4" />
           </Link>
@@ -312,6 +339,7 @@ export default function Header() {
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-0">
             <span className="lg:hidden"><SavedLink /></span>
+            <span className="lg:hidden"><AccountButton compact /></span>
 
             <button
               ref={triggerRef}

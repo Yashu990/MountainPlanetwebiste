@@ -1,6 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check } from 'lucide-react';
+import { useAuth } from './auth';
+import { api } from './apiClient';
 
 interface StoreCtx {
   saved: string[];
@@ -32,6 +34,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(saved));
   }, [saved]);
+
+  // Logged-in customers: merge this device's saved trips with their account once, then keep the account in sync.
+  const { user } = useAuth();
+  const syncedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!user) { syncedFor.current = null; return; }
+    if (syncedFor.current === user.id) return;
+    let cancelled = false;
+    api<{ slugs: string[] }>('/users/me/saved')
+      .then(({ slugs }) => {
+        if (cancelled) return;
+        setSaved((local) => {
+          const merged = [...new Set([...local, ...slugs])];
+          syncedFor.current = user.id;
+          if (merged.length !== slugs.length) void api('/users/me/saved', { method: 'PUT', json: { slugs: merged } }).catch(() => {});
+          return merged;
+        });
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [user]);
+  useEffect(() => {
+    if (user && syncedFor.current === user.id) void api('/users/me/saved', { method: 'PUT', json: { slugs: saved } }).catch(() => {});
+  }, [saved, user]);
 
   const toast = useCallback((msg: string) => {
     const id = Date.now() + Math.random();

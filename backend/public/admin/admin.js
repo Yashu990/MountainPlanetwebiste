@@ -97,6 +97,7 @@ async function render() {
     ['dashboard', 'Dashboard'],
     ['enquiries', 'Enquiries', newCount],
     ['stories', 'Traveller stories', stats.pendingStories],
+    ['customers', 'Customers'],
     ['content', 'Website content'],
     ['newsletter', 'Newsletter'],
     ...(me.role === 'owner' ? [['team', 'Team'], ['audit', 'Activity log']] : []),
@@ -109,7 +110,7 @@ async function render() {
     h('button', { onclick: logout }, 'Log out'),
   );
   app.replaceChildren(h('div', { class: 'layout' }, nav, main));
-  const pages = { dashboard: Dashboard, enquiries: Enquiries, stories: Stories, content: Content, newsletter: Newsletter, team: Team, audit: Audit, account: Account };
+  const pages = { dashboard: Dashboard, enquiries: Enquiries, stories: Stories, customers: Customers, content: Content, newsletter: Newsletter, team: Team, audit: Audit, account: Account };
   try { await pages[view](main, stats); } catch (x) { main.append(h('p', { class: 'err' }, x.message)); }
 }
 
@@ -191,6 +192,24 @@ async function Enquiries(main) {
       ),
       panel,
     ),
+  );
+}
+
+/* ---------------------------------------------------------------- customers */
+
+let customerQuery = '';
+async function Customers(main) {
+  const data = await call(`/admin/customers${customerQuery ? `?q=${encodeURIComponent(customerQuery)}` : ''}`);
+  const q = h('input', { type: 'search', placeholder: 'Search name, email or phone…', value: customerQuery, onchange: (e) => { customerQuery = e.target.value; render(); } });
+  main.append(
+    h('h1', {}, `Customers (${data.items.length})`),
+    h('div', { class: 'bar' }, q),
+    data.items.length ? h('table', {},
+      h('thead', {}, h('tr', {}, ['Name', 'Email', 'Phone', 'Country', 'Enquiries', 'Saved trips', 'Joined', 'Last login'].map((t) => h('th', {}, t)))),
+      h('tbody', {}, data.items.map((u) => h('tr', {},
+        h('td', {}, u.name), h('td', {}, h('a', { href: `mailto:${u.email}` }, u.email)), h('td', {}, u.phone || ''), h('td', {}, u.country || ''),
+        h('td', {}, u.enquiries ? h('a', { href: '#', onclick: (e) => { e.preventDefault(); enquiryFilters.q = u.email; enquiryFilters.status = ''; enquiryFilters.page = 1; view = 'enquiries'; render(); } }, String(u.enquiries)) : '0'),
+        h('td', {}, String(u.saved)), h('td', { class: 'muted' }, fmt(u.created_at)), h('td', { class: 'muted' }, fmt(u.last_login_at) || 'never'))))) : h('p', { class: 'muted' }, 'No customer accounts yet.'),
   );
 }
 

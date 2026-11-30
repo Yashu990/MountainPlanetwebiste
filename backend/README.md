@@ -38,7 +38,7 @@ then restart `npm run dev` there. Without `VITE_API_URL` the website still works
 | --- | --- |
 | `npm run dev` | Start the API with auto-reload |
 | `npm run build` then `npm start` | Production build and start |
-| `npm test` | Run the API test suite (24 tests, in-memory database) |
+| `npm test` | Run the API test suite (36 tests, in-memory database) |
 | `npm run seed` | Import or update content from `../src/data/*.ts` (never deletes anything) |
 | `npm run create-admin -- email "Name" [--owner]` | Create an admin, or reset an existing admin's password |
 | `npm run typecheck` | TypeScript check |
@@ -73,6 +73,30 @@ All responses are JSON. Errors look like `{ "error": "message", "details": { "fi
 Content types: `tours, guides, hotels, hotel-cities, places, festivals, homestay-villages, flight-routes, destinations, promotions, faqs`
 (shapes are defined in `src/lib/contentTypes.ts`).
 
+### Customer accounts (session cookie)
+
+Customers log in on the website (`/login`, `/register`, `/account`). The session is an **httpOnly, SameSite=Lax cookie**
+(`mpn_session`, 30 days by default), so page scripts can't read it and other websites can't use it. Changing or resetting the
+password logs out every other device. Customer sessions can never open the admin API.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST | `/api/users/register` | `{ name, email, password, phone? }`; password needs 8+ characters with a letter and a number. Logs in. |
+| POST | `/api/users/login` | `{ email, password }`; same error for unknown email and wrong password |
+| POST | `/api/users/logout` | Clears the cookie |
+| GET | `/api/users/me` | `{ user }` or `{ user: null }` |
+| PATCH | `/api/users/me` | `{ name?, phone?, country? }` |
+| POST | `/api/users/me/password` | `{ current, next }`; logs out other devices |
+| DELETE | `/api/users/me` | `{ password }`; deletes the account and saved trips |
+| POST | `/api/users/forgot` | `{ email }`; emails a one-time link (valid 1 hour); same answer whether or not the account exists |
+| POST | `/api/users/reset` | `{ token, password }`; logs in |
+| GET / PUT | `/api/users/me/saved` | Saved trips; PUT `{ slugs }` replaces the list |
+| GET | `/api/users/me/enquiries` | The customer's own enquiries and their status |
+
+Enquiries sent while logged in are linked to the account automatically. Password-reset emails need the `SMTP_*`
+settings; in development without SMTP the reset link is printed in the server log. Set `APP_URL` to the website address
+if the API runs on a different domain.
+
 ### Admin (header `Authorization: Bearer <token>`)
 
 | Method | Path | Notes |
@@ -95,6 +119,7 @@ Content types: `tours, guides, hotels, hotel-cities, places, festivals, homestay
 | GET | `/api/newsletter` | Sign-ups |
 | GET / POST / DELETE | `/api/admin/users[/:id]` | Team management (owner only) |
 | GET | `/api/admin/audit` | Recent admin actions (owner only) |
+| GET | `/api/admin/customers?q=` | Customer accounts with enquiry and saved-trip counts |
 
 ## Security
 

@@ -42,6 +42,7 @@ export function recordEnquiry(payload: EnquiryPayload): void {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ sourcePage: window.location.pathname, ...payload }),
+      credentials: 'include',
       keepalive: true,
     }).catch(() => { /* offline or API down: the customer still has WhatsApp / email */ });
   } catch { /* ignore */ }

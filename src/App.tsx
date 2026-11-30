@@ -3,6 +3,7 @@ import Intro, { introSeen } from './components/Intro';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig, motion } from 'framer-motion';
 import { StoreProvider } from './lib/store';
+import { AuthProvider } from './lib/auth';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import SherpaAI from './components/SherpaAI';
@@ -36,6 +37,11 @@ const PhotoCredits = lazy(() => import('./pages/PhotoCredits'));
 const Yatra = lazy(() => import('./pages/Yatra'));
 const YatraDetail = lazy(() => import('./pages/YatraDetail'));
 const IndiaTravel = lazy(() => import('./pages/IndiaTravel'));
+const Account = lazy(() => import('./pages/Account'));
+const LoginPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.RegisterPage })));
+const ForgotPasswordPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.ResetPasswordPage })));
 
 function ScrollTop() {
   const { pathname, hash } = useLocation();
@@ -64,6 +70,8 @@ function ScrollTop() {
 function StartAtHome() {
   const navigate = useNavigate();
   useEffect(() => {
+    // Account pages (and emailed reset links) must open where they point.
+    if (/^\/(login|register|forgot-password|reset-password|account)\b/.test(window.location.pathname)) return;
     if (window.location.pathname !== '/' || window.location.search || window.location.hash) {
       navigate('/', { replace: true });
     }
@@ -103,6 +111,11 @@ function AppRoutes() {
           <Route path="/yatra" element={<Yatra />} />
           <Route path="/yatra/:slug" element={<YatraDetail />} />
           <Route path="/nepal-travel-for-indians" element={<IndiaTravel />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/account" element={<Account />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
@@ -115,6 +128,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <MotionConfig reducedMotion="user">
+      <AuthProvider>
       <StoreProvider>
         <StartAtHome />
         <Intro ready={ready} setReady={setReady} />
@@ -128,6 +142,7 @@ export default function App() {
         <WhatsAppFloat />
         <MobileTabBar />
       </StoreProvider>
+      </AuthProvider>
       </MotionConfig>
     </BrowserRouter>
   );

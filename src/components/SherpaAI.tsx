@@ -15,7 +15,7 @@ interface Msg extends Partial<AgentReply> {
 const WELCOME: Msg = {
   id: 0,
   role: 'bot',
-  text: 'Namaste! 🙏 I’m **Planet AI** — Mountain Planet’s travel assistant. I can recommend trips, explain seasons, permits & altitude, and help you request a quote.',
+  text: 'Hello! I’m **Planet AI** — Mountain Planet’s travel assistant. I can recommend trips, explain seasons, permits & altitude, and help you request a quote.',
   chips: ['Plan my trip', 'Best time to visit', 'Easy treks for beginners', '2 weeks, Everest, $1500'],
 };
 

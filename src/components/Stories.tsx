@@ -254,7 +254,7 @@ export function ShareStoryModal({ open, onClose }: { open: boolean; onClose: () 
             {done ? (
               <div className="py-10 text-center">
                 <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-sage text-3xl">🏔️</div>
-                <h3 className="mt-5 font-display text-2xl font-semibold">Dhanyabad, {name.split(' ')[0]}!</h3>
+                <h3 className="mt-5 font-display text-2xl font-semibold">Thank you, {name.split(' ')[0]}!</h3>
                 <p className="mx-auto mt-2 max-w-md text-muted">
                   {done === 'published'
                     ? 'Your story and photos are now on the Traveller Stories wall.'

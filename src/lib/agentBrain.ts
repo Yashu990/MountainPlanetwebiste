@@ -135,12 +135,12 @@ export function respond(input: string, prev: Prefs): { reply: AgentReply; prefs:
 
   if (/^(hi|hello|hey|namaste|namaskar|good (morning|evening|afternoon))\b/.test(m) && m.length < 30) {
     return r({
-      text: 'Namaste! 🙏 I’m **Planet AI**, your Mountain Planet travel assistant. Tell me how many days you have, your budget and what excites you — I’ll match you with the perfect Himalayan journey.',
+      text: 'Hello! I’m **Planet AI**, your Mountain Planet travel assistant. Tell me how many days you have, your budget and what excites you — I’ll match you with the perfect Himalayan journey.',
       chips: ['Plan my trip', 'Best time to visit', 'Easy treks for beginners', 'Everest Base Camp details'],
     });
   }
   if (/\b(thank|thanks|thx|dhanyabad|dhanyavad)\b/.test(m)) {
-    return r({ text: 'Dhanyabad! 🏔️ Anything else I can help you plan? When you’re ready, our team can send a free tailor-made quote.', chips: ['Get a free quote', 'Show popular trips'] });
+    return r({ text: 'Thank you! Anything else I can help you plan? When you’re ready, our team can send a free tailor-made quote.', chips: ['Get a free quote', 'Show popular trips'] });
   }
   if (/\b(book|booking|reserve|quote|contact|email|call|phone|whatsapp|talk to (a )?human|agent)\b/.test(m) && !tour) {
     return r({

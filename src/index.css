@@ -1,11 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Pinyon+Script&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
   /* Travel-portal style: headings use the same clean sans as the body (Fraunces retired). */
   --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-script: 'Pinyon Script', cursive;
+  /* no script or decorative fonts: everything uses the same clean sans */
+  --font-script: var(--font-sans);
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   /* ──────────────────────────────────────────────────────────────
@@ -118,6 +119,8 @@ p { text-wrap: pretty; }
    (Unlayered on purpose so these win over Tailwind's font-weight / italic utilities.) */
 .font-display { font-weight: 700; }
 h1 em, h2 em, h3 em, .font-display em { font-style: normal; font-weight: inherit; }
+/* Plain, upright text everywhere: no italic or slanted styles. */
+em, i, cite, .italic { font-style: normal; }
 
 /* Section eyebrow: small label with a short rule before it */
 .eyebrow {

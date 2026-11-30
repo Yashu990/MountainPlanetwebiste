@@ -30,7 +30,7 @@ export default function About() {
               Born beneath <em className="block font-normal italic text-forest-deep">the world’s highest peaks.</em>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">{STORY.intro}</p>
-            <p className="mt-4 font-script text-3xl text-forest-deep">{COMPANY.tagline}</p>
+            <p className="mt-4 text-xl font-bold text-forest-deep">{COMPANY.tagline}</p>
           </Reveal>
           <Reveal delay={0.1} className="grid grid-cols-[1.2fr_1fr] gap-3 sm:gap-4">
             <img src="/img/people.jpg" alt="A Himalayan grandmother and child in traditional dress" className="aspect-[3/4] w-full rounded-[30px] object-cover shadow-card" />
@@ -130,7 +130,7 @@ export default function About() {
       </section>
 
       <section className="mx-auto max-w-3xl px-4 py-20 text-center">
-        <p className="font-script text-4xl text-forest-deep">Ready when you are</p>
+        <p className="text-3xl font-bold text-forest-deep">Ready when you are</p>
         <h2 className={`mt-2 ${h2}`}>Let’s plan your Himalayan story</h2>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link to="/plan" className="inline-flex items-center gap-2 rounded-full bg-forest-deep px-7 py-4 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-forest">Plan a trip <ArrowRight className="h-4 w-4" /></Link>

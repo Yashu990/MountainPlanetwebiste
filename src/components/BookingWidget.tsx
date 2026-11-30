@@ -434,7 +434,7 @@ export default function BookingWidget({ initial = 'packages', overlap = true, pr
                         <motion.div key="sent" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
                           <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-forest shadow-card"><CheckCircle2 className="h-8 w-8" /></span>
                           <div className="flex-1">
-                            <p className="font-display text-2xl text-ink">Dhanyabad, {contact.name.trim().split(' ')[0]}! Your request is ready.</p>
+                            <p className="font-display text-2xl text-ink">Thank you, {contact.name.trim().split(' ')[0]}! Your request is ready.</p>
                             <p className="mt-1 text-sm leading-relaxed text-ink-soft">We opened {sent === 'WhatsApp' ? 'WhatsApp' : 'your email app'} with your {t.label.toLowerCase()} details filled in. <b>Press send there</b> and our Kathmandu team will reply with options and prices. Nothing is booked until you confirm.</p>
                           </div>
                           <div className="flex flex-wrap gap-2">

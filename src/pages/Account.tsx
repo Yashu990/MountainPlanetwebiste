@@ -49,7 +49,7 @@ export default function Account() {
           <div className="flex items-center gap-4">
             <span className="grid h-14 w-14 place-items-center rounded-full bg-white/20 text-[22px] font-bold" aria-hidden>{user.name.trim()[0]?.toUpperCase()}</span>
             <div>
-              <h1 className="text-[24px] font-bold leading-tight">Namaste, {user.name.split(' ')[0]}</h1>
+              <h1 className="text-[24px] font-bold leading-tight">Hello, {user.name.split(' ')[0]}</h1>
               <p className="text-[14px] text-white/85">{user.email}</p>
             </div>
           </div>

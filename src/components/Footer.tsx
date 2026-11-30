@@ -149,7 +149,7 @@ export default function Footer() {
         <div className="mx-auto grid w-full max-w-7xl items-center gap-5 px-5 py-7 pb-28 text-center text-xs text-muted sm:px-6 md:grid-cols-[1fr_auto_1fr] lg:pb-7 md:text-left">
           <span>© {new Date().getFullYear()} Mountain Planet Nepal. All rights reserved.</span>
           <PoweredByBoticx />
-          <span className="font-script text-xl text-forest-deep md:text-right">Heaven is a myth, Himalayas are real</span>
+          <span className="text-sm font-semibold text-forest-deep md:text-right">Heaven is a myth, Himalayas are real</span>
         </div>
       </div>
     </footer>

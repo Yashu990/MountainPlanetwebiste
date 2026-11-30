@@ -32,7 +32,7 @@ export function HomeAbout() {
             <div className="flex flex-col gap-3 pt-10 sm:gap-4">
               <img src="/img/climb.jpg" alt="A climber in the snow on a Himalayan peak" loading="lazy" className="aspect-[4/5] w-full rounded-[26px] object-cover shadow-card" />
               <div className="rounded-[26px] bg-sage p-5">
-                <p className="font-script text-3xl leading-none text-forest-deep">{COMPANY.tagline}</p>
+                <p className="text-xl font-bold leading-snug text-forest-deep">{COMPANY.tagline}</p>
               </div>
             </div>
           </div>

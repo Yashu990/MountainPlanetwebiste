@@ -322,7 +322,7 @@ export default function Intro({ ready, setReady }: { ready: boolean; setReady: (
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: calm ? 0.5 : WELCOME, duration: 0.7 }}
-              className="mt-4 font-script text-3xl text-gold sm:text-5xl"
+              className="mt-4 text-xl font-semibold text-gold sm:text-3xl"
             >
               Welcome to Mountain Planet
             </motion.p>

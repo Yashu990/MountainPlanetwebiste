@@ -677,5 +677,61 @@ export const PHOTO_CREDITS: Record<string, PhotoCredit> = {
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "page": "https://commons.wikimedia.org/wiki/File:Gokarna_Forest_Resort_golf_course.jpg"
+  },
+  "mount-kailash": {
+    "title": "Mount Kailash",
+    "img": "/img/places/mount-kailash.jpg",
+    "artist": "Ondřej Žváček",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Kailash_north.JPG"
+  },
+  "kailash-aerial": {
+    "title": "Mount Kailash from the Barkha plain",
+    "img": "/img/places/kailash-aerial.jpg",
+    "artist": "Jean-Marie Hullot",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kailash-Barkha.jpg"
+  },
+  "lake-manasarovar": {
+    "title": "Lake Manasarovar",
+    "img": "/img/places/lake-manasarovar.jpg",
+    "artist": "Prateek (Greatestprateek)",
+    "license": "CC BY-SA 2.5 in",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/in/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Mansarovar.jpg"
+  },
+  "kailash-kora": {
+    "title": "Pilgrims at Drolma La, Kailash parikrama",
+    "img": "/img/places/kailash-kora.jpg",
+    "artist": "Jean-Marie Hullot",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:DrolmaLaPilgrims.jpg"
+  },
+  "simikot": {
+    "title": "Simikot, Humla",
+    "img": "/img/places/simikot.jpg",
+    "artist": "Rvmedia",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Simikot_Humla_Nepal_Panorama_2016.jpg"
+  },
+  "muktinath-temple-close": {
+    "title": "Muktinath Temple",
+    "img": "/img/places/muktinath-temple-close.jpg",
+    "artist": "Hitesh Chaudhary",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Muktinath-Temple,_Mustang,_Nepal.jpg"
+  },
+  "janakpur-ram-mandir": {
+    "title": "Ram Mandir, Janakpur",
+    "img": "/img/places/janakpur-ram-mandir.jpg",
+    "artist": "Sntshkumar750",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ram_Mandir,_Janakpur.jpg"
   }
 };

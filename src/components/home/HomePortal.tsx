@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, Plane, Info, CloudSun, Route, Headset, Mail, Camera, Plus,
+  ArrowRight, Plane, Info, CloudSun, Route, Mail, Camera, Plus,
   Luggage, BedDouble, House, Car, Compass, MapPin, BookOpen, Tag, FileCheck, CalendarDays, Mountain, Heart, CircleHelp,
 } from 'lucide-react';
 import { useStories, type Story } from '../../lib/stories';
@@ -35,7 +35,7 @@ export function PortalHero() {
     { label: 'Plan a Trip', to: '/plan', icon: Route },
     { label: 'Travel Guides', to: '/explore?cat=Guides', icon: BookOpen },
     { label: 'Stories', to: '/stories', icon: Camera },
-    { label: 'Contact', to: '/contact', icon: Headset },
+    { label: 'Kailash Yatra', to: '/yatra', icon: Mountain },
   ];
   return (
     <section aria-label="Search and services">
@@ -87,6 +87,7 @@ export function PortalHero() {
 }
 
 const STRIP = [
+  { label: 'Kailash Yatra', to: '/yatra', icon: Mountain },
   { label: 'Holiday Deals', to: '/explore?sort=price', icon: Tag },
   { label: 'Trekking Permits', to: '/guide/nepal-trekking-permits', icon: FileCheck },
   { label: 'Best Time to Trek', to: '/guide/best-time-to-trek-nepal', icon: CalendarDays },

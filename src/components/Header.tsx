@@ -3,7 +3,7 @@ import type { ComponentType, ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Heart, Sparkles, X, Mail, MapPin, Plus, ArrowRight, Plane, Luggage, BedDouble, Car, Compass, BookOpen, House, Trees, ChevronRight, Camera, Headset, Landmark,
+  Heart, Sparkles, X, Mail, MapPin, Plus, ArrowRight, Plane, Luggage, BedDouble, Car, Compass, BookOpen, House, Trees, ChevronRight, Camera, Headset, Landmark, Mountain,
 } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { CONTACT } from '../data/tours';
@@ -38,6 +38,7 @@ const book: { label: string; to: string; desc: string; icon: Icon; tint: string 
   { label: 'Stays', to: '/stays', desc: 'Hotels, resorts & lodges', icon: BedDouble, tint: 'bg-lavender text-lavender-deep' },
   { label: 'Car Rentals', to: '/car-rentals', desc: 'Vehicles for road journeys', icon: Car, tint: 'bg-canvas text-accent-deep' },
   { label: 'Activities', to: '/activities', desc: 'Culture, wildlife & adventure', icon: Compass, tint: 'bg-sage text-forest-deep' },
+  { label: 'Kailash & Yatra', to: '/yatra', desc: 'Kailash Mansarovar, Muktinath & more', icon: Mountain, tint: 'bg-[#FDF1DF] text-[#B45309]' },
 ];
 
 const flightCodes = [...new Set(FLIGHT_ROUTES.map((r) => r.toCode))].slice(0, 4);

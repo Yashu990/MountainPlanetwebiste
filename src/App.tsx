@@ -33,6 +33,8 @@ const Faq = lazy(() => import('./pages/Faq'));
 const Heritage = lazy(() => import('./pages/Heritage'));
 const Festivals = lazy(() => import('./pages/Festivals'));
 const PhotoCredits = lazy(() => import('./pages/PhotoCredits'));
+const Yatra = lazy(() => import('./pages/Yatra'));
+const YatraDetail = lazy(() => import('./pages/YatraDetail'));
 
 function ScrollTop() {
   const { pathname, hash } = useLocation();
@@ -97,6 +99,8 @@ function AppRoutes() {
           <Route path="/heritage" element={<Heritage />} />
           <Route path="/festivals" element={<Festivals />} />
           <Route path="/photo-credits" element={<PhotoCredits />} />
+          <Route path="/yatra" element={<Yatra />} />
+          <Route path="/yatra/:slug" element={<YatraDetail />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

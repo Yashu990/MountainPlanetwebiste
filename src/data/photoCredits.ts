@@ -733,5 +733,93 @@ export const PHOTO_CREDITS: Record<string, PhotoCredit> = {
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Ram_Mandir,_Janakpur.jpg"
+  },
+  "guhyeshwari": {
+    "title": "Guhyeshwari Temple",
+    "img": "/img/places/guhyeshwari.jpg",
+    "artist": "Rajesh Dhungana",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Guhyeshwari_Temple_Pashupatinath_Kathmandu_Nepal_Rajesh_Dhungana_(4).jpg"
+  },
+  "shesh-narayan": {
+    "title": "Shesh Narayan Temple",
+    "img": "/img/places/shesh-narayan.jpg",
+    "artist": "Rajesh Dhungana",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kunda_Seshnarayan_Temple_Pharping_Dachhinkali_Kathmandu_Nepal_Rajesh_Dhungana_(8).jpg"
+  },
+  "doleshwor-mahadev": {
+    "title": "Doleshwor Mahadev",
+    "img": "/img/places/doleshwor-mahadev.jpg",
+    "artist": "Prabina Karki",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Doleshwor_Mahadev_Temple_06.jpg"
+  },
+  "kalinchowk": {
+    "title": "Kalinchowk Bhagwati",
+    "img": "/img/places/kalinchowk.jpg",
+    "artist": "Janak Bhatta",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kalinchowk_Bhagawati_temple4.jpg"
+  },
+  "tilaurakot": {
+    "title": "Tilaurakot",
+    "img": "/img/places/tilaurakot.jpg",
+    "artist": "Sabina Bajracharya",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tilaurakot,_Kapilvastu_Ancient_Shakya_Capital_12.jpg"
+  },
+  "ramgram": {
+    "title": "Ramgram Stupa",
+    "img": "/img/places/ramgram.jpg",
+    "artist": "Sukrat Gaud",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ramgram_Stupa_5.jpg"
+  },
+  "narayanhiti": {
+    "title": "Narayanhiti Palace Museum",
+    "img": "/img/places/narayanhiti.jpg",
+    "artist": "Suraj Belbase",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Narayanhiti_Palace_Museum,_crop.jpg"
+  },
+  "patan-museum": {
+    "title": "Patan Museum",
+    "img": "/img/places/patan-museum.jpg",
+    "artist": "Chainwit.",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2023_-_Patan_Museum_-_Keshav_Narayan_Chowk_%26_Bidya_Mandira_-_img_0.jpg"
+  },
+  "mountain-museum": {
+    "title": "International Mountain Museum",
+    "img": "/img/places/mountain-museum.jpg",
+    "artist": "Sadmadd",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:International_mountain_museum_pokhara_hall.jpg"
+  },
+  "gurkha-museum": {
+    "title": "Gurkha Memorial Museum",
+    "img": "/img/places/gurkha-museum.jpg",
+    "artist": "Dalton mw5",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Gurkha_Memorial_Museum_Exterior_Nepal.jpg"
+  },
+  "chandragiri": {
+    "title": "Chandragiri Hills",
+    "img": "/img/places/chandragiri.jpg",
+    "artist": "Saddam Hussain Ansari",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chandragiri_Cable_Car,Kathmandu,Nepal_August_2026_(64).jpg"
   }
 };

@@ -5,7 +5,7 @@
  * fall back to a neutral illustration until one is added.
  */
 
-export type PlaceKind = 'UNESCO Heritage' | 'Temple' | 'Stupa & Monastery' | 'Palace & Old Town' | 'Lake' | 'National Park' | 'Viewpoint & Village';
+export type PlaceKind = 'UNESCO Heritage' | 'Temple' | 'Stupa & Monastery' | 'Palace & Old Town' | 'Museum' | 'Lake' | 'National Park' | 'Viewpoint & Village';
 export type Province = 'Kathmandu Valley' | 'Pokhara & Gandaki' | 'Mustang & Manang' | 'Everest & East' | 'Terai & Lumbini' | 'Far West & Karnali';
 
 export interface Place { slug: string; name: string; kind: PlaceKind; area: Province; where: string; text: string; best?: string; /** Site photo used when there is no credited photo. */ fallback?: string }
@@ -40,6 +40,11 @@ export const PLACES: Place[] = [
   { slug: 'pathibhara', name: 'Pathibhara Devi Temple', kind: 'Temple', area: 'Everest & East', where: 'Taplejung', text: 'A high ridge-top temple near Kanchenjunga, a major pilgrimage in eastern Nepal.' },
   { slug: 'barahachhetra', name: 'Barahachhetra', kind: 'Temple', area: 'Everest & East', where: 'Sunsari', text: 'A Hindu pilgrimage site at the meeting of the Koshi and Koka rivers.' },
   { slug: 'devghat', name: 'Devghat', kind: 'Temple', area: 'Terai & Lumbini', where: 'Tanahun / Chitwan', text: 'A sacred river confluence with temples and ashrams, busy during Maghe Sankranti.' },
+  { slug: 'guhyeshwari', name: 'Guhyeshwari Temple', kind: 'Temple', area: 'Kathmandu Valley', where: 'Kathmandu', text: 'One of the holiest Shakti Peeths, on the Bagmati river a short walk from Pashupatinath; pilgrims traditionally visit both together.' },
+  { slug: 'shesh-narayan', name: 'Shesh Narayan Temple', kind: 'Temple', area: 'Kathmandu Valley', where: 'Pharping', text: 'An old Vishnu temple beneath a cliff in Pharping, with sacred ponds fed by mountain springs, near Dakshinkali.' },
+  { slug: 'doleshwor-mahadev', name: 'Doleshwor Mahadev', kind: 'Temple', area: 'Kathmandu Valley', where: 'Bhaktapur district', text: 'A Shiva temple revered as the head of Kedarnath; many pilgrims visit it to complete the Kedarnath yatra.' },
+  { slug: 'kalinchowk', name: 'Kalinchowk Bhagwati', kind: 'Temple', area: 'Kathmandu Valley', where: 'Dolakha', text: 'A high hilltop temple to the goddess Kalinchowk, reached by cable car, with snow in winter and wide Himalayan views.' },
+  { slug: 'asura-cave', name: 'Asura Cave', kind: 'Stupa & Monastery', area: 'Kathmandu Valley', where: 'Pharping', text: 'A small meditation cave above Pharping linked to Guru Rinpoche, with monasteries and prayer flags around it.' },
   { slug: 'gupteshwor-cave', name: 'Gupteshwor Mahadev Cave', kind: 'Temple', area: 'Pokhara & Gandaki', where: 'Pokhara', text: 'A cave shrine to Shiva opposite Devi’s Fall, leading down behind the waterfall.' },
 
   // ---------------------------------------------------------------- stupas & monasteries
@@ -49,6 +54,9 @@ export const PLACES: Place[] = [
   { slug: 'world-peace-pagoda-pokhara', name: 'World Peace Pagoda', kind: 'Stupa & Monastery', area: 'Pokhara & Gandaki', where: 'Pokhara', text: 'A white stupa on the ridge above Phewa Lake with wide views of the Annapurnas.' },
   { slug: 'seto-gumba', name: 'Seto Gumba (Druk Amitabh Mountain)', kind: 'Stupa & Monastery', area: 'Kathmandu Valley', where: 'Kathmandu', text: 'A white hilltop monastery on the valley’s western rim.' },
   { slug: 'kathesimbhu', name: 'Kathesimbhu Stupa', kind: 'Stupa & Monastery', area: 'Kathmandu Valley', where: 'Kathmandu', text: 'A small copy of Swayambhunath tucked into a courtyard near Thamel.' },
+  { slug: 'tilaurakot', name: 'Tilaurakot (Ancient Kapilvastu)', kind: 'Stupa & Monastery', area: 'Terai & Lumbini', where: 'Kapilvastu', text: 'Ruins of the palace city where Prince Siddhartha grew up before leaving to seek enlightenment, near Lumbini.' },
+  { slug: 'ramgram', name: 'Ramgram Stupa', kind: 'Stupa & Monastery', area: 'Terai & Lumbini', where: 'Nawalparasi', text: 'An ancient brick stupa believed to hold relics of the Buddha, in the quiet countryside east of Lumbini.' },
+  { slug: 'milarepa-cave', name: 'Milarepa Cave', kind: 'Stupa & Monastery', area: 'Mustang & Manang', where: 'Manang', text: 'A meditation cave of the Tibetan poet-saint Milarepa above Manang, a side trip on the Annapurna Circuit.' },
   { slug: 'shey-gompa', name: 'Shey Gompa', kind: 'Stupa & Monastery', area: 'Far West & Karnali', where: 'Dolpo', text: 'A remote monastery in the high Dolpo region, made famous by “The Snow Leopard”.' },
 
   // ---------------------------------------------------------------- palaces & old towns
@@ -61,6 +69,13 @@ export const PLACES: Place[] = [
   { slug: 'kirtipur', name: 'Kirtipur', kind: 'Palace & Old Town', area: 'Kathmandu Valley', where: 'Kathmandu', text: 'A hilltop Newar town of brick lanes and temples on the edge of Kathmandu.' },
   { slug: 'tansen', name: 'Tansen', kind: 'Palace & Old Town', area: 'Terai & Lumbini', where: 'Palpa', text: 'A hill town of cobbled streets, known for dhaka weaving and views over the clouds.' },
   { slug: 'garden-of-dreams', name: 'Garden of Dreams', kind: 'Palace & Old Town', area: 'Kathmandu Valley', where: 'Kathmandu', text: 'A restored neo-classical garden of pavilions and fountains beside Thamel.' },
+
+  // ---------------------------------------------------------------- museums
+  { slug: 'narayanhiti', name: 'Narayanhiti Palace Museum', kind: 'Museum', area: 'Kathmandu Valley', where: 'Kathmandu', text: 'The former royal palace, opened as a museum after Nepal became a republic: state rooms, thrones and palace gardens.' },
+  { slug: 'patan-museum', name: 'Patan Museum', kind: 'Museum', area: 'Kathmandu Valley', where: 'Patan', text: 'Bronze and stone sacred art displayed inside a restored palace wing on Patan Durbar Square.' },
+  { slug: 'national-museum', name: 'National Museum of Nepal', kind: 'Museum', area: 'Kathmandu Valley', where: 'Chhauni, Kathmandu', text: 'Nepal’s oldest museum, with galleries of history, art, weapons and Buddhist heritage near Swayambhunath.' },
+  { slug: 'mountain-museum', name: 'International Mountain Museum', kind: 'Museum', area: 'Pokhara & Gandaki', where: 'Pokhara', text: 'The story of the Himalaya and the people who climb it: mountaineering history, mountain cultures and geology.' },
+  { slug: 'gurkha-museum', name: 'Gurkha Memorial Museum', kind: 'Museum', area: 'Pokhara & Gandaki', where: 'Pokhara', text: 'The history of the Gurkha soldiers, with medals, uniforms and personal stories.' },
 
   // ---------------------------------------------------------------- lakes
   { slug: 'phewa-lake', name: 'Phewa Lake', kind: 'Lake', area: 'Pokhara & Gandaki', where: 'Pokhara', text: 'Pokhara’s lake, with boats, Lakeside cafés and Machapuchare reflected on calm mornings.' },
@@ -82,6 +97,7 @@ export const PLACES: Place[] = [
   { slug: 'ghandruk', name: 'Ghandruk', kind: 'Viewpoint & Village', area: 'Pokhara & Gandaki', where: 'Kaski', text: 'A Gurung village of stone houses facing Annapurna South and Machapuchare.' },
   { slug: 'everest-base-camp', name: 'Everest Base Camp', kind: 'Viewpoint & Village', area: 'Everest & East', where: 'Khumbu', text: 'The foot of the world’s highest mountain, at the end of the classic Everest trek.' },
   { slug: 'ilam', name: 'Ilam', kind: 'Viewpoint & Village', area: 'Everest & East', where: 'Ilam', text: 'Rolling tea gardens and green hills in the far east of Nepal.' },
+  { slug: 'chandragiri', name: 'Chandragiri Hills', kind: 'Viewpoint & Village', area: 'Kathmandu Valley', where: 'Kathmandu', text: 'A cable car ride from the valley floor to a hilltop temple of Bhaleshwor Mahadev, with views across the Himalaya.' },
   { slug: 'devis-fall', name: 'Devi’s Fall', kind: 'Viewpoint & Village', area: 'Pokhara & Gandaki', where: 'Pokhara', text: 'A waterfall that plunges into an underground gorge on the edge of Pokhara.' },
 ];
 
@@ -126,4 +142,15 @@ export const HOMESTAY_VILLAGES: HomestayVillage[] = [
   { slug: 'marpha', name: 'Marpha', people: 'Thakali village', where: 'Mustang', text: 'A whitewashed village of apple orchards on the Kali Gandaki, known for apple brandy.' },
   { slug: 'chitlang', name: 'Chitlang', people: 'Newar & Tamang valley', where: 'Makwanpur', text: 'A quiet valley near Kathmandu with goat-cheese farms and community homestays.' },
   { slug: 'lwang-ghalel', name: 'Lwang Ghalel', people: 'Gurung village', where: 'Kaski', text: 'A community homestay village near Pokhara on the way to Mardi Himal.' },
+];
+
+export interface CableCar { name: string; where: string; text: string; place?: string }
+
+/** Cable cars in Nepal: an easy way for families and older pilgrims to reach hilltop temples and views. */
+export const CABLE_CARS: CableCar[] = [
+  { name: 'Manakamana Cable Car', where: 'Kurintar, Gorkha', text: 'Over the Trishuli river to the Manakamana temple; the classic way to reach the goddess.', place: 'manakamana' },
+  { name: 'Chandragiri Cable Car', where: 'Thankot, Kathmandu', text: 'Just outside Kathmandu, up to Bhaleshwor Mahadev temple and a Himalayan viewpoint.', place: 'chandragiri' },
+  { name: 'Kalinchowk Cable Car', where: 'Dolakha', text: 'Makes the high Kalinchowk Bhagwati temple reachable without the long climb.', place: 'kalinchowk' },
+  { name: 'Annapurna Cable Car', where: 'Pokhara', text: 'From Phewa Lake up to Sarangkot for views of the Annapurna range.', place: 'sarangkot' },
+  { name: 'Maulakalika Cable Car', where: 'Gaindakot, Nawalparasi', text: 'Up to the Maulakalika temple above the Narayani river, near Chitwan.' },
 ];

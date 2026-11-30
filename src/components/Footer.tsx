@@ -47,6 +47,7 @@ const columns: { h: string; links: FooterLink[] }[] = [
       { label: 'Contact Us', to: '/contact' },
       { label: 'WhatsApp', to: waLink(WA_HELLO), external: true, icon: 'whatsapp' },
       { label: 'FAQs', to: '/faq' },
+      { label: 'Travel from India', to: '/nepal-travel-for-indians' },
       { label: 'Enquiry', to: '/plan' },
       { label: 'Photo credits', to: '/photo-credits' },
     ],

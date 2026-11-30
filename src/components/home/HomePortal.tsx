@@ -88,6 +88,7 @@ export function PortalHero() {
 
 const STRIP = [
   { label: 'Kailash Yatra', to: '/yatra', icon: Mountain },
+  { label: 'Travel from India', to: '/nepal-travel-for-indians', icon: Route },
   { label: 'Holiday Deals', to: '/explore?sort=price', icon: Tag },
   { label: 'Trekking Permits', to: '/guide/nepal-trekking-permits', icon: FileCheck },
   { label: 'Best Time to Trek', to: '/guide/best-time-to-trek-nepal', icon: CalendarDays },

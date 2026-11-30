@@ -1,13 +1,13 @@
 import { useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MapPin, ArrowRight, CalendarDays } from 'lucide-react';
-import { PLACES, FESTIVALS, type PlaceKind, type Province } from '../data/nepal';
+import { PLACES, FESTIVALS, CABLE_CARS, type PlaceKind, type Province } from '../data/nepal';
 import { PageBand, Title, Rail } from '../components/portal';
 import Photo from '../components/Photo';
 import { wrap, railItem } from '../lib/portal';
 import { waLink } from '../data/services';
 
-const KINDS: ('All' | PlaceKind)[] = ['All', 'UNESCO Heritage', 'Temple', 'Stupa & Monastery', 'Palace & Old Town', 'Lake', 'National Park', 'Viewpoint & Village'];
+const KINDS: ('All' | PlaceKind)[] = ['All', 'UNESCO Heritage', 'Temple', 'Stupa & Monastery', 'Palace & Old Town', 'Museum', 'Lake', 'National Park', 'Viewpoint & Village'];
 const AREAS: ('All' | Province)[] = ['All', 'Kathmandu Valley', 'Pokhara & Gandaki', 'Mustang & Manang', 'Everest & East', 'Terai & Lumbini', 'Far West & Karnali'];
 
 /** Temples, heritage sites and places across Nepal, with filters by type and region. */
@@ -58,6 +58,22 @@ export default function Heritage() {
           ))}
         </ul>
       </div>
+
+      <section aria-labelledby="cable-title" className={`${wrap} mt-14`}>
+        <Title id="cable-title" sub="The easy way to hilltop temples and views, great for families and older pilgrims">Cable cars in Nepal</Title>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {CABLE_CARS.map((c) => (
+            <li key={c.name} className="group overflow-hidden rounded-xl bg-white shadow-card ring-1 ring-line">
+              <Photo slug={c.place ?? ''} alt={c.name} className="aspect-[4/3]" />
+              <div className="p-3.5">
+                <b className="block text-[15px] text-ink">{c.name}</b>
+                <span className="block text-[12.5px] text-muted">{c.where}</span>
+                <span className="mt-1.5 block text-[13px] leading-snug text-ink-soft">{c.text}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section aria-labelledby="fest-title" className={`${wrap} mt-14`}>
         <Title id="fest-title" sub="Plan your trip around Nepal’s great celebrations" link={{ to: '/festivals', label: 'All festivals' }}>Festivals of Nepal</Title>

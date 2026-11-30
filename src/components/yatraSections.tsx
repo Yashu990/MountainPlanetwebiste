@@ -165,7 +165,7 @@ export function SpecialYatra() {
 
 export function NepalTourPackages() {
   return (
-    <PackageRail id="packages" title="Nepal Tour Packages" label="Nepal tour packages" cards={tours.map(tourCard)}
+    <PackageRail id="packages" title="Nepal Tour Packages" label="Nepal tour packages" cards={[...YATRA_PACKAGES.filter((p) => p.group === 'nepal').map(yatraCard), ...tours.map(tourCard)]}
       intro="Treks, culture, wildlife and adventure across Nepal, from short Kathmandu Valley tours to the Everest and Annapurna base camps. Every package can be tailored to your dates, pace and budget." />
   );
 }

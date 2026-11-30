@@ -9,7 +9,8 @@
 
 export interface YatraPackage {
   slug: string;
-  group: 'kailash' | 'special';
+  /** kailash = Kailash Mansarovar, special = pilgrimage within Nepal, nepal = holiday tour packages */
+  group: 'kailash' | 'special' | 'nepal';
   title: string;
   nights: number;
   days: number;
@@ -84,7 +85,30 @@ export const YATRA_PACKAGES: YatraPackage[] = [
     outline: ['Arrive in Kathmandu', 'Kathmandu temples', 'Fly to Pokhara', 'Fly to Jomsom', 'Muktinath darshan, return to Jomsom', 'Fly to Pokhara and Kathmandu', 'Drive to Kerung', 'Drive to Saga', 'Lake Mansarovar', 'Rest at Mansarovar', 'Parikrama day 1', 'Parikrama day 2 over Drolma La', 'Parikrama day 3, drive towards Kerung', 'Drive to the border', 'Return to Kathmandu', 'Departure'],
   },
 
+  {
+    slug: 'kailash-inner-kora',
+    group: 'kailash',
+    title: 'Kailash Inner Kora & Charan Sparsh',
+    nights: 15, days: 16,
+    photo: 'mount-kailash',
+    highlights: ['Charan Sparsh at the foot of Mount Kailash', 'Inner kora to Nandi Parvat and Saptarishi caves', 'Outer parikrama and Mansarovar puja'],
+    route: 'Kathmandu (2N) → Kerung → Saga → Mansarovar (2N) → Darchen → Inner kora → Kathmandu',
+    about: 'For experienced, fit pilgrims: after the outer parikrama, the inner kora climbs closer to the south face of Mount Kailash, to the Nandi Parvat and the Saptarishi caves, for Charan Sparsh, touching the feet of the holy mountain. It is high and demanding, needs extra acclimatisation and runs only when permits allow.',
+    outline: ['Arrive in Kathmandu', 'Kathmandu: permits and briefing', 'Drive to Kerung', 'Drive to Saga', 'Lake Mansarovar, holy dip and puja', 'Rest at Mansarovar', 'Drive to Darchen', 'Outer parikrama day 1', 'Outer parikrama day 2 over Drolma La', 'Outer parikrama day 3, back to Darchen', 'Inner kora to Nandi Parvat', 'Charan Sparsh and the Saptarishi caves', 'Return to Darchen, drive towards Saga', 'Drive towards Kerung', 'Cross to Nepal, drive to Kathmandu', 'Departure'],
+  },
+
   // ---------------------------------------------------------------- special yatra within Nepal
+  {
+    slug: 'muktinath-by-road-from-gorakhpur',
+    group: 'special',
+    title: 'Muktinath Yatra by Road from Gorakhpur',
+    nights: 7, days: 8,
+    photo: 'muktinath-temple-close',
+    highlights: ['Enter Nepal at the Sunauli border', 'Pokhara on the way, with a lake evening', 'Jeep up the Kali Gandaki valley to Muktinath'],
+    route: 'Gorakhpur → Sunauli → Pokhara (2N) → Jomsom (1N) → Muktinath → Pokhara → Lumbini (1N) → Sunauli',
+    about: 'Designed for pilgrims travelling from India by train: start at Gorakhpur railway station, cross at Sunauli and travel by road through Pokhara and Jomsom to Muktinath, with a stop at Lumbini on the way back.',
+    outline: ['Pick-up at Gorakhpur, cross at Sunauli, drive towards Pokhara', 'Arrive in Pokhara', 'Pokhara sightseeing, Bindhyabasini temple', 'Drive to Jomsom', 'Jeep to Muktinath, darshan, return to Jomsom', 'Drive back to Pokhara', 'Drive to Lumbini, Maya Devi Temple', 'Cross at Sunauli, drop at Gorakhpur'],
+  },
   {
     slug: 'muktinath-by-helicopter',
     group: 'special',
@@ -172,6 +196,63 @@ export const YATRA_PACKAGES: YatraPackage[] = [
     route: 'Kathmandu (3N)',
     about: 'Be at Pashupatinath for Maha Shivaratri, the biggest night of the year at Nepal’s holiest Shiva temple.',
     outline: ['Arrive in Kathmandu', 'Kathmandu temples', 'Maha Shivaratri at Pashupatinath', 'Departure'],
+  },
+
+  // ---------------------------------------------------------------- Nepal holiday tours
+  {
+    slug: 'nepal-golden-triangle',
+    group: 'nepal',
+    title: 'Nepal Golden Triangle: Kathmandu, Pokhara & Chitwan',
+    nights: 6, days: 7,
+    photo: 'phewa-lake',
+    highlights: ['Kathmandu’s heritage squares and Pashupatinath', 'Boating on Phewa Lake and Sarangkot sunrise', 'Jeep safari in Chitwan National Park'],
+    route: 'Kathmandu (2N) → Pokhara (2N) → Chitwan (2N)',
+    about: 'The most popular first trip to Nepal: temples and old towns in Kathmandu, lakes and mountain views in Pokhara, and wildlife in Chitwan.',
+    outline: ['Arrive in Kathmandu', 'Kathmandu sightseeing', 'Drive to Pokhara', 'Sarangkot sunrise and Pokhara sightseeing', 'Drive to Chitwan', 'Jungle safari and Tharu village', 'Drive or fly to Kathmandu, departure'],
+  },
+  {
+    slug: 'nepal-family-tour',
+    group: 'nepal',
+    title: 'Nepal Family Tour Package',
+    nights: 7, days: 8,
+    photo: 'chandragiri',
+    highlights: ['Chandragiri and Manakamana cable cars', 'Boating, museums and paragliding in Pokhara', 'Easy pace with comfortable hotels'],
+    route: 'Kathmandu (3N) → Pokhara (3N) → Kathmandu (1N)',
+    about: 'A relaxed family holiday with things for every age: cable cars, lakes, museums and gentle sightseeing, with short travel days.',
+    outline: ['Arrive in Kathmandu', 'Kathmandu temples and Durbar Square', 'Chandragiri cable car', 'Drive to Pokhara via Manakamana cable car', 'Pokhara lake and museums', 'Sarangkot sunrise and free time', 'Drive to Kathmandu', 'Departure'],
+  },
+  {
+    slug: 'nepal-senior-citizen-tour',
+    group: 'nepal',
+    title: 'Nepal Tour for Senior Citizens',
+    nights: 8, days: 9,
+    photo: 'pashupatinath',
+    highlights: ['Gentle pace with rest time each day', 'Temples reached by car and cable car', 'Optional Muktinath by helicopter'],
+    route: 'Kathmandu (3N) → Pokhara (3N) → Kathmandu (2N)',
+    about: 'Planned for parents and older travellers: short drives, early dinners, hotels with lifts, and temple visits without long walks. Muktinath can be added by helicopter in a single morning.',
+    outline: ['Arrive in Kathmandu, rest', 'Pashupatinath and Guhyeshwari', 'Budhanilkantha and Swayambhunath', 'Drive to Pokhara via Manakamana', 'Bindhyabasini and Phewa Lake', 'Free day or Muktinath by helicopter', 'Drive to Kathmandu', 'Doleshwor Mahadev and Bhaktapur', 'Departure'],
+  },
+  {
+    slug: 'nepal-couple-tour',
+    group: 'nepal',
+    title: 'Nepal Tour Package for Couples',
+    nights: 5, days: 6,
+    photo: 'nagarkot',
+    highlights: ['Sunrise over the Himalaya at Nagarkot', 'Lakeside stay and boating in Pokhara', 'Candle-lit dinner in Thamel'],
+    route: 'Kathmandu (1N) → Nagarkot (1N) → Pokhara (3N)',
+    about: 'A romantic short break: a hilltop night in Nagarkot for sunrise, then lakeside days in Pokhara with time to slow down.',
+    outline: ['Arrive in Kathmandu', 'Bhaktapur, then up to Nagarkot', 'Sunrise, drive or fly to Pokhara', 'Phewa Lake and World Peace Pagoda', 'Sarangkot sunrise and free time', 'Return and departure'],
+  },
+  {
+    slug: 'kathmandu-pokhara-by-flight',
+    group: 'nepal',
+    title: 'Kathmandu & Pokhara Tour by Flight',
+    nights: 4, days: 5,
+    photo: 'world-peace-pagoda-pokhara',
+    highlights: ['Short flights instead of long drives', 'UNESCO sites of Kathmandu', 'Lakes and mountain views in Pokhara'],
+    route: 'Kathmandu (2N) → Pokhara (2N)',
+    about: 'The best of Kathmandu and Pokhara in five days, with a 25-minute flight between them instead of a full day on the road.',
+    outline: ['Arrive in Kathmandu', 'Kathmandu sightseeing', 'Fly to Pokhara, lakeside evening', 'Sarangkot sunrise and Pokhara sightseeing', 'Fly to Kathmandu, departure'],
   },
 ];
 

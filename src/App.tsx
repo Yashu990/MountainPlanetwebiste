@@ -38,8 +38,8 @@ const Yatra = lazy(() => import('./pages/Yatra'));
 const YatraDetail = lazy(() => import('./pages/YatraDetail'));
 const IndiaTravel = lazy(() => import('./pages/IndiaTravel'));
 const Account = lazy(() => import('./pages/Account'));
-const LoginPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.LoginPage })));
-const RegisterPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.RegisterPage })));
+// /login and /register render the same component so the sliding panel can animate between them
+const AuthSlider = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.AuthSlider })));
 const ForgotPasswordPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.ForgotPasswordPage })));
 const ResetPasswordPage = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.ResetPasswordPage })));
 
@@ -105,7 +105,7 @@ function StartAtHome() {
 function AppRoutes() {
   const { pathname } = useLocation();
   return (
-    <motion.div key={pathname} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}>
+    <motion.div key={/^\/(login|register)$/.test(pathname) ? 'auth' : pathname} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}>
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -132,8 +132,8 @@ function AppRoutes() {
           <Route path="/yatra" element={<Yatra />} />
           <Route path="/yatra/:slug" element={<YatraDetail />} />
           <Route path="/nepal-travel-for-indians" element={<IndiaTravel />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/login" element={<AuthSlider />} />
+          <Route path="/register" element={<AuthSlider />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/account" element={<Account />} />

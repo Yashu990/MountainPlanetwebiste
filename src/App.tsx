@@ -1,28 +1,55 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import Intro, { introSeen } from './components/Intro';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { MotionConfig, motion } from 'framer-motion';
 import { StoreProvider } from './lib/store';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import SherpaAI from './components/SherpaAI';
 import Home from './pages/Home';
-import Explore from './pages/Explore';
-import TourDetail from './pages/TourDetail';
-import GuideDetail from './pages/GuideDetail';
-import Saved from './pages/Saved';
-import About from './pages/About';
-import Destinations from './pages/Destinations';
-import Place from './pages/Place';
-import Stories from './pages/Stories';
-import Plan from './pages/Plan';
-import NotFound from './pages/NotFound';
+import { WhatsAppFloat } from './components/WhatsApp';
+import { PageLoader } from './components/ui';
+
+// Every page except Home is loaded on demand, so the first visit downloads less.
+const Explore = lazy(() => import('./pages/Explore'));
+const TourDetail = lazy(() => import('./pages/TourDetail'));
+const GuideDetail = lazy(() => import('./pages/GuideDetail'));
+const Saved = lazy(() => import('./pages/Saved'));
+const About = lazy(() => import('./pages/About'));
+const Destinations = lazy(() => import('./pages/Destinations'));
+const Place = lazy(() => import('./pages/Place'));
+const Stories = lazy(() => import('./pages/Stories'));
+const Plan = lazy(() => import('./pages/Plan'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+const Stays = lazy(() => import('./pages/Stays'));
+const StayDetail = lazy(() => import('./pages/StayDetail'));
+const Homestays = lazy(() => import('./pages/Homestays'));
+const CarRentals = lazy(() => import('./pages/CarRentals'));
+const Flights = lazy(() => import('./pages/Flights'));
+const Activities = lazy(() => import('./pages/Activities'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Faq = lazy(() => import('./pages/Faq'));
 
 function ScrollTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
     if (!pathname.startsWith('/tour') && !pathname.startsWith('/guide')) document.title = 'Mountain Planet Nepal · Treks, Tours & Himalayan Adventures';
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    // Links such as /#experiences or #contact: scroll to that section once the page has rendered.
+    const id = decodeURIComponent(hash.slice(1));
+    let tries = 0;
+    const t = window.setInterval(() => {
+      const el = document.getElementById(id);
+      if (el || ++tries > 20) {
+        window.clearInterval(t);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 50);
+    return () => window.clearInterval(t);
+  }, [pathname, hash]);
   return null;
 }
 
@@ -38,33 +65,56 @@ function StartAtHome() {
   return null;
 }
 
+/** Routes with a soft fade between pages. */
+function AppRoutes() {
+  const { pathname } = useLocation();
+  return (
+    <motion.div key={pathname} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/destinations" element={<Destinations />} />
+          <Route path="/destinations/:slug" element={<Place />} />
+          <Route path="/explore" element={<Explore />} />
+          <Route path="/tour/:slug" element={<TourDetail />} />
+          <Route path="/guide/:slug" element={<GuideDetail />} />
+          <Route path="/saved" element={<Saved />} />
+          <Route path="/stories" element={<Stories />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/plan" element={<Plan />} />
+          <Route path="/stays" element={<Stays />} />
+          <Route path="/stays/:id" element={<StayDetail />} />
+          <Route path="/homestays" element={<Homestays />} />
+          <Route path="/car-rentals" element={<CarRentals />} />
+          <Route path="/flights" element={<Flights />} />
+          <Route path="/activities" element={<Activities />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/faq" element={<Faq />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </motion.div>
+  );
+}
+
 export default function App() {
   const [ready, setReady] = useState(introSeen);
   return (
     <BrowserRouter>
+      <MotionConfig reducedMotion="user">
       <StoreProvider>
         <StartAtHome />
         <Intro ready={ready} setReady={setReady} />
         <ScrollTop />
         <Header />
         <main className="min-h-[60vh]">
-          {ready && <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/destinations" element={<Destinations />} />
-            <Route path="/destinations/:slug" element={<Place />} />
-            <Route path="/explore" element={<Explore />} />
-            <Route path="/tour/:slug" element={<TourDetail />} />
-            <Route path="/guide/:slug" element={<GuideDetail />} />
-            <Route path="/saved" element={<Saved />} />
-            <Route path="/stories" element={<Stories />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/plan" element={<Plan />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>}
+          {ready && <AppRoutes />}
         </main>
         <Footer />
         <SherpaAI />
+        <WhatsAppFloat />
       </StoreProvider>
+      </MotionConfig>
     </BrowserRouter>
   );
 }

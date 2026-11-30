@@ -84,15 +84,16 @@ export default function SherpaAI() {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setAgentOpen(true)}
-            className="fixed bottom-6 right-6 z-[60] hidden items-center gap-3 rounded-full bg-night py-2 pl-2 pr-5 text-white shadow-[0_12px_40px_rgba(0,0,0,.35)] transition hover:-translate-y-0.5 md:flex"
+            aria-label="Ask Mountain Planet — open the trip planner"
+            className="fixed bottom-4 right-4 z-[60] flex items-center gap-3 rounded-full bg-white p-1.5 text-ink shadow-[0_14px_40px_-10px_rgba(38,53,45,.35)] ring-1 ring-line transition hover:-translate-y-0.5 md:bottom-6 md:right-6 md:py-2 md:pl-2 md:pr-5"
           >
             <span className="relative grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-gold to-ember">
               <Sparkles className="h-5 w-5" />
-              <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-night bg-emerald-400" />
+              <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-400" />
             </span>
-            <span className="text-left leading-tight">
+            <span className="hidden text-left leading-tight md:block">
               <span className="block text-sm font-bold">Ask MP</span>
-              <span className="block text-xs text-white/60">Your trip planner · online</span>
+              <span className="block text-xs text-muted">Your trip planner · online</span>
               <span className="mt-1 flex w-fit items-center gap-1.5 rounded-md bg-white px-1.5 py-0.5"><span className="text-[8px] font-bold uppercase tracking-[0.2em] text-[#4b2a8a]/70">Powered by</span><img src="/boticx-logo.jpg" alt="Boticx Labs" className="h-5 w-auto" /></span>
             </span>
           </motion.button>
@@ -116,26 +117,26 @@ export default function SherpaAI() {
               transition={{ type: 'spring', damping: 26, stiffness: 300 }}
               className="fixed inset-x-0 bottom-0 z-[70] flex h-[88vh] flex-col overflow-hidden rounded-t-[28px] bg-paper shadow-[0_20px_80px_rgba(0,0,0,.35)] md:inset-x-auto md:bottom-6 md:right-6 md:h-[640px] md:max-h-[calc(100vh-48px)] md:w-[410px] md:rounded-[28px]"
             >
-              <div className="relative overflow-hidden bg-night px-5 pb-5 pt-5 text-white">
-                <img src="/img/hero.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />
-                <div className="absolute inset-0 bg-gradient-to-b from-night/40 to-night" />
+              <div className="relative overflow-hidden bg-sage px-5 pb-5 pt-5 text-ink">
+                <img src="/img/langtang.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+                <div className="absolute inset-0 bg-gradient-to-b from-sage/40 to-sage" />
                 <div className="relative flex items-center gap-3">
-                  <span className="grid h-12 w-12 place-items-center overflow-hidden rounded-2xl bg-black ring-1 ring-gold/40">
+                  <span className="grid h-12 w-12 place-items-center overflow-hidden rounded-2xl bg-white ring-1 ring-line">
                     <img src="/logo-mark.webp" alt="" className="h-8 w-auto" />
                   </span>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 font-display text-lg font-semibold">
-                      Planet AI <Sparkles className="h-4 w-4 text-gold" />
+                      Planet AI <Sparkles className="h-4 w-4 text-gold-deep" />
                     </div>
-                    <div className="flex items-center gap-1.5 text-xs text-white/70">
+                    <div className="flex items-center gap-1.5 text-xs text-muted">
                       <span className="h-2 w-2 rounded-full bg-emerald-400" /> Mountain Planet travel assistant
                     </div>
                     <span className="mt-1 inline-flex items-center gap-1.5 rounded-md bg-white px-1.5 py-0.5"><span className="text-[8px] font-bold uppercase tracking-[0.2em] text-[#4b2a8a]/70">Powered by</span><img src="/boticx-logo.jpg" alt="Boticx Labs" className="h-5 w-auto" /></span>
                   </div>
-                  <button onClick={reset} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10" aria-label="Restart conversation" title="Restart">
+                  <button onClick={reset} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/60" aria-label="Restart conversation" title="Restart">
                     <RotateCcw className="h-4 w-4" />
                   </button>
-                  <button onClick={() => setAgentOpen(false)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10" aria-label="Close">
+                  <button onClick={() => setAgentOpen(false)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/60" aria-label="Close">
                     <X className="h-5 w-5" />
                   </button>
                 </div>
@@ -145,7 +146,7 @@ export default function SherpaAI() {
                 {msgs.map((m, idx) => (
                   <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={m.role === 'user' ? 'flex justify-end' : ''}>
                     {m.role === 'user' ? (
-                      <div className="max-w-[80%] rounded-3xl rounded-br-md bg-forest px-4 py-2.5 text-[14px] text-white">{m.text}</div>
+                      <div className="max-w-[80%] rounded-3xl rounded-br-md bg-forest-deep px-4 py-2.5 text-[14px] text-white">{m.text}</div>
                     ) : (
                       <div className="max-w-[92%]">
                         <div className="rounded-3xl rounded-bl-md bg-paper px-4 py-3 text-[14px] leading-relaxed text-ink-soft shadow-sm ring-1 ring-line">
@@ -163,7 +164,7 @@ export default function SherpaAI() {
                                     <div className="line-clamp-2 text-[13px] font-semibold leading-snug">{t.title}</div>
                                     <div className="mt-1 flex items-center justify-between text-[11px] text-muted">
                                       <span>{t.days}d · ${t.price.toLocaleString()}</span>
-                                      <span className="flex items-center gap-0.5"><Star className="h-3 w-3 fill-gold text-gold" />{t.rating}</span>
+                                      <span className="flex items-center gap-0.5"><Star className="h-3 w-3 fill-star text-star" />{t.rating}</span>
                                     </div>
                                   </div>
                                 </Link>

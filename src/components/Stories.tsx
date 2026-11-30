@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Camera, ChevronLeft, ChevronRight, ImagePlus, Loader2, MapPin, Star, Trash2, X } from 'lucide-react';
+import { Camera, ChevronLeft, ChevronRight, ImagePlus, Loader2, MapPin, Quote, Star, Trash2, X } from 'lucide-react';
 import { tours } from '../data/tours';
 import { useStore } from '../lib/store';
 import { MAX_PHOTOS, notifyStoriesChanged, removeLocalStory, sharedStorage, submitStory, type Story } from '../lib/stories';
@@ -18,7 +18,7 @@ function Stars({ n, className = 'h-4 w-4' }: { n: number; className?: string }) 
   return (
     <span className="flex gap-0.5" aria-label={`${n} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} className={`${className} ${i <= n ? 'fill-gold text-gold' : 'text-line'}`} />
+        <Star key={i} className={`${className} ${i <= n ? 'fill-star text-star' : 'text-line'}`} />
       ))}
     </span>
   );
@@ -41,39 +41,47 @@ export function StoryCard({ story, onOpen, index = 0 }: { story: Story; onOpen: 
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ delay: Math.min(index, 8) * 0.04 }}
-      className="group mb-4 block w-full break-inside-avoid overflow-hidden rounded-3xl bg-paper text-left ring-1 ring-line transition hover:shadow-xl sm:mb-5"
+      aria-label={`Read ${story.name}’s story${story.trip ? ` about ${story.trip}` : ''}`}
+      className="group flex h-full w-full flex-col overflow-hidden rounded-[28px] bg-white text-left shadow-card ring-1 ring-line/70 transition duration-500 hover:-translate-y-1 hover:shadow-lift"
     >
-      {story.photos[0] ? (
-        <div className="relative overflow-hidden">
-          <img src={story.photos[0]} alt={`${story.name} on ${story.trip}`} loading="lazy" className="w-full object-cover transition duration-500 group-hover:scale-105" />
+      {story.photos[0] && (
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-sage">
+          <img src={story.photos[0]} alt={`${story.name}${story.trip ? ` on ${story.trip}` : ''}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105 motion-reduce:transition-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/30 via-transparent to-transparent" />
           {story.photos.length > 1 && (
-            <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-night/70 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">
+            <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-bold text-ink backdrop-blur">
               <Camera className="h-3.5 w-3.5" /> {story.photos.length}
             </span>
           )}
-          {pending && <span className="absolute left-3 top-3 rounded-full bg-gold px-2.5 py-1 text-xs font-bold text-night">Awaiting approval</span>}
+          {pending && <span className="absolute left-3 top-3 rounded-full bg-gold px-2.5 py-1 text-xs font-bold text-ink">Awaiting approval</span>}
+          {story.trip && <span className="absolute bottom-3 left-3 max-w-[85%] truncate rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-forest-deep">{story.trip}</span>}
         </div>
-      ) : null}
-      <div className="p-4">
-        <Stars n={story.rating} />
-        <p className="mt-2 line-clamp-4 text-[15px] leading-relaxed text-ink-soft">{story.text}</p>
-        <div className="mt-3 flex items-center gap-2.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-forest font-display text-sm font-bold text-gold">
+      )}
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <div className="flex items-center justify-between">
+          <Quote className="h-7 w-7 fill-sage text-forest" />
+          <Stars n={story.rating} />
+        </div>
+        <p className="mt-3 line-clamp-4 font-display text-[17px] leading-relaxed text-ink">{story.text}</p>
+        {!story.photos[0] && story.trip && <span className="mt-3 self-start rounded-full bg-chip px-3 py-1 text-xs font-semibold text-forest">{story.trip}</span>}
+        <div className="mt-auto pt-5"><div className="flex items-center gap-3 border-t border-line pt-4">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sage font-display text-base font-semibold text-forest-deep">
             {story.name.trim().charAt(0).toUpperCase() || '?'}
           </span>
           <span className="min-w-0 text-sm leading-tight">
-            <b className="block truncate">{story.name}</b>
+            <b className="block truncate text-ink">{story.name}</b>
             <span className="block truncate text-muted">{story.country}</span>
           </span>
-        </div>
-        {story.trip && <span className="mt-3 inline-block rounded-full bg-chip px-3 py-1 text-xs font-semibold text-forest">{story.trip}</span>}
+          <span className="ml-auto text-xs font-semibold text-forest opacity-0 transition group-hover:opacity-100">Read story →</span>
+        </div></div>
       </div>
     </motion.button>
   );
 }
 
+/** Even grid of story cards (kept under its old name so existing pages keep working). */
 export function StoryMasonry({ children }: { children: React.ReactNode }) {
-  return <div className="columns-1 gap-4 sm:columns-2 sm:gap-5 lg:columns-3 xl:columns-4">{children}</div>;
+  return <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{children}</div>;
 }
 
 /* -------------------------------------------------------------- lightbox */
@@ -121,7 +129,7 @@ export function StoryLightbox({ story, onClose }: { story: Story | null; onClose
             <div className="flex flex-col overflow-y-auto p-6 sm:p-8">
               <button onClick={onClose} className="ml-auto grid h-10 w-10 place-items-center rounded-full bg-chip hover:bg-line" aria-label="Close"><X className="h-5 w-5" /></button>
               <div className="mt-2 flex items-center gap-3">
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-forest font-display text-lg font-bold text-gold">{story.name.trim().charAt(0).toUpperCase()}</span>
+                <span className="grid h-12 w-12 place-items-center rounded-full bg-sage font-display text-lg font-bold text-forest-deep">{story.name.trim().charAt(0).toUpperCase()}</span>
                 <div>
                   <b className="block font-display text-xl">{story.name}</b>
                   <span className="flex items-center gap-1 text-sm text-muted"><MapPin className="h-3.5 w-3.5" /> {story.country}{fmtDate(story.createdAt) && ` · ${fmtDate(story.createdAt)}`}</span>
@@ -227,23 +235,23 @@ export function ShareStoryModal({ open, onClose }: { open: boolean; onClose: () 
     }
   };
 
-  const field = 'mt-1.5 h-12 w-full rounded-xl border border-line bg-canvas px-4 text-[15px] outline-none transition focus:border-forest focus:bg-paper focus:ring-4 focus:ring-gold/25';
+  const field = 'mt-1.5 h-12 w-full rounded-xl border border-line bg-canvas px-4 text-[15px] outline-none transition focus:border-forest focus:bg-paper focus:ring-4 focus:ring-forest/15';
 
   return (
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-[90] flex items-end justify-center bg-night/80 backdrop-blur-sm sm:items-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} role="dialog" aria-modal="true" aria-labelledby="share-title">
           <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} onClick={(e) => e.stopPropagation()} className="max-h-[94vh] w-full max-w-2xl overflow-y-auto rounded-t-[28px] bg-paper p-6 sm:rounded-[28px] sm:p-8">
-            <div className="relative -mx-6 -mt-6 flex flex-col items-center rounded-t-[28px] bg-forest px-6 pb-6 pt-5 text-center text-white sm:-mx-8 sm:-mt-8 sm:px-8">
-              <button onClick={close} className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Close"><X className="h-5 w-5" /></button>
-              <img src="/logo-full.webp" alt="Mountain Planet — Heaven is a myth, Himalayas are real" className="h-28 w-auto sm:h-32" />
-              <p className="mt-4 text-xs font-bold uppercase tracking-[0.25em] text-gold">Traveller stories</p>
+            <div className="relative -mx-6 -mt-6 flex flex-col items-center rounded-t-[28px] bg-cream px-6 pb-6 pt-5 text-center text-ink sm:-mx-8 sm:-mt-8 sm:px-8">
+              <button onClick={close} className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white text-ink shadow-sm hover:bg-sage" aria-label="Close"><X className="h-5 w-5" /></button>
+              <img src="/logo-full-dark.webp" alt="Mountain Planet — Heaven is a myth, Himalayas are real" className="h-28 w-auto sm:h-32" />
+              <p className="mt-4 text-xs font-bold uppercase tracking-[0.25em] text-gold-deep">Traveller stories</p>
               <h2 id="share-title" className="mt-1 font-display text-3xl font-semibold tracking-tight">Share your MP story</h2>
             </div>
 
             {done ? (
               <div className="py-10 text-center">
-                <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-forest text-3xl">🏔️</div>
+                <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-sage text-3xl">🏔️</div>
                 <h3 className="mt-5 font-display text-2xl font-semibold">Dhanyabad, {name.split(' ')[0]}!</h3>
                 <p className="mx-auto mt-2 max-w-md text-muted">
                   {done === 'published'
@@ -251,7 +259,7 @@ export function ShareStoryModal({ open, onClose }: { open: boolean; onClose: () 
                     : 'Your story and photos have reached our team. They will appear on the Traveller Stories wall once approved, usually within a day.'}
                 </p>
                 <div className="mt-7 flex justify-center gap-3">
-                  <button onClick={() => { onClose(); reset(); }} className="rounded-full bg-forest px-6 py-3 font-bold text-white hover:bg-forest-deep">View stories</button>
+                  <button onClick={() => { onClose(); reset(); }} className="rounded-full bg-forest-deep px-6 py-3 font-bold text-white hover:bg-forest">View stories</button>
                   <button onClick={reset} className="rounded-full bg-chip px-6 py-3 font-bold hover:bg-line">Share another</button>
                 </div>
               </div>
@@ -264,14 +272,14 @@ export function ShareStoryModal({ open, onClose }: { open: boolean; onClose: () 
                     onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
                     onDragLeave={() => setDrag(false)}
                     onDrop={(e) => { e.preventDefault(); setDrag(false); addFiles(e.dataTransfer.files); }}
-                    className={`mt-1.5 rounded-2xl border-2 border-dashed p-4 transition ${drag ? 'border-gold bg-gold/10' : 'border-line bg-canvas'}`}
+                    className={`mt-1.5 rounded-2xl border-2 border-dashed p-4 transition ${drag ? 'border-forest bg-sage' : 'border-line bg-canvas'}`}
                   >
                     <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                       {previews.map((p, k) => (
                         <div key={p} className="group relative aspect-square overflow-hidden rounded-xl">
                           <img src={p} alt={`Selected photo ${k + 1}`} className="h-full w-full object-cover" />
                           <button type="button" onClick={() => setFiles((f) => f.filter((_, j) => j !== k))} className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-night/75 text-white" aria-label={`Remove photo ${k + 1}`}><X className="h-4 w-4" /></button>
-                          {k === 0 && <span className="absolute bottom-1 left-1 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-night">Cover</span>}
+                          {k === 0 && <span className="absolute bottom-1 left-1 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-ink">Cover</span>}
                         </div>
                       ))}
                       {files.length < MAX_PHOTOS && (
@@ -305,7 +313,7 @@ export function ShareStoryModal({ open, onClose }: { open: boolean; onClose: () 
                     <div className="mt-1.5 flex h-12 items-center gap-1" role="radiogroup" aria-label="Rating">
                       {[1, 2, 3, 4, 5].map((n) => (
                         <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} star${n > 1 ? 's' : ''}`} onClick={() => setRating(n)} className="p-0.5">
-                          <Star className={`h-8 w-8 transition ${n <= rating ? 'fill-gold text-gold' : 'text-line hover:text-gold/60'}`} />
+                          <Star className={`h-8 w-8 transition ${n <= rating ? 'fill-star text-star' : 'text-line hover:text-star/60'}`} />
                         </button>
                       ))}
                     </div>
@@ -321,13 +329,13 @@ export function ShareStoryModal({ open, onClose }: { open: boolean; onClose: () 
                 <input value={honey} onChange={(e) => setHoney(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" name="website" />
 
                 <label className="flex items-start gap-3 text-sm text-ink-soft">
-                  <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#13233a]" />
+                  <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#4A6B55]" />
                   I took these photos (or have permission) and I’m happy for Mountain Planet Nepal to show them with my story on this website.
                 </label>
 
-                {error && <p className="rounded-xl bg-ember/10 px-4 py-3 text-sm font-semibold text-ember-deep" role="alert">{error}</p>}
+                {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" role="alert">{error}</p>}
 
-                <button type="submit" disabled={busy} className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gold font-bold text-night transition hover:bg-forest hover:text-white disabled:opacity-60">
+                <button type="submit" disabled={busy} className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-forest-deep font-bold text-white transition hover:bg-forest disabled:opacity-60">
                   {busy ? <><Loader2 className="h-5 w-5 animate-spin" /> Uploading photos…</> : 'Share my story'}
                 </button>
               </form>

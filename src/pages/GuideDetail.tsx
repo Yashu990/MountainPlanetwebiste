@@ -35,7 +35,7 @@ export default function GuideDetail() {
         <p className="font-display text-2xl leading-relaxed text-ink">{g.intro}</p>
         {g.sections.map((s, i) => (
           <section key={s.h} className="mt-10 flex gap-5">
-            <span className="font-display text-4xl font-semibold text-gold">{String(i + 1).padStart(2, '0')}</span>
+            <span className="font-display text-4xl font-semibold text-gold-deep">{String(i + 1).padStart(2, '0')}</span>
             <div>
               <h2 className="text-xl font-bold">{s.h}</h2>
               <p className="mt-2 leading-relaxed text-ink-soft">{s.p}</p>
@@ -46,7 +46,7 @@ export default function GuideDetail() {
           <Sparkles className="h-8 w-8 text-gold-deep" />
           <p className="font-display text-2xl">Still have questions?</p>
           <div className="flex flex-wrap justify-center gap-3">
-            <button onClick={() => askAgent(g.title)} className="rounded-full bg-forest px-6 py-3 font-bold text-white">Ask MP</button>
+            <button onClick={() => askAgent(g.title)} className="rounded-full bg-forest-deep px-6 py-3 font-bold text-white">Ask MP</button>
             <Link to="/plan" className="rounded-full bg-ember px-6 py-3 font-bold text-white">Talk to our team</Link>
           </div>
         </div>

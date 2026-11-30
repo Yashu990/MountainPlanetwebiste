@@ -44,7 +44,7 @@ export default function Explore() {
       if (cat !== 'All' && cat !== 'Guides' && t.category !== cat) return false;
       if (boardObj && !boardObj.match(t)) return false;
       if (level !== 'Any' && t.difficulty !== level) return false;
-      if (!DUR.find((d) => d.id === dur)!.f(t.days)) return false;
+      if (!(DUR.find((d) => d.id === dur) ?? DUR[0]).f(t.days)) return false;
       if (words.length) {
         const hay = [t.title, t.region, t.category, t.summary, ...t.tags].join(' ').toLowerCase();
         return words.every((w) => hay.includes(w));
@@ -75,12 +75,12 @@ export default function Explore() {
         <p className="mt-2 text-muted">{total} {total === 1 ? 'pin' : 'pins'}</p>
       </div>
 
-      <div className="no-scrollbar sticky top-[84px] md:top-[141px] z-30 -mx-3 mt-6 flex gap-2 overflow-x-auto bg-canvas/90 px-4 py-3 backdrop-blur sm:-mx-5 sm:px-6">
+      <div className="no-scrollbar sticky top-[72px] z-30 -mx-3 mt-6 flex gap-2 overflow-x-auto bg-canvas/90 px-4 py-3 backdrop-blur sm:-mx-5 sm:px-6">
         {categories.map((c) => (
           <button
             key={c.name}
             onClick={() => set('cat', c.name)}
-            className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold transition ${cat === c.name ? 'bg-forest text-white' : 'bg-chip text-ink hover:bg-line'}`}
+            className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold transition ${cat === c.name ? 'bg-forest-deep text-white' : 'bg-chip text-ink hover:bg-line'}`}
           >
             <span className="mr-1.5">{c.emoji}</span>
             {c.name}
@@ -90,13 +90,13 @@ export default function Explore() {
 
       <div className="mb-6 flex flex-wrap items-center gap-2 px-1">
         <SlidersHorizontal className="mr-1 h-4 w-4 text-muted" />
-        <select value={level} onChange={(e) => set('level', e.target.value)} className="rounded-full border border-line bg-paper px-4 py-2 text-sm font-semibold outline-none focus:border-gold">
+        <select aria-label="Difficulty" value={level} onChange={(e) => set('level', e.target.value)} className="rounded-full border border-line bg-paper px-4 py-2 text-sm font-semibold outline-none focus:border-gold">
           {LEVELS.map((l) => <option key={l} value={l}>{l === 'Any' ? 'Any difficulty' : l}</option>)}
         </select>
-        <select value={dur} onChange={(e) => set('dur', e.target.value)} className="rounded-full border border-line bg-paper px-4 py-2 text-sm font-semibold outline-none focus:border-gold">
+        <select aria-label="Trip length" value={dur} onChange={(e) => set('dur', e.target.value)} className="rounded-full border border-line bg-paper px-4 py-2 text-sm font-semibold outline-none focus:border-gold">
           {DUR.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
         </select>
-        <select value={sort} onChange={(e) => set('sort', e.target.value)} className="rounded-full border border-line bg-paper px-4 py-2 text-sm font-semibold outline-none focus:border-gold">
+        <select aria-label="Sort by" value={sort} onChange={(e) => set('sort', e.target.value)} className="rounded-full border border-line bg-paper px-4 py-2 text-sm font-semibold outline-none focus:border-gold">
           {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
         </select>
         {boardObj && (

@@ -619,9 +619,19 @@ export const getTour = (slug: string) => tours.find((t) => t.slug === slug);
 export const getGuide = (slug: string) => guides.find((g) => g.slug === slug);
 
 export const CONTACT = {
-  email: 'info@mountainplanetnepal.com',
+  email: 'mountainplanetnepal1@gmail.com',
   address: 'Shibhungal Galli, Kathmandu, Bagmati Province 44600',
-  website: 'mountainplanetnepal.com',
   // Optional exact pin, e.g. '27.7050,85.3070' (right-click the office in Google Maps and copy the numbers).
   coords: '',
+};
+
+/**
+ * Social media profiles shown in the footer. Paste the full link for each one you use
+ * (e.g. 'https://www.instagram.com/yourpage'). Empty ones are hidden.
+ */
+export const SOCIAL: { facebook: string; instagram: string; youtube: string; tiktok: string } = {
+  facebook: 'https://www.facebook.com/MountainPlanetNepal',
+  instagram: 'https://www.instagram.com/mountainplanetnepal/',
+  youtube: '',
+  tiktok: '',
 };

@@ -78,7 +78,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               initial={{ opacity: 0, y: 20, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10 }}
-              className="flex items-center gap-2 rounded-full bg-forest px-5 py-3 text-sm font-semibold text-white shadow-2xl"
+              className="flex items-center gap-2 rounded-full bg-forest-deep px-5 py-3 text-sm font-semibold text-white shadow-2xl"
             >
               <Check className="h-4 w-4 text-gold" /> {t.msg}
             </motion.div>

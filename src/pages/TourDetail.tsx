@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Share2, Star, CalendarDays, Mountain, Gauge, Sun, Users, Check, Sparkles, MapPin } from 'lucide-react';
+import { ArrowLeft, Share2, CalendarDays, Mountain, Gauge, Sun, Users, Check, Sparkles, MapPin } from 'lucide-react';
 import { getTour, tours } from '../data/tours';
 import { SaveButton, TourPin, Masonry } from '../components/PinCard';
 import { useStore, shareLink } from '../lib/store';
@@ -37,7 +37,7 @@ export default function TourDetail() {
 
   return (
     <div className="mx-auto max-w-[1600px] px-3 pt-6 sm:px-5">
-      <button onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/explore'))} className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-chip md:fixed md:left-5 md:top-24 md:z-20" aria-label="Back">
+      <button onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/explore'))} className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-chip md:fixed md:left-5 md:top-28 md:z-20" aria-label="Back">
         <ArrowLeft className="h-6 w-6" />
       </button>
 
@@ -59,10 +59,7 @@ export default function TourDetail() {
           </div>
 
           <h1 className="mt-5 font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{tour.title}</h1>
-          <div className="mt-3 flex items-center gap-2 text-sm">
-            <span className="flex items-center gap-1 font-bold"><Star className="h-4 w-4 fill-gold text-gold" /> {tour.rating.toFixed(1)}</span>
-            <span className="text-muted">({tour.reviews} reviews)</span>
-          </div>
+          <p className="mt-2 text-sm font-semibold text-muted">{tour.region} · {tour.days === 1 ? '1 day' : `${tour.days} days`} · {tour.difficulty}</p>
           <p className="mt-4 leading-relaxed text-ink-soft">{tour.summary}</p>
 
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -100,16 +97,16 @@ export default function TourDetail() {
             ))}
           </div>
 
-          <div className="sticky bottom-24 mt-8 rounded-3xl bg-night p-5 text-white md:bottom-4">
+          <div className="sticky bottom-24 mt-8 rounded-[28px] bg-sage p-5 text-ink shadow-card md:bottom-4">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <div className="text-xs text-white/60">From, per person</div>
-                <div className="font-display text-3xl font-semibold text-gold">${tour.price.toLocaleString()}</div>
+                <div className="text-xs text-muted">From, per person</div>
+                <div className="font-display text-3xl font-semibold text-forest-deep">${tour.price.toLocaleString()}</div>
               </div>
-              <Link to={`/plan?tour=${tour.slug}`} className="rounded-full bg-ember px-6 py-3.5 font-bold transition hover:bg-ember-deep">Enquire now</Link>
+              <Link to={`/plan?tour=${tour.slug}`} className="rounded-full bg-forest-deep px-6 py-3.5 font-semibold text-white transition hover:bg-forest">Enquire now</Link>
             </div>
-            <button onClick={() => askAgent(`Tell me about ${tour.title}`)} className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-white/20 py-2.5 text-sm font-semibold hover:bg-white/10">
-              <Sparkles className="h-4 w-4 text-gold" /> Ask MP about this trip
+            <button onClick={() => askAgent(`Tell me about ${tour.title}`)} className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-forest/25 bg-white/60 py-2.5 text-sm font-semibold hover:bg-white">
+              <Sparkles className="h-4 w-4 text-gold-deep" /> Ask MP about this trip
             </button>
           </div>
         </div>

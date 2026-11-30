@@ -12,7 +12,7 @@ export default function Saved() {
   return (
     <div className="mx-auto max-w-[1600px] px-3 pt-10 sm:px-5">
       <div className="flex flex-col items-center text-center">
-        <div className="grid h-24 w-24 place-items-center overflow-hidden rounded-full bg-night ring-4 ring-gold/30">
+        <div className="grid h-24 w-24 place-items-center overflow-hidden rounded-full bg-cream ring-4 ring-gold/40">
           <img src="/logo-mark.webp" alt="" className="h-12 w-auto" />
         </div>
         <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight">My Himalaya Board</h1>
@@ -35,7 +35,7 @@ export default function Saved() {
           <Heart className="mx-auto h-10 w-10 text-ember" />
           <h2 className="mt-4 font-display text-2xl font-semibold">Your board is empty</h2>
           <p className="mt-2 text-muted">Tap the <Link to="/explore" className="font-bold text-ember underline underline-offset-2">Save</Link> button on any journey to pin it here and build your dream Himalayan itinerary.</p>
-          <Link to="/explore" className="mt-6 inline-block rounded-full bg-forest px-6 py-3 font-bold text-white">Start exploring</Link>
+          <Link to="/explore" className="mt-6 inline-block rounded-full bg-forest-deep px-6 py-3 font-bold text-white">Start exploring</Link>
         </div>
       ) : (
         <div className="mt-10">

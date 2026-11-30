@@ -209,9 +209,9 @@ export function TalkToExpert({ expertImg = '/img/expert.png' }: { expertImg?: st
   };
 
   return (
-    <section aria-labelledby="expert-title" className="mt-14 overflow-hidden bg-[#FBEBD7] md:mt-20">
+    <section aria-labelledby="expert-title" className="mt-14 overflow-hidden bg-[#FBEBD7] md:mt-20 md:pt-10">
       <div className={`${wrap} grid items-center gap-6 md:grid-cols-2`}>
-        <div className="py-10 text-center md:py-14">
+        <div className="py-10 text-center md:pb-12 md:pt-2">
           <h2 id="expert-title" className="text-[30px] font-bold tracking-tight text-[#2B2240] sm:text-[36px]">Talk to Our Expert</h2>
           <p className="mt-1 text-[16px] text-ink-soft">Our travel experts are just one call away.</p>
           {done ? (
@@ -241,17 +241,12 @@ export function TalkToExpert({ expertImg = '/img/expert.png' }: { expertImg?: st
           <a href={waLink('Hello Mountain Planet Nepal, I would like to talk to an expert.')} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#1DA851] hover:underline"><WhatsAppIcon className="h-4 w-4" /> or chat on WhatsApp</a>
         </div>
 
-        <div className="relative hidden h-full min-h-[380px] md:block">
+        <div className="relative hidden self-stretch md:block">
           {hasExpertImg ? (
-            <img src={expertImg} alt="A Mountain Planet travel expert" onError={() => setHasExpertImg(false)} className="absolute bottom-0 right-0 h-full max-h-[460px] w-auto object-contain object-bottom" />
+            <img src={expertImg} alt="Mountain Planet travel expert" onError={() => setHasExpertImg(false)}
+              className="absolute bottom-0 left-1/2 h-[112%] max-h-[470px] w-auto max-w-none -translate-x-1/2 object-contain object-bottom" />
           ) : (
-            <div className="absolute inset-y-8 right-0 w-[92%] overflow-hidden rounded-2xl shadow-[0_20px_40px_-20px_rgba(0,0,0,.45)]">
-              <img src="/img/bridge.jpg" alt="" className="h-full w-full object-cover" />
-              <div className="absolute inset-x-4 bottom-4 rounded-xl bg-white/95 p-4 shadow-lg">
-                <b className="block text-[16px] text-ink">Real people in Kathmandu</b>
-                <span className="text-[13.5px] text-ink-soft">Our team plans every trip personally. Message us on WhatsApp any time.</span>
-              </div>
-            </div>
+            <img src="/img/bridge.jpg" alt="" className="absolute inset-y-8 right-0 h-[calc(100%-4rem)] w-[92%] rounded-2xl object-cover" />
           )}
         </div>
       </div>

@@ -1,10 +1,14 @@
 /**
  * Connection to the Mountain Planet backend (see /backend).
- * Set VITE_API_URL (e.g. https://api.mountainplanetnepal.com) to turn it on. Without it the site
- * works exactly as before: enquiries go out by WhatsApp / email only and stories stay in the browser.
+ * VITE_API_URL turns it on:
+ *   "/"                          → same domain as the website (Vercel services: /api is routed to the backend)
+ *   "http://localhost:4000"      → a backend running elsewhere (local development, separate host)
+ *   empty / not set              → no backend: enquiries go out by WhatsApp / email only, stories stay in the browser
  */
-export const API_URL = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').replace(/\/$/, '');
-export const apiEnabled = API_URL !== '';
+const RAW = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').trim();
+export const apiEnabled = RAW !== '';
+/** Base URL to put in front of "/api/…" ('' = same origin). */
+export const API_URL = RAW === '/' ? '' : RAW.replace(/\/$/, '');
 
 export type EnquiryService = 'flights' | 'hotels' | 'homestays' | 'packages' | 'cars' | 'tours' | 'trip-plan' | 'hotel' | 'place' | 'festival' | 'general';
 

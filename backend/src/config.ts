@@ -15,7 +15,8 @@ function loadDotEnv(file = resolve(process.cwd(), '.env')) {
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
-  PUBLIC_URL: z.string().url().default('http://localhost:4000'),
+  /** Base URL for uploaded photo links. Empty = relative links ("/uploads/..."), right when the API shares the website's domain. */
+  PUBLIC_URL: z.union([z.literal(''), z.string().url()]).default('http://localhost:4000'),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
   DATABASE_FILE: z.string().default('./data/mountain-planet.db'),
   UPLOAD_DIR: z.string().default('./uploads'),
@@ -32,9 +33,20 @@ const schema = z.object({
 
 export type Config = z.infer<typeof schema> & { corsOrigins: string[] };
 
+/** True when running as a Vercel serverless function (read-only disk except /tmp). */
+export const onVercel = process.env.VERCEL === '1';
+
 export function loadConfig(overrides: Partial<Record<keyof z.infer<typeof schema>, string>> = {}): Config {
   loadDotEnv();
-  const parsed = schema.parse({ ...process.env, ...overrides });
+  // Vercel functions can only write to /tmp, which is wiped whenever a function restarts. With Turso
+  // and Vercel Blob connected nothing is written there; these defaults only keep a preview running.
+  const vercelDefaults = onVercel
+    ? { DATABASE_FILE: '/tmp/mountain-planet.db', UPLOAD_DIR: '/tmp/uploads', PUBLIC_URL: '' }
+    : {};
+  const parsed = schema.parse({ ...vercelDefaults, ...process.env, ...overrides });
+  if (onVercel && parsed.DATABASE_FILE.startsWith('/tmp')) {
+    console.warn('[config] Demo mode on Vercel: data is kept in /tmp and resets when the function restarts.');
+  }
   if (parsed.NODE_ENV === 'production' && (parsed.JWT_SECRET.length < 32 || parsed.JWT_SECRET.startsWith('dev-only') || parsed.JWT_SECRET.startsWith('change-me'))) {
     throw new Error('JWT_SECRET must be set to a long random value (32+ characters) in production.');
   }

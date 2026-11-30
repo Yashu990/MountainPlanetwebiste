@@ -108,7 +108,25 @@ Content types: `tours, guides, hotels, hotel-cities, places, festivals, homestay
 - The admin panel inserts customer text as plain text only, so submitted content can't run as code.
 - CSV export escapes values that spreadsheets would treat as formulas.
 
-## Deploying
+## Deploying on Vercel (services)
+
+The repo-root `vercel.json` deploys the website and this backend as one Vercel project:
+
+| Path | Service |
+| --- | --- |
+| `/api/*`, `/admin`, `/admin/*`, `/uploads/*` | `backend` (this folder, Express, entry point `src/index.ts`) |
+| everything else | `app` (the Vite website) |
+
+The website calls the API on its own domain (`VITE_API_URL=/` in `.env.production`), so no CORS or
+API URL setup is needed. Set these in Vercel → Project → Settings → Environment Variables:
+`JWT_SECRET` (long random string, required) and the optional `SMTP_*` / `TEAM_EMAIL`.
+
+**Demo mode.** On Vercel the API keeps its data in `/tmp`, which resets when the function restarts. That is fine for showing the site to a client; connect a permanent database before going live.
+
+Vercel limits request bodies to 4.5 MB, so the website compresses story photos to about 1400 px before
+uploading (six photos stay under 2 MB).
+
+## Deploying on a server with a disk
 
 The website stays on Vercel. The backend needs a server **with a persistent disk** (for the SQLite file
 and uploaded photos), for example Render (with a disk), Railway (with a volume), Fly.io (with a volume)

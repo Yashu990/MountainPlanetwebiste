@@ -138,7 +138,8 @@ export async function submitStory(input: StoryInput, files: File[]): Promise<'pu
     form.set('trip', input.trip);
     form.set('rating', String(input.rating));
     form.set('text', input.text);
-    for (const f of files) form.append('photos', await compressImage(f, 1800, 0.82), 'photo.jpg');
+    // ~1400px at 0.78 keeps six photos well under the 4.5 MB request limit of serverless hosts like Vercel.
+    for (const f of files) form.append('photos', await compressImage(f, 1400, 0.78), 'photo.jpg');
     const res = await fetch(`${API_URL}/api/stories`, { method: 'POST', body: form });
     const out = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(out.error ?? 'Could not save your story. Please try again.');

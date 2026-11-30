@@ -5,6 +5,7 @@ import { Plane, BedDouble, House, Luggage, Car, Mountain, MapPin, CalendarDays, 
 import { WHATSAPP_NUMBER, FLIGHT_ROUTES, STAY_CATEGORIES, HOMESTAY_REGIONS, VEHICLES, ROAD_ROUTES, type ServiceId } from '../data/services';
 import { tours, CONTACT, type Tour, type Category } from '../data/tours';
 import { destinations, slug } from '../data/destinations';
+import { recordEnquiry, contactFields } from '../lib/api';
 
 /* ------------------------------------------------------------------ form definition */
 
@@ -115,7 +116,100 @@ const TABS: Tab[] = [
 ];
 
 const PLACES = ['Kathmandu', 'Pokhara', 'Chitwan', 'Everest', 'Annapurna', 'Langtang', 'Mustang', 'Janakpur', 'Lumbini', 'Bhaktapur', 'Nagarkot', 'Bandipur', 'Ghandruk', 'Lukla'];
-const AIRPORTS = ['Kathmandu', 'Pokhara', 'Lukla', 'Jomsom', 'Bharatpur (Chitwan)', 'Bhairahawa (Lumbini)', 'Janakpur', 'Biratnagar', 'Nepalgunj'];
+const AIRPORTS = ['Kathmandu', 'Pokhara', 'Lukla', 'Ramechhap', 'Jomsom', 'Bharatpur (Chitwan)', 'Bhairahawa (Lumbini)', 'Janakpur', 'Biratnagar', 'Bhadrapur', 'Tumlingtar', 'Nepalgunj', 'Dhangadhi', 'Simara', 'Simikot', 'Jumla', 'Delhi', 'Dubai', 'Doha', 'Bangkok'];
+
+
+/* ------------------------------------------------------------------ portal search bar helpers */
+
+const AIRPORT_INFO: Record<string, string> = {
+  kathmandu: '[KTM] Tribhuvan International Airport',
+  pokhara: '[PKR] Pokhara International Airport',
+  ramechhap: '[RHP] Ramechhap (Manthali) Airport',
+  tumlingtar: '[TMI] Tumlingtar Airport',
+  bhadrapur: '[BDP] Bhadrapur Airport',
+  dhangadhi: '[DHI] Dhangadhi Airport',
+  simara: '[SIF] Simara Airport',
+  simikot: '[IMK] Simikot Airport',
+  jumla: '[JUM] Jumla Airport',
+  delhi: '[DEL] Indira Gandhi International Airport',
+  dubai: '[DXB] Dubai International Airport',
+  doha: '[DOH] Hamad International Airport',
+  bangkok: '[BKK] Suvarnabhumi Airport',
+  lukla: '[LUA] Tenzing-Hillary Airport',
+  jomsom: '[JMO] Jomsom Airport',
+  bharatpur: '[BHR] Bharatpur Airport, for Chitwan',
+  bhairahawa: '[BWA] Gautam Buddha International Airport',
+  janakpur: '[JKR] Janakpur Airport',
+  biratnagar: '[BIR] Biratnagar Airport',
+  nepalgunj: '[KEP] Nepalgunj Airport',
+};
+
+/** "2026-11-30" → { day: '30', month: "Nov'2026", weekday: 'Monday' } for the big date display. */
+function bigDate(iso: string) {
+  const d = new Date(`${iso}T00:00:00`);
+  if (isNaN(d.getTime())) return { day: iso, month: '', weekday: '' };
+  return {
+    day: String(d.getDate()),
+    month: `${d.toLocaleDateString('en-GB', { month: 'short' })}'${d.getFullYear()}`,
+    weekday: d.toLocaleDateString('en-GB', { weekday: 'long' }),
+  };
+}
+
+/** The small line under each value in the search bar. */
+function subLine(tab: ServiceId, f: Field, val: string): string {
+  if (f.type === 'date') return val ? bigDate(val).weekday : f.required ? 'Tap to choose' : 'Optional';
+  if (f.type === 'select') {
+    const subs: Record<string, string> = { Travellers: 'Adults & children', Guests: 'Who is staying', Rooms: 'Rooms needed', Duration: 'Trip length', 'Vehicle type': 'With a local driver', 'Activity type': 'What you’d like to do' };
+    return subs[f.key] ?? '';
+  }
+  const v = norm(val);
+  if (tab === 'flights') return AIRPORT_INFO[v.split(' ')[0]] ?? 'City or airport in Nepal';
+  const d = destinations.find((x) => norm(x.name) === v || norm(x.name).startsWith(v) && v.length > 3);
+  if (d && v) return d.tagline ?? d.fact;
+  const hints: Record<string, string> = { Destination: 'Region, trek or city', Location: 'Village or region', 'Pickup location': 'Airport, hotel or town', 'Drop-off location': 'Town, trailhead or same place' };
+  return hints[f.key] ?? '';
+}
+
+type QuickPick = { title: string; sub: string; set: Record<string, string> };
+const QUICK_PICKS: Record<ServiceId, QuickPick[]> = {
+  packages: [
+    { title: 'Everest', sub: 'Base camp & Gokyo treks', set: { Destination: 'Everest' } },
+    { title: 'Annapurna', sub: 'ABC, Poon Hill, circuit', set: { Destination: 'Annapurna' } },
+    { title: 'Pokhara', sub: 'Lakes & easy escapes', set: { Destination: 'Pokhara' } },
+    { title: 'Chitwan', sub: 'Jungle safari', set: { Destination: 'Chitwan' } },
+    { title: 'Kathmandu', sub: 'Heritage & culture', set: { Destination: 'Kathmandu' } },
+  ],
+  tours: [
+    { title: 'Pokhara', sub: 'Paragliding & lakes', set: { Destination: 'Pokhara' } },
+    { title: 'Chitwan', sub: 'Rhinos & jungle', set: { Destination: 'Chitwan' } },
+    { title: 'Kathmandu', sub: 'Temples & old towns', set: { Destination: 'Kathmandu' } },
+    { title: 'Everest', sub: 'Heli & treks', set: { Destination: 'Everest' } },
+  ],
+  flights: [
+    { title: 'Kathmandu → Lukla', sub: 'Gateway to Everest', set: { From: 'Kathmandu', To: 'Lukla' } },
+    { title: 'Kathmandu → Pokhara', sub: 'Lakes & Annapurna', set: { From: 'Kathmandu', To: 'Pokhara' } },
+    { title: 'Pokhara → Jomsom', sub: 'Towards Mustang', set: { From: 'Pokhara', To: 'Jomsom' } },
+    { title: 'Kathmandu → Bharatpur', sub: 'For Chitwan', set: { From: 'Kathmandu', To: 'Bharatpur (Chitwan)' } },
+  ],
+  hotels: [
+    { title: 'Kathmandu', sub: 'Thamel & heritage hotels', set: { Destination: 'Kathmandu' } },
+    { title: 'Pokhara', sub: 'Lakeside resorts', set: { Destination: 'Pokhara' } },
+    { title: 'Chitwan', sub: 'Jungle lodges', set: { Destination: 'Chitwan' } },
+    { title: 'Nagarkot', sub: 'Himalayan sunrise views', set: { Destination: 'Nagarkot' } },
+  ],
+  homestays: [
+    { title: 'Ghandruk', sub: 'Gurung village', set: { Location: 'Ghandruk' } },
+    { title: 'Bandipur', sub: 'Newar hill town', set: { Location: 'Bandipur' } },
+    { title: 'Chitwan', sub: 'Tharu communities', set: { Location: 'Chitwan' } },
+    { title: 'Langtang', sub: 'Tamang villages', set: { Location: 'Langtang' } },
+  ],
+  cars: [
+    { title: 'Airport transfer', sub: 'Kathmandu airport pickup', set: { 'Pickup location': 'Kathmandu airport', 'Vehicle type': 'Airport transfer' } },
+    { title: 'Kathmandu → Pokhara', sub: 'Scenic highway drive', set: { 'Pickup location': 'Kathmandu', 'Drop-off location': 'Pokhara' } },
+    { title: 'Kathmandu → Chitwan', sub: 'For the safari', set: { 'Pickup location': 'Kathmandu', 'Drop-off location': 'Chitwan' } },
+    { title: 'Pokhara → Nayapul', sub: 'Annapurna trailhead', set: { 'Pickup location': 'Pokhara', 'Drop-off location': 'Nayapul' } },
+  ],
+};
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -151,10 +245,12 @@ const inputCls = (bad = false) => `mt-1.5 h-12 w-full rounded-2xl border bg-whit
 
 type Phase = 'form' | 'searching' | 'results' | 'request';
 
-export default function BookingWidget({ initial = 'packages', overlap = true, prefill, title }: { initial?: ServiceId; overlap?: boolean; prefill?: Record<string, string>; title?: string }) {
+export default function BookingWidget({ initial = 'packages', overlap = true, prefill, title, portal = false, fixed = false, heading }: { initial?: ServiceId; overlap?: boolean; prefill?: Record<string, string>; title?: string; /** Compact travel-portal look used on the home page. */ portal?: boolean; /** Portal only: lock to one service (no service pills), as on a service page. */ fixed?: boolean; /** Portal only: faded title on the right of the band. */ heading?: string }) {
   const [tab, setTab] = useState<ServiceId>(initial);
+  // flights: one way or round trip (Return date only shows for round trips)
+  const [trip, setTrip] = useState<'oneway' | 'round'>(prefill?.Return ? 'round' : 'oneway');
   const [values, setValues] = useState<Record<string, string>>(() =>
-    Object.fromEntries(Object.entries(prefill ?? {}).map(([k, val]) => [`${initial}:${k}`, val])),
+    ({ 'flights:From': 'Kathmandu', ...Object.fromEntries(Object.entries(prefill ?? {}).map(([k, val]) => [`${initial}:${k}`, val])) }),
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [phase, setPhase] = useState<Phase>('form');
@@ -255,28 +351,297 @@ export default function BookingWidget({ initial = 'packages', overlap = true, pr
     const r = contact.reach.trim();
     if (r && !(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r) || /^[+\d][\d\s()-]{6,}$/.test(r))) errs.reach = 'Please enter a valid email address or phone number.';
     if (errs.name || errs.reach) { e.preventDefault(); setContactError(errs); return; }
+    recordEnquiry({
+      service: tab,
+      name: contact.name.trim(),
+      ...contactFields(contact.reach),
+      message: contact.notes.trim() || undefined,
+      details: Object.fromEntries(summary),
+      channel: via === 'WhatsApp' ? 'whatsapp' : 'email',
+    });
     setSent(via);
   };
 
   const errorList = Object.values(errors);
   const swapFlight = () => { const a = v('From'), b = v('To'); setValues((s) => ({ ...s, 'flights:From': b, 'flights:To': a })); };
 
+
+  const panels = (
+    <>
+            <div aria-live="polite">
+              {errorList.length > 0 && (
+                <p className="mt-4 flex items-start gap-2 rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
+                  <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /> Please fix {errorList.length === 1 ? 'the highlighted field' : `the ${errorList.length} highlighted fields`} to continue.
+                </p>
+              )}
+            </div>
+
+            <div ref={resultsRef} aria-live="polite" className="scroll-mt-28">
+              {/* ---------------- searching */}
+              {phase === 'searching' && (
+                <div className="mt-5 grid gap-3 sm:grid-cols-3" aria-label="Searching">
+                  {[0, 1, 2].map((k) => <div key={k} className="shimmer h-[76px] rounded-2xl" />)}
+                  <span className="sr-only">Searching…</span>
+                </div>
+              )}
+
+              {/* ---------------- results (real tours) */}
+              {phase === 'results' && (
+                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-5 rounded-[22px] bg-canvas p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="font-semibold text-ink">
+                      {results.length > 0 ? `${results.length} ${tab === 'tours' ? (results.length === 1 ? 'tour or activity' : 'tours & activities') : results.length === 1 ? 'holiday package' : 'holiday packages'} found` : 'No exact match yet'}
+                      {v('Destination').trim() && <span className="font-normal text-muted"> for “{v('Destination').trim()}”</span>}
+                    </p>
+                    <button type="button" onClick={() => setPhase('form')} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-sm font-semibold text-muted hover:text-ink"><X className="h-4 w-4" /> Close</button>
+                  </div>
+                  {results.length > 0 ? (
+                    <>
+                      <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        {results.slice(0, 6).map((r) => (
+                          <li key={r.slug}>
+                            <Link to={`/tour/${r.slug}`} className="group flex items-center gap-3 rounded-2xl bg-white p-2 pr-3 ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-card hover:ring-forest/40">
+                              <img src={r.img} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover" loading="lazy" />
+                              <span className="min-w-0">
+                                <b className="block truncate text-sm text-ink group-hover:text-forest-deep">{r.title}</b>
+                                <span className="block truncate text-xs text-muted">{r.region} · {r.days === 1 ? '1 day' : `${r.days} days`} · {r.difficulty}</span>
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-4 flex flex-wrap gap-3">
+                        <Link to={exploreLink()} className="inline-flex items-center gap-1.5 rounded-full bg-forest-deep px-5 py-2.5 text-sm font-semibold text-white hover:bg-forest">{results.length > 6 ? `See all ${results.length} results` : 'Open in Explore'} <ArrowRight className="h-4 w-4" /></Link>
+                        <button type="button" onClick={() => setPhase('request')} className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink ring-1 ring-line hover:text-forest-deep">Ask us to tailor it for you</button>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="mt-2 text-sm text-ink-soft">
+                      We don’t have a published {tab === 'tours' ? 'activity' : 'package'} for this search yet, but our team can create one around your dates.
+                      <button type="button" onClick={() => setPhase('request')} className="ml-2 font-semibold text-forest-deep underline">Send us a request</button>
+                    </div>
+                  )}
+                </motion.div>
+              )}
+
+              {/* ---------------- request form (no live inventory) */}
+              {phase === 'request' && (
+                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-5 overflow-hidden rounded-[24px] bg-sage/70 ring-1 ring-soft-green/60">
+                  <RelatedOnSite tab={tab} v={v} />
+                  <div className="p-4 sm:p-6">
+                    <AnimatePresence mode="wait" initial={false}>
+                      {sent ? (
+                        <motion.div key="sent" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-forest shadow-card"><CheckCircle2 className="h-8 w-8" /></span>
+                          <div className="flex-1">
+                            <p className="font-display text-2xl text-ink">Dhanyabad, {contact.name.trim().split(' ')[0]}! Your request is ready.</p>
+                            <p className="mt-1 text-sm leading-relaxed text-ink-soft">We opened {sent === 'WhatsApp' ? 'WhatsApp' : 'your email app'} with your {t.label.toLowerCase()} details filled in. <b>Press send there</b> and our Kathmandu team will reply with options and prices. Nothing is booked until you confirm.</p>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <a href={sent === 'WhatsApp' ? mailHref() : waHref()} target={sent === 'WhatsApp' ? undefined : '_blank'} rel="noreferrer" onClick={() => setSent(sent === 'WhatsApp' ? 'email' : 'WhatsApp')} className="rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-ink ring-1 ring-line hover:text-forest-deep">Send by {sent === 'WhatsApp' ? 'email' : 'WhatsApp'} instead</a>
+                            <button type="button" onClick={() => { setSent(null); setPhase('form'); }} className="rounded-full px-4 py-2.5 text-sm font-semibold text-muted hover:text-ink">New search</button>
+                          </div>
+                        </motion.div>
+                      ) : (
+                        <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                              <p className="font-display text-2xl text-ink">Send your {t.label.toLowerCase()} request</p>
+                              <p className="mt-1 flex max-w-2xl items-start gap-2 text-sm text-ink-soft"><Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" /> We don’t show live availability or prices online. Our team checks real options and replies to you directly.</p>
+                            </div>
+                            <button type="button" onClick={() => setPhase('form')} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-ink-soft ring-1 ring-line hover:text-ink"><Pencil className="h-3.5 w-3.5" /> Edit search</button>
+                          </div>
+                          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Your search">
+                            {summary.map(([k, val]) => (
+                              <li key={k} className="rounded-full bg-white px-3 py-1.5 text-xs text-ink-soft ring-1 ring-line"><span className="font-semibold text-ink">{k}:</span> {val}</li>
+                            ))}
+                          </ul>
+                          <div className="mt-5 grid gap-3 md:grid-cols-[1fr_1fr_1.4fr]">
+                            <label className="block text-sm font-semibold text-ink">Your name <span className="text-red-600">*</span>
+                              <input value={contact.name} onChange={(e) => { const val = e.target.value; setContact((c) => ({ ...c, name: val })); setContactError((c) => ({ ...c, name: undefined })); }} maxLength={80} autoComplete="name" aria-invalid={!!contactError.name}
+                                className={inputCls(!!contactError.name)} placeholder="e.g. Anita Sharma" />
+                            </label>
+                            <label className="block text-sm font-semibold text-ink">Phone or email <span className="font-normal text-muted">(optional)</span>
+                              <input value={contact.reach} onChange={(e) => { const val = e.target.value; setContact((c) => ({ ...c, reach: val })); setContactError((c) => ({ ...c, reach: undefined })); }} maxLength={120} aria-invalid={!!contactError.reach} className={inputCls(!!contactError.reach)} placeholder="So we can reply" />
+                            </label>
+                            <label className="block text-sm font-semibold text-ink">Anything else? <span className="font-normal text-muted">(optional)</span>
+                              <input value={contact.notes} onChange={(e) => { const val = e.target.value; setContact((c) => ({ ...c, notes: val })); }} maxLength={400} className={inputCls()} placeholder="Budget, preferences, special requests…" />
+                            </label>
+                          </div>
+                          {(contactError.name || contactError.reach) && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{contactError.name ?? contactError.reach}</p>}
+                          <div className="mt-5 flex flex-wrap gap-3">
+                            <a href={waHref()} onClick={guardSend('WhatsApp')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-6 py-3.5 font-semibold text-[#073B1C] transition hover:-translate-y-0.5 hover:brightness-95">
+                              <WhatsAppIcon className="h-5 w-5" /> Send on WhatsApp
+                            </a>
+                            <a href={mailHref()} onClick={guardSend('email')} className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 font-semibold text-ink ring-1 ring-line transition hover:-translate-y-0.5 hover:text-accent-deep">
+                              <Mail className="h-5 w-5 text-accent" /> Send by email
+                            </a>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </motion.div>
+              )}
+            </div>
+    </>
+  );
+
+  if (portal) {
+    const picks = QUICK_PICKS[tab];
+    const shownFields = t.fields.filter((f) => !(tab === 'flights' && trip === 'oneway' && f.key === 'Return'));
+    const isPicked = (p: QuickPick) => Object.entries(p.set).every(([k, val]) => v(k) === val);
+    return (
+      <section aria-label={title ?? 'Search and enquire'} className="relative z-20">
+        <datalist id="mp-places">{PLACES.map((p) => <option key={p} value={p} />)}</datalist>
+        <datalist id="mp-airports">{AIRPORTS.map((p) => <option key={p} value={p} />)}</datalist>
+        <div className="bg-gradient-to-r from-[#1A5FA8] via-[#2A7FCC] to-[#45AFE6] pb-6 pt-4 sm:pb-7 sm:pt-5">
+          <div className="mx-auto w-full max-w-[1220px] px-3 sm:px-6">
+            {/* service choice: white pills on the blue band */}
+            <div className="flex items-center justify-between gap-4">
+              {fixed ? (
+                tab === 'flights' ? (
+                  <div role="radiogroup" aria-label="Trip type" className="flex gap-1.5 py-0.5">
+                    {([['oneway', 'One Way'], ['round', 'Round Trip']] as const).map(([id, label]) => (
+                      <button key={id} type="button" role="radio" aria-checked={trip === id}
+                        onClick={() => { setTrip(id); if (id === 'oneway') set('Return', ''); }}
+                        className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${trip === id ? 'bg-white text-[#1A5FA8] shadow-sm' : 'text-white/90 hover:bg-white/15'}`}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                ) : <span />
+              ) : (
+              <div role="tablist" aria-label="What would you like to plan?" className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5">
+                {TABS.map(({ id, label, icon: Icon }) => {
+                  const on = tab === id;
+                  return (
+                    <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={on} aria-controls="booking-panel" onClick={() => switchTab(id)}
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${on ? 'bg-white text-[#1A5FA8] shadow-sm' : 'text-white/90 hover:bg-white/15'}`}>
+                      <Icon className="h-4 w-4" /> {label}
+                    </button>
+                  );
+                })}
+              </div>
+              )}
+              <p className={`hidden shrink-0 text-[20px] font-bold text-white/55 ${fixed ? 'md:block' : 'xl:block'}`}>{heading ?? 'Plan Nepal with locals'}</p>
+            </div>
+
+            {/* one white search bar: segments split by thin lines, big bold values, orange button on the end */}
+            <form id="booking-panel" role={fixed ? 'search' : 'tabpanel'} aria-labelledby={fixed ? undefined : `tab-${tab}`} aria-label={fixed ? (title ?? t.label) : undefined} noValidate onSubmit={submit}
+              className="mt-3.5 flex flex-col overflow-hidden rounded-xl bg-white shadow-[0_14px_34px_-12px_rgba(10,40,80,.55)] lg:flex-row">
+              <div className="grid flex-1 grid-cols-2 lg:flex lg:divide-x lg:divide-line">
+                {shownFields.map((f, i) => {
+                  const err = errors[f.key];
+                  const id = `bw-${tab}-${f.key.replace(/\W+/g, '-')}`;
+                  const halves = shownFields.filter((x) => x.type !== 'text');
+                  const wide = f.type === 'text' || (halves.length % 2 === 1 && halves[halves.length - 1] === f);
+                  const grow = f.type === 'text' ? 1.5 : f.type === 'date' ? 1 : 1.05;
+                  const val = v(f.key);
+                  return (
+                    <div key={id} style={{ flex: `${grow} 1 0` }}
+                      className={`relative min-w-0 border-b border-line px-4 py-3 transition focus-within:bg-sky/50 lg:border-b-0 lg:px-4 lg:py-3.5 ${wide ? 'col-span-2' : i % 2 === 1 || shownFields[i - 1]?.type === 'text' ? '' : 'border-r lg:border-r-0'} ${err ? 'bg-red-50' : ''}`}>
+                      <label htmlFor={id} className="block text-[11px] font-semibold uppercase tracking-wide text-muted">
+                        {f.label.replace(' (optional)', '')}{f.required && <span className="text-red-600" aria-hidden> *</span>}
+                      </label>
+                      {f.type === 'text' && (
+                        <input id={id} value={val} onChange={(e) => set(f.key, e.target.value)} placeholder={f.placeholder.split(/[,…]/)[0].trim()} list={f.list} autoComplete="off" maxLength={80}
+                          required={f.required} aria-invalid={!!err} aria-describedby={`${id}-sub`}
+                          className="mt-0.5 block w-full truncate bg-transparent text-[22px] font-bold leading-tight text-ink outline-none placeholder:text-ink/25" />
+                      )}
+                      {f.type === 'date' && (
+                        <>
+                          <span className="mt-0.5 block whitespace-nowrap leading-tight text-ink" aria-hidden>
+                            {val ? <><b className="text-[24px] font-bold">{bigDate(val).day}</b> <span className="text-[15px] font-semibold">{bigDate(val).month}</span></> : <b className="text-[18px] font-bold text-ink/30">Add date</b>}
+                          </span>
+                          {/* the real date input covers the segment, so a click anywhere opens the calendar */}
+                          <input id={id} type="date" value={val} min={(f.after && v(f.after)) || today()} onChange={(e) => set(f.key, e.target.value)}
+                            onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* older browsers open it themselves */ } }}
+                            required={f.required} aria-invalid={!!err} aria-describedby={`${id}-sub`}
+                            className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+                        </>
+                      )}
+                      {f.type === 'select' && (
+                        <select id={id} value={selectVal(f)} onChange={(e) => set(f.key, e.target.value)} aria-describedby={`${id}-sub`}
+                          className="mt-0.5 block w-full cursor-pointer truncate bg-transparent !pr-6 text-[18px] font-bold leading-tight text-ink outline-none [background-position:right_0_center]">
+                          {f.options.map((o) => <option key={o}>{o}</option>)}
+                        </select>
+                      )}
+                      <p id={`${id}-sub`} className={`mt-0.5 truncate text-[12px] ${err ? 'font-semibold text-red-700' : 'text-muted'}`}>{err ?? subLine(tab, f, val)}</p>
+                      {tab === 'flights' && f.key === 'From' && (
+                        <button type="button" onClick={swapFlight} aria-label="Swap departure and arrival"
+                          className="absolute bottom-0 right-5 z-10 grid h-8 w-8 translate-y-1/2 place-items-center rounded-full bg-white text-accent-deep shadow-card ring-1 ring-line transition hover:text-accent lg:bottom-auto lg:right-0 lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-1/2">
+                          <ArrowLeftRight className="h-3.5 w-3.5 rotate-90 lg:rotate-0" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <button type="submit" disabled={phase === 'searching'}
+                className="flex h-14 shrink-0 items-center justify-center gap-2 bg-gradient-to-b from-[#F7941D] to-[#EE6A12] px-8 text-[20px] font-bold uppercase tracking-wide text-white transition hover:brightness-105 active:brightness-95 disabled:opacity-80 lg:h-auto lg:w-[170px] lg:px-4">
+                {phase === 'searching' ? <Loader2 className="h-5 w-5 animate-spin" /> : null} {phase === 'searching' ? 'Searching' : 'Search'}
+              </button>
+            </form>
+
+            {/* popular searches, styled like a travel portal's optional fare cards */}
+            {picks.length > 0 && (
+              <div className="mt-4 flex items-center gap-3">
+                <p className="hidden shrink-0 text-[15px] font-bold leading-tight text-white sm:block">Popular<br /><span className="text-[13px] font-semibold text-white/80">(Optional):</span></p>
+                <div className="no-scrollbar -mx-3 flex gap-2.5 overflow-x-auto px-3 sm:mx-0 sm:px-0">
+                  {picks.map((p) => {
+                    const on = isPicked(p);
+                    return (
+                      <button key={p.title} type="button" aria-pressed={on} onClick={() => { setValues((s) => ({ ...s, ...Object.fromEntries(Object.entries(p.set).map(([k, val]) => [`${tab}:${k}`, val])) })); setErrors({}); }}
+                        className={`flex shrink-0 items-start gap-2 rounded-lg border px-3 py-2 text-left transition ${on ? 'border-white bg-white text-[#1A5FA8]' : 'border-white/45 bg-white/10 text-white hover:bg-white/20'}`}>
+                        <span className={`mt-1 grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full border ${on ? 'border-[#1A5FA8]' : 'border-white/80'}`}>{on && <span className="h-1.5 w-1.5 rounded-full bg-[#1A5FA8]" />}</span>
+                        <span><b className="block text-[14px] font-semibold leading-tight">{p.title}</b><span className={`block text-[12px] ${on ? 'text-[#1A5FA8]/80' : 'text-white/80'}`}>{p.sub}</span></span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {t.mode === 'enquiry' && phase === 'form' && (
+              <p className="mt-3 flex items-start gap-1.5 text-[12.5px] text-white/85"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {t.hint} Nothing is booked until you confirm.</p>
+            )}
+          </div>
+        </div>
+
+        {(phase !== 'form' || errorList.length > 0) && (
+          <div className="mx-auto mt-4 w-full max-w-[1220px] px-3 sm:px-6">
+            <div className="rounded-2xl bg-white px-4 pb-4 shadow-card ring-1 ring-line sm:px-6 sm:pb-6 [&>*:first-child]:pt-0">{panels}</div>
+          </div>
+        )}
+      </section>
+    );
+  }
+
   return (
-    <section aria-label={title ?? 'Search and enquire'} className={`relative z-20 mx-auto max-w-[1220px] px-3 sm:px-6 ${overlap ? '-mt-24 sm:-mt-32' : 'mt-10'}`}>
+    <section aria-label={title ?? 'Search and enquire'} className={`relative z-20 mx-auto max-w-[1220px] px-3 sm:px-6 ${overlap ? '-mt-24 sm:-mt-32' : portal ? 'mt-6' : 'mt-10'}`}>
       <datalist id="mp-places">{PLACES.map((p) => <option key={p} value={p} />)}</datalist>
       <datalist id="mp-airports">{AIRPORTS.map((p) => <option key={p} value={p} />)}</datalist>
-      <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.6 }} className="overflow-hidden rounded-[30px] bg-white shadow-float ring-1 ring-line">
+      <motion.div initial={portal ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.6 }} className={`overflow-hidden bg-white shadow-float ring-1 ring-line ${portal ? 'rounded-2xl' : 'rounded-[30px]'}`}>
         {/* tabs */}
-        <div role="tablist" aria-label="What would you like to plan?" className="no-scrollbar flex gap-1 overflow-x-auto border-b border-line bg-canvas/70 px-2 pt-2 sm:grid sm:grid-cols-6 sm:gap-0 sm:px-3 sm:pt-3">
+        <div role="tablist" aria-label="What would you like to plan?" className={portal ? 'no-scrollbar flex gap-1 overflow-x-auto border-b border-line px-2 sm:px-4' : 'no-scrollbar flex gap-1 overflow-x-auto border-b border-line bg-canvas/70 px-2 pt-2 sm:grid sm:grid-cols-6 sm:gap-0 sm:px-3 sm:pt-3'}>
           {TABS.map(({ id, label, short, icon: Icon }) => {
             const on = tab === id;
             return (
+              portal ? (
+                <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={on} aria-controls="booking-panel" onClick={() => switchTab(id)}
+                  className={`relative flex shrink-0 items-center gap-2 px-3.5 py-4 text-[14px] font-semibold transition sm:px-4 ${on ? 'text-accent-deep' : 'text-ink-soft hover:text-ink'}`}>
+                  <Icon className={`h-5 w-5 ${on ? 'text-accent-deep' : 'text-muted'}`} />
+                  <span className="whitespace-nowrap"><span className="lg:hidden">{short}</span><span className="hidden lg:inline">{label}</span></span>
+                  {on && <motion.span layoutId="tab-line-portal" className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-accent-deep" />}
+                </button>
+              ) : (
               <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={on} aria-controls="booking-panel" onClick={() => switchTab(id)}
                 className={`relative flex shrink-0 items-center gap-2 rounded-t-2xl px-4 py-3 text-sm font-semibold transition sm:flex-col sm:gap-1.5 sm:px-2 sm:py-3.5 ${on ? 'bg-white text-forest-deep' : 'text-ink-soft hover:bg-white/60 hover:text-ink'}`}>
                 <span className={`grid h-9 w-9 place-items-center rounded-xl transition ${on ? 'bg-forest-deep text-white shadow-[0_8px_18px_-8px_rgba(44,107,72,.8)]' : 'bg-white text-forest ring-1 ring-line'}`}><Icon className="h-[18px] w-[18px]" /></span>
                 <span className="whitespace-nowrap"><span className="lg:hidden">{short}</span><span className="hidden lg:inline">{label}</span></span>
                 {on && <motion.span layoutId="tab-line" className="absolute inset-x-6 bottom-0 h-[3px] rounded-full bg-forest" />}
               </button>
+              )
             );
           })}
         </div>
@@ -322,127 +687,12 @@ export default function BookingWidget({ initial = 'packages', overlap = true, pr
                 </div>
               );
             })}
-            <button type="submit" disabled={phase === 'searching'} className="col-span-2 flex h-[52px] items-center justify-center gap-2 self-start whitespace-nowrap rounded-2xl bg-forest-deep px-6 font-semibold text-white shadow-[0_14px_26px_-14px_rgba(44,107,72,.8)] transition hover:bg-forest active:scale-[.98] disabled:opacity-80 lg:col-span-1 lg:mt-[25px]">
+            <button type="submit" disabled={phase === 'searching'} className={`col-span-2 flex h-[52px] items-center justify-center gap-2 self-start whitespace-nowrap bg-forest-deep px-6 font-semibold text-white shadow-[0_14px_26px_-14px_rgba(44,107,72,.8)] transition hover:bg-forest active:scale-[.98] disabled:opacity-80 lg:col-span-1 lg:mt-[25px] ${portal ? 'rounded-xl uppercase tracking-wide' : 'rounded-2xl'}`}>
               {phase === 'searching' ? <Loader2 className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5" />} {phase === 'searching' ? 'Searching…' : t.submit}
             </button>
           </form>
 
-          <div aria-live="polite">
-            {errorList.length > 0 && (
-              <p className="mt-4 flex items-start gap-2 rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
-                <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /> Please fix {errorList.length === 1 ? 'the highlighted field' : `the ${errorList.length} highlighted fields`} to continue.
-              </p>
-            )}
-          </div>
-
-          <div ref={resultsRef} aria-live="polite" className="scroll-mt-28">
-            {/* ---------------- searching */}
-            {phase === 'searching' && (
-              <div className="mt-5 grid gap-3 sm:grid-cols-3" aria-label="Searching">
-                {[0, 1, 2].map((k) => <div key={k} className="shimmer h-[76px] rounded-2xl" />)}
-                <span className="sr-only">Searching…</span>
-              </div>
-            )}
-
-            {/* ---------------- results (real tours) */}
-            {phase === 'results' && (
-              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-5 rounded-[22px] bg-canvas p-4 sm:p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="font-semibold text-ink">
-                    {results.length > 0 ? `${results.length} ${tab === 'tours' ? (results.length === 1 ? 'tour or activity' : 'tours & activities') : results.length === 1 ? 'holiday package' : 'holiday packages'} found` : 'No exact match yet'}
-                    {v('Destination').trim() && <span className="font-normal text-muted"> for “{v('Destination').trim()}”</span>}
-                  </p>
-                  <button type="button" onClick={() => setPhase('form')} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-sm font-semibold text-muted hover:text-ink"><X className="h-4 w-4" /> Close</button>
-                </div>
-                {results.length > 0 ? (
-                  <>
-                    <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                      {results.slice(0, 6).map((r) => (
-                        <li key={r.slug}>
-                          <Link to={`/tour/${r.slug}`} className="group flex items-center gap-3 rounded-2xl bg-white p-2 pr-3 ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-card hover:ring-forest/40">
-                            <img src={r.img} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover" loading="lazy" />
-                            <span className="min-w-0">
-                              <b className="block truncate text-sm text-ink group-hover:text-forest-deep">{r.title}</b>
-                              <span className="block truncate text-xs text-muted">{r.region} · {r.days === 1 ? '1 day' : `${r.days} days`} · {r.difficulty}</span>
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="mt-4 flex flex-wrap gap-3">
-                      <Link to={exploreLink()} className="inline-flex items-center gap-1.5 rounded-full bg-forest-deep px-5 py-2.5 text-sm font-semibold text-white hover:bg-forest">{results.length > 6 ? `See all ${results.length} results` : 'Open in Explore'} <ArrowRight className="h-4 w-4" /></Link>
-                      <button type="button" onClick={() => setPhase('request')} className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink ring-1 ring-line hover:text-forest-deep">Ask us to tailor it for you</button>
-                    </div>
-                  </>
-                ) : (
-                  <div className="mt-2 text-sm text-ink-soft">
-                    We don’t have a published {tab === 'tours' ? 'activity' : 'package'} for this search yet, but our team can create one around your dates.
-                    <button type="button" onClick={() => setPhase('request')} className="ml-2 font-semibold text-forest-deep underline">Send us a request</button>
-                  </div>
-                )}
-              </motion.div>
-            )}
-
-            {/* ---------------- request form (no live inventory) */}
-            {phase === 'request' && (
-              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-5 overflow-hidden rounded-[24px] bg-sage/70 ring-1 ring-soft-green/60">
-                <RelatedOnSite tab={tab} v={v} />
-                <div className="p-4 sm:p-6">
-                  <AnimatePresence mode="wait" initial={false}>
-                    {sent ? (
-                      <motion.div key="sent" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-                        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-forest shadow-card"><CheckCircle2 className="h-8 w-8" /></span>
-                        <div className="flex-1">
-                          <p className="font-display text-2xl text-ink">Dhanyabad, {contact.name.trim().split(' ')[0]}! Your request is ready.</p>
-                          <p className="mt-1 text-sm leading-relaxed text-ink-soft">We opened {sent === 'WhatsApp' ? 'WhatsApp' : 'your email app'} with your {t.label.toLowerCase()} details filled in. <b>Press send there</b> and our Kathmandu team will reply with options and prices. Nothing is booked until you confirm.</p>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <a href={sent === 'WhatsApp' ? mailHref() : waHref()} target={sent === 'WhatsApp' ? undefined : '_blank'} rel="noreferrer" onClick={() => setSent(sent === 'WhatsApp' ? 'email' : 'WhatsApp')} className="rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-ink ring-1 ring-line hover:text-forest-deep">Send by {sent === 'WhatsApp' ? 'email' : 'WhatsApp'} instead</a>
-                          <button type="button" onClick={() => { setSent(null); setPhase('form'); }} className="rounded-full px-4 py-2.5 text-sm font-semibold text-muted hover:text-ink">New search</button>
-                        </div>
-                      </motion.div>
-                    ) : (
-                      <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div>
-                            <p className="font-display text-2xl text-ink">Send your {t.label.toLowerCase()} request</p>
-                            <p className="mt-1 flex max-w-2xl items-start gap-2 text-sm text-ink-soft"><Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" /> We don’t show live availability or prices online. Our team checks real options and replies to you directly.</p>
-                          </div>
-                          <button type="button" onClick={() => setPhase('form')} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-ink-soft ring-1 ring-line hover:text-ink"><Pencil className="h-3.5 w-3.5" /> Edit search</button>
-                        </div>
-                        <ul className="mt-4 flex flex-wrap gap-2" aria-label="Your search">
-                          {summary.map(([k, val]) => (
-                            <li key={k} className="rounded-full bg-white px-3 py-1.5 text-xs text-ink-soft ring-1 ring-line"><span className="font-semibold text-ink">{k}:</span> {val}</li>
-                          ))}
-                        </ul>
-                        <div className="mt-5 grid gap-3 md:grid-cols-[1fr_1fr_1.4fr]">
-                          <label className="block text-sm font-semibold text-ink">Your name <span className="text-red-600">*</span>
-                            <input value={contact.name} onChange={(e) => { const val = e.target.value; setContact((c) => ({ ...c, name: val })); setContactError((c) => ({ ...c, name: undefined })); }} maxLength={80} autoComplete="name" aria-invalid={!!contactError.name}
-                              className={inputCls(!!contactError.name)} placeholder="e.g. Anita Sharma" />
-                          </label>
-                          <label className="block text-sm font-semibold text-ink">Phone or email <span className="font-normal text-muted">(optional)</span>
-                            <input value={contact.reach} onChange={(e) => { const val = e.target.value; setContact((c) => ({ ...c, reach: val })); setContactError((c) => ({ ...c, reach: undefined })); }} maxLength={120} aria-invalid={!!contactError.reach} className={inputCls(!!contactError.reach)} placeholder="So we can reply" />
-                          </label>
-                          <label className="block text-sm font-semibold text-ink">Anything else? <span className="font-normal text-muted">(optional)</span>
-                            <input value={contact.notes} onChange={(e) => { const val = e.target.value; setContact((c) => ({ ...c, notes: val })); }} maxLength={400} className={inputCls()} placeholder="Budget, preferences, special requests…" />
-                          </label>
-                        </div>
-                        {(contactError.name || contactError.reach) && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{contactError.name ?? contactError.reach}</p>}
-                        <div className="mt-5 flex flex-wrap gap-3">
-                          <a href={waHref()} onClick={guardSend('WhatsApp')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-6 py-3.5 font-semibold text-[#073B1C] transition hover:-translate-y-0.5 hover:brightness-95">
-                            <WhatsAppIcon className="h-5 w-5" /> Send on WhatsApp
-                          </a>
-                          <a href={mailHref()} onClick={guardSend('email')} className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 font-semibold text-ink ring-1 ring-line transition hover:-translate-y-0.5 hover:text-accent-deep">
-                            <Mail className="h-5 w-5 text-accent" /> Send by email
-                          </a>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </motion.div>
-            )}
-          </div>
+          {panels}
 
           {phase === 'form' && (
             <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4 text-sm">

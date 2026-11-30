@@ -1,7 +1,9 @@
 // Traveller stories: customers share their experience + photos.
 //
-// Two storage modes:
-//  1. Shared (recommended for production): set VITE_SUPABASE_URL and
+// Storage modes, in order of preference:
+//  0. Mountain Planet backend (recommended): set VITE_API_URL. Stories and photos are saved by the
+//     API in /backend, and appear for everyone after you approve them in the admin panel (/admin).
+//  1. Supabase (older option): set VITE_SUPABASE_URL and
 //     VITE_SUPABASE_ANON_KEY (Vercel → Project → Settings → Environment Variables)
 //     and run supabase/stories.sql once. Photos go to Supabase Storage, stories
 //     go to the `stories` table and appear for everyone after you approve them.
@@ -9,6 +11,7 @@
 //     person who posted sees it, but other visitors do not.
 
 import { useCallback, useEffect, useState } from 'react';
+import { API_URL, apiEnabled } from './api';
 
 export interface Story {
   id: string;
@@ -35,7 +38,9 @@ const SB_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 const BUCKET = 'story-photos';
 const LOCAL_KEY = 'mpn-stories';
 
-export const sharedStorage = Boolean(SB_URL && SB_KEY);
+const supabaseOn = Boolean(SB_URL && SB_KEY);
+/** True when stories are shared between visitors (and need approval before they show). */
+export const sharedStorage = apiEnabled || supabaseOn;
 export const MAX_PHOTOS = 6;
 
 // The company's existing testimonials, shown alongside customer uploads.
@@ -63,6 +68,17 @@ interface Row { id: string; created_at: string; name: string; country: string | 
 
 export async function fetchStories(): Promise<Story[]> {
   const mine = readLocal().map((s) => ({ ...s, mine: true }));
+  if (apiEnabled) {
+    try {
+      const res = await fetch(`${API_URL}/api/stories?limit=200`);
+      if (!res.ok) throw new Error(String(res.status));
+      const remote = ((await res.json()) as { items: Story[] }).items;
+      const pending = mine.filter((m) => !remote.some((r) => r.id === m.id));
+      return [...pending, ...remote, ...featured];
+    } catch {
+      return [...mine, ...featured];
+    }
+  }
   if (!sharedStorage) return [...mine, ...featured];
   try {
     const res = await fetch(`${SB_URL}/rest/v1/stories?select=*&approved=eq.true&order=created_at.desc&limit=200`, { headers: sbHeaders() });
@@ -114,6 +130,24 @@ const blobToDataUrl = (b: Blob) =>
 export async function submitStory(input: StoryInput, files: File[]): Promise<'published' | 'pending'> {
   const id = uid();
   const createdAt = new Date().toISOString();
+
+  if (apiEnabled) {
+    const form = new FormData();
+    form.set('name', input.name);
+    form.set('country', input.country);
+    form.set('trip', input.trip);
+    form.set('rating', String(input.rating));
+    form.set('text', input.text);
+    for (const f of files) form.append('photos', await compressImage(f, 1800, 0.82), 'photo.jpg');
+    const res = await fetch(`${API_URL}/api/stories`, { method: 'POST', body: form });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error ?? 'Could not save your story. Please try again.');
+    // Keep a copy so the author sees their post (marked "awaiting approval").
+    try {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify([{ id: out.id, createdAt, photos: out.photos ?? [], ...input }, ...readLocal()].slice(0, 20)));
+    } catch { /* not critical */ }
+    return 'pending';
+  }
 
   if (!sharedStorage) {
     const photos: string[] = [];

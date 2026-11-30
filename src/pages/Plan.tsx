@@ -4,6 +4,7 @@ import { Mail, MapPin, Sparkles, MessageCircle } from 'lucide-react';
 import { tours, CONTACT } from '../data/tours';
 import { WHATSAPP_DISPLAY, waLink } from '../data/services';
 import { useStore } from '../lib/store';
+import { PageBand } from '../components/portal';
 import EnquiryForm from '../components/EnquiryForm';
 import { WhatsAppIcon } from '../components/BookingWidget';
 
@@ -15,12 +16,16 @@ export default function Plan() {
   useEffect(() => { document.title = 'Plan a Trip · Mountain Planet Nepal'; }, []);
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-10 sm:px-6 lg:grid-cols-[1fr_380px]">
+    <>
+    <PageBand
+      title={<>Let’s craft <span className="text-white/80">your journey</span></>}
+      sub="Tell us a little about your dream trip. It’s free and there’s no obligation: you get a personalised itinerary and price from our Kathmandu team."
+      crumbs={[{ label: 'Plan a trip' }]}
+      img="/img/annapurna.jpg"
+    />
+    <div className="mx-auto grid w-full max-w-[1220px] gap-8 px-4 pt-8 sm:px-6 lg:grid-cols-[1fr_360px]">
       <div>
-        <p className="eyebrow">Plan a trip</p>
-        <h1 className="mt-4 font-display text-[44px] font-medium leading-[1.05] tracking-tight text-ink sm:text-6xl">Let’s craft <em className="font-normal italic text-forest-deep">your journey</em></h1>
-        <p className="mt-4 max-w-xl text-lg text-ink-soft">Tell us a little about your dream trip. It’s free and there’s no obligation: you get a personalised itinerary and price from our Kathmandu team.</p>
-        <div className="mt-8"><EnquiryForm key={msg + initial.join()} initialMessage={msg} initialTrips={initial} showTrips /></div>
+        <div><EnquiryForm key={msg + initial.join()} initialMessage={msg} initialTrips={initial} showTrips /></div>
       </div>
 
       <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start">
@@ -43,5 +48,6 @@ export default function Plan() {
         </button>
       </aside>
     </div>
+    </>
   );
 }

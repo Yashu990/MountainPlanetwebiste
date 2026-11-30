@@ -85,7 +85,7 @@ export default function SherpaAI() {
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setAgentOpen(true)}
             aria-label="Ask Mountain Planet — open the trip planner"
-            className="fixed bottom-4 right-4 z-[60] flex items-center gap-3 rounded-full bg-white p-1.5 text-ink shadow-[0_14px_40px_-10px_rgba(38,53,45,.35)] ring-1 ring-line transition hover:-translate-y-0.5 md:bottom-6 md:right-6 md:py-2 md:pl-2 md:pr-5"
+            className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-[60] flex items-center gap-3 rounded-full bg-white p-1.5 text-ink shadow-[0_14px_40px_-10px_rgba(38,53,45,.35)] ring-1 ring-line transition hover:-translate-y-0.5 lg:bottom-6 md:right-6 md:py-2 md:pl-2 md:pr-5"
           >
             <span className="relative grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-gold to-ember">
               <Sparkles className="h-5 w-5" />

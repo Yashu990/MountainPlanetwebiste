@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { HeartHandshake, Leaf, Soup, Users, ArrowRight } from 'lucide-react';
 import BookingWidget from '../components/BookingWidget';
+import { HomestayVillages } from '../components/portalSections';
 import PageHeader from './PageHeader';
 import { HOMESTAY_REGIONS, HOMESTAY_DAY, enquiryText } from '../data/services';
 import { WhatsAppButton } from '../components/WhatsApp';
@@ -19,7 +20,7 @@ export default function Homestays() {
   useEffect(() => { document.title = 'Homestays in Nepal · Mountain Planet Nepal'; }, []);
   return (
     <div className="pb-8">
-      <PageHeader eyebrow="Homestays" title="Live like a local," accent="leave like family." tone="bg-peach"
+      <PageHeader img="/img/people.jpg" eyebrow="Homestays" title="Live like a local," accent="leave like family." tone="bg-peach"
         text="Stay with local families in mountain villages and Terai communities. Share meals, daily life and the warmth of Nepali hospitality."
         media={
           <div className="relative hidden lg:block">
@@ -27,7 +28,8 @@ export default function Homestays() {
             <img src="/img/annapurna.jpg" alt="Annapurna range above terraced village fields" className="absolute -left-2 bottom-8 w-[44%] rotate-[-4deg] rounded-[22px] border-[6px] border-white object-cover shadow-lift" />
           </div>
         } />
-      <BookingWidget initial="homestays" overlap={false} title="Homestay enquiry" />
+      <BookingWidget initial="homestays" overlap={false} portal title="Homestay enquiry" />
+      <HomestayVillages />
 
       <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
         <SectionHead eyebrow="Where to stay with a family" title="Homestay" accent="regions" text="Places known for community and family homestays. Tell us your route and we suggest a homestay that fits." />

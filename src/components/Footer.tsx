@@ -37,6 +37,8 @@ const columns: { h: string; links: FooterLink[] }[] = [
       { label: 'Everest', to: '/destinations/everest' },
       { label: 'Kathmandu', to: '/destinations/kathmandu' },
       { label: 'Janakpur', to: '/destinations/janakpur' },
+      { label: 'Temples & Heritage', to: '/heritage' },
+      { label: 'Festivals of Nepal', to: '/festivals' },
     ],
   },
   {
@@ -46,6 +48,7 @@ const columns: { h: string; links: FooterLink[] }[] = [
       { label: 'WhatsApp', to: waLink(WA_HELLO), external: true, icon: 'whatsapp' },
       { label: 'FAQs', to: '/faq' },
       { label: 'Enquiry', to: '/plan' },
+      { label: 'Photo credits', to: '/photo-credits' },
     ],
   },
   {
@@ -142,7 +145,7 @@ export default function Footer() {
       </div>
 
       <div className="mt-12 border-t border-line bg-white">
-        <div className="mx-auto grid w-full max-w-7xl items-center gap-5 px-5 py-7 pb-24 text-center text-xs text-muted sm:px-6 md:grid-cols-[1fr_auto_1fr] md:pb-7 md:text-left">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-5 px-5 py-7 pb-28 text-center text-xs text-muted sm:px-6 md:grid-cols-[1fr_auto_1fr] lg:pb-7 md:text-left">
           <span>© {new Date().getFullYear()} Mountain Planet Nepal. All rights reserved.</span>
           <PoweredByBoticx />
           <span className="font-script text-xl text-forest-deep md:text-right">Heaven is a myth, Himalayas are real</span>

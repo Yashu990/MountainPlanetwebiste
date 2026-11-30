@@ -8,6 +8,7 @@ import Footer from './components/Footer';
 import SherpaAI from './components/SherpaAI';
 import Home from './pages/Home';
 import { WhatsAppFloat } from './components/WhatsApp';
+import MobileTabBar from './components/MobileTabBar';
 import { PageLoader } from './components/ui';
 
 // Every page except Home is loaded on demand, so the first visit downloads less.
@@ -29,6 +30,9 @@ const Flights = lazy(() => import('./pages/Flights'));
 const Activities = lazy(() => import('./pages/Activities'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Faq = lazy(() => import('./pages/Faq'));
+const Heritage = lazy(() => import('./pages/Heritage'));
+const Festivals = lazy(() => import('./pages/Festivals'));
+const PhotoCredits = lazy(() => import('./pages/PhotoCredits'));
 
 function ScrollTop() {
   const { pathname, hash } = useLocation();
@@ -90,6 +94,9 @@ function AppRoutes() {
           <Route path="/activities" element={<Activities />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/faq" element={<Faq />} />
+          <Route path="/heritage" element={<Heritage />} />
+          <Route path="/festivals" element={<Festivals />} />
+          <Route path="/photo-credits" element={<PhotoCredits />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
@@ -113,6 +120,7 @@ export default function App() {
         <Footer />
         <SherpaAI />
         <WhatsAppFloat />
+        <MobileTabBar />
       </StoreProvider>
       </MotionConfig>
     </BrowserRouter>

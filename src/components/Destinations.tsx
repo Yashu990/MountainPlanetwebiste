@@ -75,20 +75,16 @@ export function DestinationGrid() {
   const [area, setArea] = useState<'All' | Area>('All');
   const list = destinations.filter((d) => area === 'All' || d.area === area);
   return (
-    <section id="destinations" className="mx-auto mt-14 max-w-7xl px-5 sm:px-6">
-      <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-        <div>
-          <p className="eyebrow">Destinations</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight sm:text-6xl">Real places, real heights</h1>
-          <p className="mt-3 max-w-xl text-muted">Every destination we travel to, with the altitude of its high point and the months it is best visited.</p>
-        </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter destinations">
+    <section id="destinations" aria-label="All destinations" className="mx-auto mt-6 w-full max-w-[1220px] px-4 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-card ring-1 ring-line">
+        <span className="text-sm font-semibold text-ink">{list.length} destinations</span>
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Filter destinations">
           {AREAS.map((a) => (
-            <button key={a} onClick={() => setArea(a)} aria-pressed={area === a} className={`rounded-full px-4 py-2 text-sm font-semibold transition ${area === a ? 'bg-forest-deep text-white' : 'bg-white text-ink ring-1 ring-line hover:ring-forest'}`}>{a}</button>
+            <button key={a} onClick={() => setArea(a)} aria-pressed={area === a} className={`rounded-lg px-3.5 py-1.5 text-[13px] font-semibold transition ${area === a ? 'bg-accent-deep text-white' : 'text-ink-soft hover:bg-canvas'}`}>{a}</button>
           ))}
         </div>
       </div>
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((d) => (
           <div key={d.name} className="flex flex-col">
             <DestinationCard d={d} className="aspect-[4/3]" />

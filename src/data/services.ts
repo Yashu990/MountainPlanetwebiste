@@ -111,17 +111,36 @@ export const VEHICLES: Vehicle[] = [
 /* ------------------------------------------------------------------ flights */
 
 /**
- * Domestic sectors the team can enquire about. These are routes, not live schedules:
+ * Domestic sectors and international connections the team can enquire about. These are routes, not live schedules:
  * no times, fares or seat availability are shown anywhere on the website.
  */
-export interface FlightRoute { from: string; fromCode: string; to: string; toCode: string; note: string }
+export interface FlightRoute { from: string; fromCode: string; to: string; toCode: string; note: string; /** Defaults to domestic. */ kind?: 'domestic' | 'international' }
 export const FLIGHT_ROUTES: FlightRoute[] = [
+  // domestic: mountain gateways
   { from: 'Kathmandu', fromCode: 'KTM', to: 'Lukla', toCode: 'LUA', note: 'Gateway to the Everest region. Weather-dependent morning flights; in peak seasons many depart from Ramechhap (Manthali).' },
-  { from: 'Kathmandu', fromCode: 'KTM', to: 'Pokhara', toCode: 'PHH', note: 'The quick way to the lakes and the Annapurna trailheads.' },
-  { from: 'Pokhara', fromCode: 'PHH', to: 'Jomsom', toCode: 'JMO', note: 'Short mountain flight up the Kali Gandaki valley towards Mustang.' },
+  { from: 'Ramechhap', fromCode: 'RHP', to: 'Lukla', toCode: 'LUA', note: 'Used for most Lukla flights in the spring and autumn seasons, about a 4–5 hour drive from Kathmandu.' },
+  { from: 'Kathmandu', fromCode: 'KTM', to: 'Pokhara', toCode: 'PKR', note: 'The quick way to the lakes and the Annapurna trailheads.' },
+  { from: 'Pokhara', fromCode: 'PKR', to: 'Jomsom', toCode: 'JMO', note: 'Short mountain flight up the Kali Gandaki valley towards Mustang.' },
+  { from: 'Kathmandu', fromCode: 'KTM', to: 'Tumlingtar', toCode: 'TMI', note: 'For the Makalu and Arun valley treks in eastern Nepal.' },
+  { from: 'Nepalgunj', fromCode: 'KEP', to: 'Simikot', toCode: 'IMK', note: 'Remote Humla, and the overland route towards Mount Kailash.' },
+  { from: 'Nepalgunj', fromCode: 'KEP', to: 'Jumla', toCode: 'JUM', note: 'For Rara Lake and the far-west Karnali region.' },
+  // domestic: cities and the Terai
   { from: 'Kathmandu', fromCode: 'KTM', to: 'Bharatpur', toCode: 'BHR', note: 'Nearest airport for Chitwan National Park.' },
   { from: 'Kathmandu', fromCode: 'KTM', to: 'Bhairahawa', toCode: 'BWA', note: 'For Lumbini, the birthplace of the Buddha.' },
   { from: 'Kathmandu', fromCode: 'KTM', to: 'Janakpur', toCode: 'JKR', note: 'For Janaki Mandir and the Mithila region.' },
+  { from: 'Kathmandu', fromCode: 'KTM', to: 'Biratnagar', toCode: 'BIR', note: 'Eastern Nepal’s main city, for Koshi Tappu and the eastern hills.' },
+  { from: 'Kathmandu', fromCode: 'KTM', to: 'Bhadrapur', toCode: 'BDP', note: 'For Ilam’s tea gardens and Kanchenjunga treks.' },
+  { from: 'Kathmandu', fromCode: 'KTM', to: 'Nepalgunj', toCode: 'KEP', note: 'For Bardia National Park and connections to the far west.' },
+  { from: 'Kathmandu', fromCode: 'KTM', to: 'Dhangadhi', toCode: 'DHI', note: 'Far-west Nepal and Shuklaphanta National Park.' },
+  { from: 'Kathmandu', fromCode: 'KTM', to: 'Simara', toCode: 'SIF', note: 'Short hop to the central Terai.' },
+  { from: 'Pokhara', fromCode: 'PKR', to: 'Kathmandu', toCode: 'KTM', note: 'Back to the capital after an Annapurna trek or a lakeside holiday.' },
+  // international connections we help with
+  { from: 'Kathmandu', fromCode: 'KTM', to: 'Delhi', toCode: 'DEL', note: 'The busiest connection to India, with several daily flights.', kind: 'international' },
+  { from: 'Kathmandu', fromCode: 'KTM', to: 'Dubai', toCode: 'DXB', note: 'A common one-stop route to Europe and beyond.', kind: 'international' },
+  { from: 'Kathmandu', fromCode: 'KTM', to: 'Doha', toCode: 'DOH', note: 'Connections to Europe, the Americas and Africa.', kind: 'international' },
+  { from: 'Kathmandu', fromCode: 'KTM', to: 'Bangkok', toCode: 'BKK', note: 'Gateway to Southeast Asia and Australia.', kind: 'international' },
+  { from: 'Kathmandu', fromCode: 'KTM', to: 'Kuala Lumpur', toCode: 'KUL', note: 'Connections across Asia and Oceania.', kind: 'international' },
+  { from: 'Kathmandu', fromCode: 'KTM', to: 'Istanbul', toCode: 'IST', note: 'One-stop connections to Europe and North America.', kind: 'international' },
 ];
 
 /* ------------------------------------------------------------------ road routes */

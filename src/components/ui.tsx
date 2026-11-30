@@ -26,14 +26,14 @@ export function SectionHead({ eyebrow, title, accent, text, link, center = false
   return (
     <Reveal className={`flex flex-col gap-5 ${center ? 'items-center text-center' : 'justify-between md:flex-row md:items-end'}`}>
       <div className={`max-w-2xl ${center ? 'mx-auto' : ''}`}>
-        <p className={`eyebrow ${tone} ${center ? 'justify-center' : ''}`}>{eyebrow}</p>
-        <h2 id={id} className={`mt-4 ${h2}`}>
-          {title} {accent && <em className="font-normal italic text-forest-deep">{accent}</em>}
+        <p className={`text-[12px] font-bold uppercase tracking-[0.14em] text-forest-deep ${tone} ${center ? 'text-center' : ''}`}>{eyebrow}</p>
+        <h2 id={id} className={`mt-1.5 ${h2}`}>
+          {title} {accent && <em className="text-accent-deep">{accent}</em>}
         </h2>
-        {text && <p className="mt-4 text-[17px] leading-relaxed text-muted">{text}</p>}
+        {text && <p className="mt-2 text-[15px] leading-relaxed text-muted">{text}</p>}
       </div>
       {link && (
-        <Link to={link.to} className="group inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-white px-5 py-3 text-sm font-semibold text-forest-deep ring-1 ring-line transition hover:ring-forest/50 md:self-auto">
+        <Link to={link.to} className="group inline-flex shrink-0 items-center gap-1 self-start text-sm font-semibold text-accent-deep transition hover:text-accent md:self-auto">
           {link.label} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
         </Link>
       )}

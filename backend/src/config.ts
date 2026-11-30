@@ -1,0 +1,46 @@
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { z } from 'zod';
+
+/** Load KEY=value lines from backend/.env (no dependency needed). Real environment variables win. */
+function loadDotEnv(file = resolve(process.cwd(), '.env')) {
+  if (!existsSync(file)) return;
+  for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (!m || process.env[m[1]] !== undefined) continue;
+    process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  }
+}
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  PORT: z.coerce.number().int().positive().default(4000),
+  PUBLIC_URL: z.string().url().default('http://localhost:4000'),
+  CORS_ORIGINS: z.string().default('http://localhost:5173'),
+  DATABASE_FILE: z.string().default('./data/mountain-planet.db'),
+  UPLOAD_DIR: z.string().default('./uploads'),
+  JWT_SECRET: z.string().default('dev-only-secret-change-me'),
+  JWT_EXPIRES_IN: z.string().default('12h'),
+  SMTP_HOST: z.string().optional().default(''),
+  SMTP_PORT: z.coerce.number().int().default(587),
+  SMTP_SECURE: z.enum(['true', 'false']).default('false'),
+  SMTP_USER: z.string().optional().default(''),
+  SMTP_PASS: z.string().optional().default(''),
+  MAIL_FROM: z.string().default('Mountain Planet Nepal <no-reply@mountainplanetnepal.com>'),
+  TEAM_EMAIL: z.string().default(''),
+});
+
+export type Config = z.infer<typeof schema> & { corsOrigins: string[] };
+
+export function loadConfig(overrides: Partial<Record<keyof z.infer<typeof schema>, string>> = {}): Config {
+  loadDotEnv();
+  const parsed = schema.parse({ ...process.env, ...overrides });
+  if (parsed.NODE_ENV === 'production' && (parsed.JWT_SECRET.length < 32 || parsed.JWT_SECRET.startsWith('dev-only') || parsed.JWT_SECRET.startsWith('change-me'))) {
+    throw new Error('JWT_SECRET must be set to a long random value (32+ characters) in production.');
+  }
+  return {
+    ...parsed,
+    PUBLIC_URL: parsed.PUBLIC_URL.replace(/\/$/, ''),
+    corsOrigins: parsed.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
+  };
+}

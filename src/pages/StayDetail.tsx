@@ -65,7 +65,7 @@ export default function StayDetail() {
       </div>
 
       <div id="stay-search" className="scroll-mt-28">
-        <BookingWidget initial="hotels" overlap={false} prefill={{ Destination: d.where[0]?.replace(/ \(.*\)/, '') ?? '' }} title={`${c.title} enquiry`} />
+        <BookingWidget initial="hotels" overlap={false} portal prefill={{ Destination: d.where[0]?.replace(/ \(.*\)/, '') ?? '' }} title={`${c.title} enquiry`} />
       </div>
 
       <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">

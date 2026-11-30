@@ -32,7 +32,7 @@ export default function Contact() {
         <h2 className="font-display text-3xl font-semibold text-ink sm:text-4xl">Send a quick enquiry</h2>
         <p className="mt-2 text-muted">Pick a service, add your details and send it to us on WhatsApp or by email.</p>
       </section>
-      <BookingWidget initial={s && SERVICES.includes(s) ? s : 'packages'} overlap={false} />
+      <BookingWidget initial={s && SERVICES.includes(s) ? s : 'packages'} overlap={false} portal />
 
       <section className="mx-auto mt-16 max-w-7xl px-5 sm:px-6">
         <h2 className="mb-5 font-display text-3xl font-semibold text-ink">Find our office</h2>

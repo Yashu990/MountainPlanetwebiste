@@ -4,6 +4,7 @@ import { CheckCircle2, Mail, Send } from 'lucide-react';
 import { CONTACT, tours } from '../data/tours';
 import { WHATSAPP_NUMBER } from '../data/services';
 import { WhatsAppIcon } from './BookingWidget';
+import { recordEnquiry } from '../lib/api';
 
 const INTERESTS = ['Holiday package', 'Trekking', 'Hotels & resorts', 'Homestay', 'Car rental', 'Flights', 'Cultural tour', 'Janakpur & Mithila', 'Something else'];
 const field = 'mt-1.5 h-12 w-full rounded-2xl border bg-white px-4 text-[15px] font-normal text-ink outline-none transition focus:ring-4';
@@ -65,8 +66,27 @@ export default function EnquiryForm({ initialMessage = '', initialTrips = [] as 
   const wa = () => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(body())}`;
   const mail = () => `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject())}&body=${encodeURIComponent(body())}`;
 
+  /** Save a copy in the backend (when configured) so the team sees every enquiry in the admin panel. */
+  const record = (via: 'WhatsApp' | 'email') => recordEnquiry({
+    service: 'trip-plan',
+    name: f.name.trim(),
+    email: f.email.trim() || undefined,
+    phone: f.phone.trim() || undefined,
+    country: f.country.trim() || undefined,
+    message: f.message.trim() || undefined,
+    details: {
+      ...(f.interests.length ? { Interests: f.interests } : {}),
+      ...(f.trips.length ? { Journeys: f.trips.map((s) => tours.find((t) => t.slug === s)?.title ?? s) } : {}),
+      ...(f.date ? { 'Start date': f.date } : {}),
+      Travellers: f.travellers,
+      Budget: f.budget,
+    },
+    channel: via === 'WhatsApp' ? 'whatsapp' : 'email',
+  });
+
   const send = (via: 'WhatsApp' | 'email') => (e: React.MouseEvent) => {
     if (!validate()) { e.preventDefault(); return; }
+    record(via);
     setSent(via);
   };
 
@@ -89,7 +109,7 @@ export default function EnquiryForm({ initialMessage = '', initialTrips = [] as 
           </div>
         </motion.div>
       ) : (
-        <motion.form key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} noValidate onSubmit={(e) => { e.preventDefault(); if (validate()) { window.open(wa(), '_blank', 'noopener'); setSent('WhatsApp'); } }}
+        <motion.form key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} noValidate onSubmit={(e) => { e.preventDefault(); if (validate()) { record('WhatsApp'); window.open(wa(), '_blank', 'noopener'); setSent('WhatsApp'); } }}
           className={`rounded-[28px] bg-white shadow-card ring-1 ring-line ${compact ? 'p-5 sm:p-7' : 'p-5 sm:p-8'}`} aria-label="Trip enquiry form">
           <fieldset>
             <legend className="text-sm font-semibold text-ink">What are you interested in?</legend>

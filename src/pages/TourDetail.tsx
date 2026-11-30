@@ -1,16 +1,26 @@
 import { useEffect } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowLeft, Share2, CalendarDays, Mountain, Gauge, Sun, Users, Check, Sparkles, MapPin } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { Share2, CalendarDays, Mountain, Gauge, Sun, Users, Check, Sparkles, MapPin, Star, ChevronRight, ShieldCheck } from 'lucide-react';
 import { getTour, tours } from '../data/tours';
-import { SaveButton, TourPin, Masonry } from '../components/PinCard';
+import { SaveButton } from '../components/PinCard';
+import { WhatsAppButton } from '../components/WhatsApp';
+import { Title, Rail, TourCard } from '../components/portal';
 import { useStore, shareLink } from '../lib/store';
+import { wrap, days, railItem } from '../lib/portal';
 import NotFound from './NotFound';
+
+const SECTIONS = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'highlights', label: 'Highlights' },
+  { id: 'itinerary', label: 'Itinerary' },
+  { id: 'inclusions', label: 'What’s included' },
+];
+
+const card = 'rounded-2xl bg-white p-5 shadow-card ring-1 ring-line sm:p-6';
 
 export default function TourDetail() {
   const { slug = '' } = useParams();
   const tour = getTour(slug);
-  const navigate = useNavigate();
   const { toast, askAgent } = useStore();
 
   useEffect(() => {
@@ -24,10 +34,11 @@ export default function TourDetail() {
     .filter((t) => t.slug !== tour.slug)
     .map((t) => ({ t, s: (t.category === tour.category ? 2 : 0) + (t.region === tour.region ? 3 : 0) + t.rating / 10 }))
     .sort((a, b) => b.s - a.s)
-    .map((x) => x.t);
+    .map((x) => x.t)
+    .slice(0, 8);
 
   const facts = [
-    { i: CalendarDays, l: 'Duration', v: tour.days === 1 ? '1 day' : `${tour.days} days` },
+    { i: CalendarDays, l: 'Duration', v: days(tour.days) },
     { i: Gauge, l: 'Difficulty', v: tour.difficulty },
     { i: Mountain, l: 'Max altitude', v: `${tour.maxAlt.toLocaleString()} m` },
     { i: Sun, l: 'Best season', v: tour.season },
@@ -35,87 +46,137 @@ export default function TourDetail() {
     { i: MapPin, l: 'Region', v: tour.region },
   ];
 
+  const priceCard = (
+    <div className={card}>
+      <p className="text-xs text-muted">Starting from, per person</p>
+      <p className="mt-0.5 text-[30px] font-bold leading-tight text-ink">US${tour.price.toLocaleString()}</p>
+      <p className="mt-1 text-xs text-muted">{days(tour.days)} · {tour.groupSize} people · {tour.season}</p>
+      <div className="mt-5 space-y-2.5">
+        <Link to={`/plan?tour=${tour.slug}`} className="flex w-full items-center justify-center rounded-xl bg-forest-deep py-3.5 text-[15px] font-bold uppercase tracking-wide text-white transition hover:bg-forest">Enquire now</Link>
+        <WhatsAppButton message={`Hello Mountain Planet Nepal, I would like to know more about the ${tour.title} (${tour.days} days).`} label="Ask on WhatsApp" className="w-full !rounded-xl" />
+        <button onClick={() => askAgent(`Tell me about ${tour.title}`)} className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-ink-soft ring-1 ring-line hover:bg-canvas">
+          <Sparkles className="h-4 w-4 text-accent-deep" /> Ask our trip assistant
+        </button>
+      </div>
+      <p className="mt-4 flex items-start gap-2 rounded-xl bg-canvas p-3 text-xs leading-relaxed text-ink-soft">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-forest" /> Our team confirms dates, availability and the final price with you. Nothing is booked until you confirm.
+      </p>
+    </div>
+  );
+
   return (
-    <div className="mx-auto max-w-[1600px] px-3 pt-6 sm:px-5">
-      <button onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/explore'))} className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-chip md:fixed md:left-5 md:top-28 md:z-20" aria-label="Back">
-        <ArrowLeft className="h-6 w-6" />
-      </button>
-
-      <motion.article
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mx-auto grid max-w-[1080px] overflow-hidden rounded-[32px] bg-paper shadow-[0_2px_30px_rgba(0,0,0,.08)] md:grid-cols-2"
-      >
-        <div className="relative md:p-4">
-          <img src={tour.img} alt={tour.title} className="h-full max-h-[78vh] w-full object-cover md:rounded-3xl" />
-          <span className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold backdrop-blur md:bottom-8 md:left-8">{tour.category}</span>
-        </div>
-        <div className="flex flex-col p-6 sm:p-8">
-          <div className="flex items-center justify-between">
-            <button onClick={() => shareLink(`/tour/${tour.slug}`, tour.title, toast)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-chip" aria-label="Share">
-              <Share2 className="h-5 w-5" />
-            </button>
-            <SaveButton slug={tour.slug} className="px-6 py-3 text-base" />
-          </div>
-
-          <h1 className="mt-5 font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{tour.title}</h1>
-          <p className="mt-2 text-sm font-semibold text-muted">{tour.region} · {tour.days === 1 ? '1 day' : `${tour.days} days`} · {tour.difficulty}</p>
-          <p className="mt-4 leading-relaxed text-ink-soft">{tour.summary}</p>
-
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {facts.map(({ i: Icon, l, v }) => (
-              <div key={l} className="rounded-2xl bg-canvas p-3">
-                <Icon className="h-4 w-4 text-gold-deep" />
-                <div className="mt-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">{l}</div>
-                <div className="text-sm font-bold leading-snug">{v}</div>
-              </div>
-            ))}
-          </div>
-
-          <h2 className="mt-7 font-bold">Highlights</h2>
-          <ul className="mt-2 space-y-2">
-            {tour.highlights.map((h) => (
-              <li key={h} className="flex gap-2 text-[15px] text-ink-soft"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> {h}</li>
-            ))}
-          </ul>
-
-          <h2 className="mt-7 font-bold">Itinerary at a glance</h2>
-          <ol className="relative mt-3 space-y-3 border-l-2 border-dashed border-gold/50 pl-5">
-            {tour.itinerary.map((d) => (
-              <li key={d.day} className="relative">
-                <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-paper bg-gold" />
-                <span className="text-xs font-bold uppercase tracking-wide text-gold-deep">{d.day}</span>
-                <div className="text-[15px]">{d.title}</div>
-              </li>
-            ))}
-          </ol>
-
-          <h2 className="mt-7 font-bold">What’s included</h2>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {tour.includes.map((x) => (
-              <span key={x} className="rounded-full bg-chip px-3 py-1.5 text-[13px] font-medium">{x}</span>
-            ))}
-          </div>
-
-          <div className="sticky bottom-24 mt-8 rounded-[28px] bg-sage p-5 text-ink shadow-card md:bottom-4">
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <div className="text-xs text-muted">From, per person</div>
-                <div className="font-display text-3xl font-semibold text-forest-deep">${tour.price.toLocaleString()}</div>
-              </div>
-              <Link to={`/plan?tour=${tour.slug}`} className="rounded-full bg-forest-deep px-6 py-3.5 font-semibold text-white transition hover:bg-forest">Enquire now</Link>
+    <div className="-mb-24 bg-[#F5F8FB] pb-24">
+      {/* breadcrumb + title row */}
+      <div className="border-b border-line bg-white">
+        <div className={`${wrap} py-5`}>
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-[13px] text-muted">
+            <Link to="/" className="hover:text-ink">Home</Link>
+            <ChevronRight className="h-3.5 w-3.5" /><Link to="/explore" className="hover:text-ink">Holidays</Link>
+            <ChevronRight className="h-3.5 w-3.5" /><Link to={`/explore?cat=${encodeURIComponent(tour.category)}`} className="hover:text-ink">{tour.category}</Link>
+            <ChevronRight className="h-3.5 w-3.5" /><span aria-current="page" className="font-semibold text-ink-soft">{tour.title}</span>
+          </nav>
+          <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-[26px] font-bold leading-tight tracking-tight text-ink sm:text-[32px]">{tour.title}</h1>
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+                <span className="inline-flex items-center gap-1 rounded-md bg-forest-deep px-1.5 py-0.5 text-xs font-bold text-white"><Star className="h-3 w-3 fill-white" /> {tour.rating}</span>
+                <span>{tour.reviews} reviews</span>
+                <span>·</span><span>{days(tour.days)}</span>
+                <span>·</span><span>{tour.region}</span>
+              </p>
             </div>
-            <button onClick={() => askAgent(`Tell me about ${tour.title}`)} className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-forest/25 bg-white/60 py-2.5 text-sm font-semibold hover:bg-white">
-              <Sparkles className="h-4 w-4 text-gold-deep" /> Ask MP about this trip
-            </button>
+            <div className="flex items-center gap-2">
+              <button onClick={() => shareLink(`/tour/${tour.slug}`, tour.title, toast)} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-ink-soft ring-1 ring-line hover:bg-canvas" aria-label="Share this trip">
+                <Share2 className="h-4 w-4" /> Share
+              </button>
+              <SaveButton slug={tour.slug} className="px-4 py-2 text-sm" />
+            </div>
           </div>
         </div>
-      </motion.article>
+      </div>
 
-      <h2 className="mb-6 mt-16 text-center font-display text-3xl font-semibold">More like this</h2>
-      <Masonry>
-        {similar.map((t, i) => <TourPin key={t.slug} tour={t} index={i} />)}
-      </Masonry>
+      <div className={`${wrap} mt-6 grid gap-6 lg:grid-cols-[1fr_340px]`}>
+        <div className="min-w-0 space-y-5">
+          {/* photo */}
+          <div className="relative overflow-hidden rounded-2xl shadow-card">
+            <img src={tour.img} alt={tour.title} className="aspect-[16/9] w-full object-cover" />
+            <span className="absolute left-3 top-3 rounded-md bg-white/95 px-2.5 py-1 text-xs font-bold text-ink">{tour.category}</span>
+          </div>
+
+          {/* quick facts strip */}
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-line shadow-card ring-1 ring-line sm:grid-cols-3 lg:grid-cols-6">
+            {facts.map(({ i: Icon, l, v }) => (
+              <div key={l} className="bg-white p-3.5">
+                <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted"><Icon className="h-3.5 w-3.5 text-accent-deep" /> {l}</dt>
+                <dd className="mt-1 text-sm font-bold leading-snug text-ink">{v}</dd>
+              </div>
+            ))}
+          </dl>
+
+          {/* phones and tablets: price card sits here, before the details */}
+          <div className="lg:hidden">{priceCard}</div>
+
+          {/* section tabs */}
+          <nav aria-label="On this page" className="no-scrollbar sticky top-16 z-20 -mx-4 flex gap-1 overflow-x-auto border-b border-line bg-[#F5F8FB]/95 px-4 backdrop-blur sm:mx-0 sm:px-0 lg:top-[52px]">
+            {SECTIONS.map((s) => (
+              <a key={s.id} href={`#${s.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
+                className="shrink-0 border-b-[3px] border-transparent px-3 py-3 text-sm font-semibold text-ink-soft transition hover:border-accent-deep hover:text-accent-deep">
+                {s.label}
+              </a>
+            ))}
+          </nav>
+
+          <section id="overview" aria-labelledby="ov-title" className={`${card} scroll-mt-36`}>
+            <h2 id="ov-title" className="text-lg font-bold text-ink">Overview</h2>
+            <p className="mt-2 leading-relaxed text-ink-soft">{tour.summary}</p>
+          </section>
+
+          <section id="highlights" aria-labelledby="hl-title" className={`${card} scroll-mt-36`}>
+            <h2 id="hl-title" className="text-lg font-bold text-ink">Highlights</h2>
+            <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+              {tour.highlights.map((h) => (
+                <li key={h} className="flex gap-2 text-[15px] text-ink-soft"><Check className="mt-0.5 h-4 w-4 shrink-0 text-forest" /> {h}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section id="itinerary" aria-labelledby="it-title" className={`${card} scroll-mt-36`}>
+            <h2 id="it-title" className="text-lg font-bold text-ink">Itinerary at a glance</h2>
+            <ol className="mt-4 space-y-0">
+              {tour.itinerary.map((d, i) => (
+                <li key={d.day} className="relative flex gap-4 pb-5 last:pb-0">
+                  {i < tour.itinerary.length - 1 && <span className="absolute left-[27px] top-8 h-[calc(100%-24px)] w-px bg-line" aria-hidden />}
+                  <span className="grid h-8 w-14 shrink-0 place-items-center rounded-lg bg-sky text-[11px] font-bold uppercase text-accent-deep">{d.day}</span>
+                  <span className="pt-1 text-[15px] text-ink">{d.title}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section id="inclusions" aria-labelledby="in-title" className={`${card} scroll-mt-36`}>
+            <h2 id="in-title" className="text-lg font-bold text-ink">What’s included</h2>
+            <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+              {tour.includes.map((x) => (
+                <li key={x} className="flex gap-2 text-[15px] text-ink-soft"><Check className="mt-0.5 h-4 w-4 shrink-0 text-forest" /> {x}</li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        {/* price + enquiry card */}
+        <aside aria-label="Price and enquiry" className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
+          {priceCard}
+        </aside>
+      </div>
+
+      {similar.length > 0 && (
+        <section aria-labelledby="similar-title" className={`${wrap} mt-12`}>
+          <Title id="similar-title" sub="Other trips travellers compare with this one" link={{ to: `/explore?cat=${encodeURIComponent(tour.category)}`, label: `More ${tour.category.toLowerCase()}` }}>More like this</Title>
+          <Rail label="similar trips">
+            {similar.map((t) => <TourCard key={t.slug} t={t} className={railItem} />)}
+          </Rail>
+        </section>
+      )}
     </div>
   );
 }

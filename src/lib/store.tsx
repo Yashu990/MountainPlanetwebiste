@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { useAuth } from './auth';
-import { api } from './apiClient';
+import { fetchSavedTrips, syncSavedTrips } from './backend';
 
 interface StoreCtx {
   saved: string[];
@@ -35,28 +35,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(KEY, JSON.stringify(saved));
   }, [saved]);
 
-  // Logged-in customers: merge this device's saved trips with their account once, then keep the account in sync.
+  // Logged-in customers: merge this device's saved trips with their account once (shared with the app),
+  // then write every change to the account.
   const { user } = useAuth();
   const syncedFor = useRef<string | null>(null);
+  const serverSaved = useRef<string[]>([]);
   useEffect(() => {
     if (!user) { syncedFor.current = null; return; }
     if (syncedFor.current === user.id) return;
     let cancelled = false;
-    api<{ slugs: string[] }>('/users/me/saved')
-      .then(({ slugs }) => {
+    fetchSavedTrips()
+      .then((server) => {
         if (cancelled) return;
-        setSaved((local) => {
-          const merged = [...new Set([...local, ...slugs])];
-          syncedFor.current = user.id;
-          if (merged.length !== slugs.length) void api('/users/me/saved', { method: 'PUT', json: { slugs: merged } }).catch(() => {});
-          return merged;
-        });
+        serverSaved.current = server;
+        syncedFor.current = user.id;
+        setSaved((local) => [...new Set([...local, ...server])]);
       })
       .catch(() => {});
     return () => { cancelled = true; };
   }, [user]);
   useEffect(() => {
-    if (user && syncedFor.current === user.id) void api('/users/me/saved', { method: 'PUT', json: { slugs: saved } }).catch(() => {});
+    if (!user || syncedFor.current !== user.id) return;
+    const target = saved;
+    syncSavedTrips(user.id, target, serverSaved.current).then(() => { serverSaved.current = target; }).catch(() => {});
   }, [saved, user]);
 
   const toast = useCallback((msg: string) => {

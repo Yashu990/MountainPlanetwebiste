@@ -5,7 +5,8 @@ import { Plane, BedDouble, House, Luggage, Car, Mountain, MapPin, CalendarDays, 
 import { WHATSAPP_NUMBER, FLIGHT_ROUTES, STAY_CATEGORIES, HOMESTAY_REGIONS, VEHICLES, ROAD_ROUTES, type ServiceId } from '../data/services';
 import { tours, CONTACT, type Tour, type Category } from '../data/tours';
 import { destinations, slug } from '../data/destinations';
-import { recordEnquiry, contactFields } from '../lib/api';
+import { sendBookingQuietly, sendEnquiryQuietly } from '../lib/backend';
+import { useAuth } from '../lib/auth';
 
 /* ------------------------------------------------------------------ form definition */
 
@@ -247,6 +248,7 @@ type Phase = 'form' | 'searching' | 'results' | 'request';
 
 export default function BookingWidget({ initial = 'packages', overlap = true, prefill, title, portal = false, heading, bg, bare = false }: { initial?: ServiceId; overlap?: boolean; prefill?: Record<string, string>; title?: string; /** Compact travel-portal look used on the home page. */ portal?: boolean; /** Kept for older callers: the band never shows service pills now. */ fixed?: boolean; /** Portal only: faded title on the right of the band. */ heading?: string; /** Portal only: background photo behind the band. */ bg?: string; /** Portal only: no band of its own (it sits inside a page header that has one). */ bare?: boolean }) {
   const [tab, setTab] = useState<ServiceId>(initial);
+  const auth = useAuth();
   // flights: one way or round trip (Return date only shows for round trips)
   const [trip, setTrip] = useState<'oneway' | 'round'>(prefill?.Return ? 'round' : 'oneway');
   const [values, setValues] = useState<Record<string, string>>(() =>
@@ -351,15 +353,32 @@ export default function BookingWidget({ initial = 'packages', overlap = true, pr
     const r = contact.reach.trim();
     if (r && !(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r) || /^[+\d][\d\s()-]{6,}$/.test(r))) errs.reach = 'Please enter a valid email address or phone number.';
     if (errs.name || errs.reach) { e.preventDefault(); setContactError(errs); return; }
-    recordEnquiry({
-      service: tab,
-      name: contact.name.trim(),
-      ...contactFields(contact.reach),
-      message: contact.notes.trim() || undefined,
-      details: Object.fromEntries(summary),
-      channel: via === 'WhatsApp' ? 'whatsapp' : 'email',
-    });
+    saveToBackend();
     setSent(via);
+  };
+
+  /**
+   * Also save the request in Supabase (shared with the app) when we have an email to reply to:
+   * hotels / homestays / cars / flights become bookings (with a reference shown in My bookings),
+   * packages and activities become trip enquiries. Never blocks the WhatsApp / email hand-off.
+   */
+  const saveToBackend = () => {
+    const reach = contact.reach.trim();
+    const email = /@/.test(reach) ? reach : auth.user?.email;
+    if (!email) return;
+    const phone = /@/.test(reach) ? auth.user?.phone || undefined : reach || undefined;
+    const num = (s: string) => Math.max(1, parseInt(s, 10) || 1);
+    const base = { name: contact.name.trim(), email, phone, notes: contact.notes.trim() || undefined, details: Object.fromEntries(summary) };
+    if (tab === 'flights' && v('Departure')) sendBookingQuietly({ ...base, kind: 'flight', startDate: v('Departure'), endDate: v('Return') || undefined, location: v('From'), destination: v('To'), guests: num(selectVal(t.fields[4])) });
+    else if (tab === 'hotels' && v('Check-in')) sendBookingQuietly({ ...base, kind: 'hotel', startDate: v('Check-in'), endDate: v('Check-out') || undefined, location: v('Destination'), guests: num(selectVal(t.fields[3])) });
+    else if (tab === 'homestays' && v('Check-in')) sendBookingQuietly({ ...base, kind: 'homestay', startDate: v('Check-in'), endDate: v('Check-out') || undefined, location: v('Location'), guests: num(selectVal(t.fields[3])) });
+    else if (tab === 'cars' && v('Pickup date')) sendBookingQuietly({ ...base, kind: 'cab', startDate: v('Pickup date'), endDate: v('Return date') || undefined, location: v('Pickup location'), destination: v('Drop-off location') || v('Pickup location') });
+    else sendEnquiryQuietly({
+      name: base.name, email,
+      startDate: v('Travel date') || undefined,
+      travellers: selectVal(t.fields.find((f) => f.key === 'Travellers') ?? t.fields[0]) || undefined,
+      message: [`${t.label} request`, ...summary.map(([k, val]) => `${k}: ${val}`), base.notes].filter(Boolean).join('\n'),
+    });
   };
 
   const errorList = Object.values(errors);

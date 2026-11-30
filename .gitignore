@@ -23,3 +23,6 @@ dist-ssr
 *.sw?
 .vite-source-tags.js
 config.bat
+
+# copy of the app's Supabase backend (lives in its own repo)
+uploads/backend/

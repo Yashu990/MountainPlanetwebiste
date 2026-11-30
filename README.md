@@ -133,3 +133,31 @@ To make uploads visible to everyone (after you approve them):
 
 Photos are resized in the visitor's browser before upload (max ~1800px JPEG), so they
 stay small and load fast.
+
+## Backend: shared Supabase project (Nov 2026)
+
+The website uses the **same Supabase project as the Mountain Planet app** (backend lives in the app's repo:
+migrations + Edge Functions). One set of customer accounts, saved trips, stories, enquiries, bookings, stays and partners.
+
+Settings: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (publishable key) in `.env.production` / `.env.local`.
+Never put the secret / service_role key in the website.
+
+| Website | Supabase |
+| --- | --- |
+| Log in, sign up, forgot / reset password, profile | Supabase Auth + `profiles` |
+| Saved trips (synced with the app) | `saved_trips` |
+| Traveller stories + photos | `stories` + `story-photos` bucket |
+| Plan a Trip form, package / activity requests | Edge Function `submit-enquiry` → `enquiries` |
+| Hotel / homestay / car / flight requests | Edge Function `create-booking` → `bookings` |
+| Hotels & homestays “Book online”, `/book/:slug` | `stays`, `stay_rooms`, `quote_stay`, `request_stay_booking` |
+| My bookings: accept price, pay, cancel | `accept_booking`, `cancel_booking`, Edge Function `create-payment` |
+| Delete account | Edge Function `delete-account` |
+
+Code: `src/lib/supabase.ts` (client), `src/lib/auth.tsx` (accounts), `src/lib/backend.ts` (everything else), `src/lib/stories.ts`.
+
+Supabase setup needed once:
+1. Deploy the Edge Functions from the app's backend repo: `npm run functions:deploy`.
+2. Authentication → URL Configuration → Redirect URLs: add the website, e.g. `https://your-site.vercel.app/**`, so
+   confirmation and password-reset emails can open the website.
+3. Website payments: set `WEBSITE_ORIGINS` (comma separated website addresses) in the functions' secrets, using the
+   updated `create-payment` function.

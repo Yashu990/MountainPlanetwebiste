@@ -9,7 +9,7 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react
 import { AnimatePresence, motion } from 'framer-motion';
 import { Eye, EyeOff, Loader2, CheckCircle2, ShieldCheck, Mail, Lock, User as UserIcon, Phone, Plane, ArrowRight } from 'lucide-react';
 import { useAuth } from '../lib/auth';
-import { api, ApiError } from '../lib/apiClient';
+import { AuthError } from '../lib/auth';
 
 /* ------------------------------------------------------------------ shared pieces */
 
@@ -19,8 +19,8 @@ const labelCls = 'mb-1.5 block text-[13px] font-semibold text-ink-soft';
 
 /** Only allow redirects inside this website. */
 const safeNext = (n: string | null) => (n && n.startsWith('/') && !n.startsWith('//') ? n : '/account');
-const firstErrors = (e: unknown) => (e instanceof ApiError ? Object.fromEntries(Object.entries(e.fields).map(([k, v]) => [k, v[0]])) : {});
-const message = (e: unknown) => (e instanceof ApiError ? e.message : 'We could not reach the server. Please check your connection and try again.');
+const firstErrors = (e: unknown): Record<string, string> => (e instanceof AuthError && /already exists/.test(e.message) ? { email: e.message } : {});
+const message = (e: unknown) => (e instanceof AuthError ? e.message : 'We could not reach the server. Please check your connection and try again.');
 const strong = (p: string) => p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
 
 function Field({ id, label, type = 'text', value, onChange, error, autoComplete, optional, icon: Icon = UserIcon }: { id: string; label: string; type?: string; value: string; onChange: (v: string) => void; error?: string; autoComplete: string; optional?: boolean; icon?: typeof Mail }) {
@@ -182,6 +182,7 @@ function RegisterForm({ next }: { next: string }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [confirmSent, setConfirmSent] = useState('');
   const upd = (k: keyof typeof f) => (v: string) => { setF((x) => ({ ...x, [k]: v })); setErrors((e) => ({ ...e, [k]: '' })); };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -193,8 +194,9 @@ function RegisterForm({ next }: { next: string }) {
     if (Object.keys(local).length) { setErrors(local); return; }
     setBusy(true);
     try {
-      await register({ name: f.name.trim(), email: f.email.trim(), password: f.password, phone: f.phone.trim() });
-      navigate(next, { replace: true });
+      const result = await register({ name: f.name.trim(), email: f.email.trim(), password: f.password, phone: f.phone.trim() });
+      if (result === 'confirm') setConfirmSent(f.email.trim());
+      else navigate(next, { replace: true });
     } catch (x) {
       setErrors(firstErrors(x));
       setError(message(x));
@@ -202,6 +204,17 @@ function RegisterForm({ next }: { next: string }) {
       setBusy(false);
     }
   };
+  if (confirmSent) {
+    return (
+      <div role="status" className="mx-auto w-full max-w-[360px] text-center">
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-sky text-[#1A5FA8]"><Mail className="h-8 w-8" /></span>
+        <h1 className="mt-5 text-[28px] font-bold tracking-tight text-[#1A5FA8]">Check your email</h1>
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">We sent a link to <b className="text-ink">{confirmSent}</b>. Open it to confirm your account, then you can log in on the website and in the Mountain Planet app.</p>
+        <p className="mt-4 text-xs text-muted">No email after a few minutes? Check your spam folder.</p>
+      </div>
+    );
+  }
+
   return (
     <form onSubmit={submit} noValidate className="mx-auto w-full max-w-[360px] space-y-3.5">
       <h1 className="text-center text-[32px] font-bold tracking-tight text-[#1A5FA8]">Create account</h1>
@@ -352,7 +365,7 @@ function Disabled() {
 }
 
 export function ForgotPasswordPage() {
-  const { enabled } = useAuth();
+  const { enabled, forgot } = useAuth();
   const [email, setEmail] = useState('');
   const [done, setDone] = useState('');
   const [error, setError] = useState('');
@@ -366,8 +379,8 @@ export function ForgotPasswordPage() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setError('Please enter a valid email address.'); return; }
     setBusy(true);
     try {
-      const r = await api<{ message: string }>('/users/forgot', { method: 'POST', json: { email: email.trim() } });
-      setDone(r.message);
+      await forgot(email.trim());
+      setDone('If an account exists for this email, we have sent a link to reset the password.');
     } catch (x) {
       setError(message(x));
     } finally {
@@ -394,10 +407,12 @@ export function ForgotPasswordPage() {
 }
 
 export function ResetPasswordPage() {
-  const { enabled, setUser } = useAuth();
+  const { enabled, user, loading, recovering, setNewPassword } = useAuth();
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const token = params.get('token') ?? '';
+  // Supabase signs the visitor in from the emailed link; without that session the link is invalid or used
+  const hasLink = recovering || !!user || /type=recovery|access_token|code=/.test(window.location.hash + window.location.search);
+  void params;
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -415,8 +430,7 @@ export function ResetPasswordPage() {
     if (Object.keys(local).length) { setErrors(local); return; }
     setBusy(true);
     try {
-      const r = await api<{ user: Parameters<typeof setUser>[0] }>('/users/reset', { method: 'POST', json: { token, password } });
-      setUser(r.user);
+      await setNewPassword(password);
       navigate('/account', { replace: true });
     } catch (x) {
       setErrors(firstErrors(x));
@@ -428,7 +442,9 @@ export function ResetPasswordPage() {
 
   return (
     <Shell title="New password" sub="You’ll be logged in, and logged out on other devices." panelTitle="Almost there" panelText="Choose a strong password you don’t use anywhere else.">
-      {!token ? (
+      {loading && !user ? (
+        <p className="text-center text-sm text-muted">Checking your link…</p>
+      ) : !hasLink || (!loading && !user) ? (
         <Alert>This link is incomplete. Please use the link from your email, or <Link to="/forgot-password" className="underline">ask for a new one</Link>.</Alert>
       ) : (
         <form onSubmit={submit} noValidate className="space-y-4">

@@ -37,6 +37,7 @@ const PhotoCredits = lazy(() => import('./pages/PhotoCredits'));
 const Yatra = lazy(() => import('./pages/Yatra'));
 const YatraDetail = lazy(() => import('./pages/YatraDetail'));
 const IndiaTravel = lazy(() => import('./pages/IndiaTravel'));
+const StayBooking = lazy(() => import('./pages/StayBooking'));
 const Account = lazy(() => import('./pages/Account'));
 // /login and /register render the same component so the sliding panel can animate between them
 const AuthSlider = lazy(() => import('./pages/AuthPages').then((m) => ({ default: m.AuthSlider })));
@@ -92,7 +93,7 @@ function StartAtHome() {
   const navigate = useNavigate();
   useEffect(() => {
     // Account pages (and emailed reset links) must open where they point.
-    if (/^\/(login|register|forgot-password|reset-password|account)\b/.test(window.location.pathname)) return;
+    if (/^\/(login|register|forgot-password|reset-password|account|book)\b/.test(window.location.pathname)) return;
     if (window.location.pathname !== '/' || window.location.search || window.location.hash) {
       navigate('/', { replace: true });
     }
@@ -137,6 +138,7 @@ function AppRoutes() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/book/:slug" element={<StayBooking />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

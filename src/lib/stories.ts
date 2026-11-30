@@ -1,17 +1,11 @@
 // Traveller stories: customers share their experience + photos.
 //
-// Storage modes, in order of preference:
-//  0. Mountain Planet backend (recommended): set VITE_API_URL. Stories and photos are saved by the
-//     API in /backend, and appear for everyone after you approve them in the admin panel (/admin).
-//  1. Supabase (older option): set VITE_SUPABASE_URL and
-//     VITE_SUPABASE_ANON_KEY (Vercel → Project → Settings → Environment Variables)
-//     and run supabase/stories.sql once. Photos go to Supabase Storage, stories
-//     go to the `stories` table and appear for everyone after you approve them.
-//  2. Local fallback (no setup): stories are kept in this browser only, so the
-//     person who posted sees it, but other visitors do not.
+// With Supabase (VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY) stories go to the `stories` table and photos to
+// the `story-photos` bucket, shared with the Mountain Planet app. New stories appear after the team approves them.
+// Without Supabase, stories are kept in this browser only.
 
 import { useCallback, useEffect, useState } from 'react';
-import { API_URL, apiEnabled } from './api';
+import { supabase } from './supabase';
 
 export interface Story {
   id: string;
@@ -33,14 +27,11 @@ export interface StoryInput {
   text: string;
 }
 
-const SB_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.replace(/\/$/, '');
-const SB_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 const BUCKET = 'story-photos';
 const LOCAL_KEY = 'mpn-stories';
 
-const supabaseOn = Boolean(SB_URL && SB_KEY);
 /** True when stories are shared between visitors (and need approval before they show). */
-export const sharedStorage = apiEnabled || supabaseOn;
+export const sharedStorage = Boolean(supabase);
 export const MAX_PHOTOS = 6;
 
 // The company's existing testimonials, shown alongside customer uploads.
@@ -51,10 +42,6 @@ const featured: Story[] = [
 ];
 
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
-
-function sbHeaders(extra: Record<string, string> = {}) {
-  return { apikey: SB_KEY as string, Authorization: `Bearer ${SB_KEY}`, ...extra };
-}
 
 function readLocal(): Story[] {
   try {
@@ -68,24 +55,13 @@ interface Row { id: string; created_at: string; name: string; country: string | 
 
 export async function fetchStories(): Promise<Story[]> {
   const mine = readLocal().map((s) => ({ ...s, mine: true }));
-  if (apiEnabled) {
-    try {
-      const res = await fetch(`${API_URL}/api/stories?limit=200`);
-      if (!res.ok) throw new Error(String(res.status));
-      const remote = ((await res.json()) as { items: Story[] }).items;
-      const pending = mine.filter((m) => !remote.some((r) => r.id === m.id));
-      return [...pending, ...remote, ...featured];
-    } catch {
-      return [...mine, ...featured];
-    }
-  }
-  if (!sharedStorage) return [...mine, ...featured];
+  if (!supabase) return [...mine, ...featured];
   try {
-    const res = await fetch(`${SB_URL}/rest/v1/stories?select=*&approved=eq.true&order=created_at.desc&limit=200`, { headers: sbHeaders() });
-    if (!res.ok) throw new Error(String(res.status));
-    const rows: Row[] = await res.json();
-    const remote: Story[] = rows.map((r) => ({ id: r.id, name: r.name, country: r.country ?? '', trip: r.trip ?? '', rating: r.rating ?? 5, text: r.story, photos: r.photos ?? [], createdAt: r.created_at }));
-    // In shared mode the local list only holds "pending approval" copies of the visitor's own posts.
+    const { data, error } = await supabase.from('stories').select('id, created_at, name, country, trip, rating, story, photos')
+      .eq('approved', true).order('created_at', { ascending: false }).limit(200);
+    if (error) throw error;
+    const remote: Story[] = (data as Row[]).map((r) => ({ id: r.id, name: r.name, country: r.country ?? '', trip: r.trip ?? '', rating: r.rating ?? 5, text: r.story, photos: r.photos ?? [], createdAt: r.created_at }));
+    // the local list only holds "pending approval" copies of this visitor's own posts
     const pending = mine.filter((m) => !remote.some((r) => r.id === m.id));
     return [...pending, ...remote, ...featured];
   } catch {
@@ -131,26 +107,7 @@ export async function submitStory(input: StoryInput, files: File[]): Promise<'pu
   const id = uid();
   const createdAt = new Date().toISOString();
 
-  if (apiEnabled) {
-    const form = new FormData();
-    form.set('name', input.name);
-    form.set('country', input.country);
-    form.set('trip', input.trip);
-    form.set('rating', String(input.rating));
-    form.set('text', input.text);
-    // ~1400px at 0.78 keeps six photos well under the 4.5 MB request limit of serverless hosts like Vercel.
-    for (const f of files) form.append('photos', await compressImage(f, 1400, 0.78), 'photo.jpg');
-    const res = await fetch(`${API_URL}/api/stories`, { method: 'POST', body: form });
-    const out = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(out.error ?? 'Could not save your story. Please try again.');
-    // Keep a copy so the author sees their post (marked "awaiting approval").
-    try {
-      localStorage.setItem(LOCAL_KEY, JSON.stringify([{ id: out.id, createdAt, photos: out.photos ?? [], ...input }, ...readLocal()].slice(0, 20)));
-    } catch { /* not critical */ }
-    return 'pending';
-  }
-
-  if (!sharedStorage) {
+  if (!supabase) {
     const photos: string[] = [];
     for (const f of files) photos.push(await blobToDataUrl(await compressImage(f, 1100, 0.72)));
     const story: Story = { id, createdAt, photos, ...input };
@@ -166,20 +123,16 @@ export async function submitStory(input: StoryInput, files: File[]): Promise<'pu
   for (const f of files) {
     const blob = await compressImage(f, 1800, 0.82);
     const path = `${createdAt.slice(0, 10)}/${uid()}.jpg`;
-    const up = await fetch(`${SB_URL}/storage/v1/object/${BUCKET}/${path}`, {
-      method: 'POST',
-      headers: sbHeaders({ 'Content-Type': 'image/jpeg', 'x-upsert': 'false' }),
-      body: blob,
-    });
-    if (!up.ok) throw new Error('Photo upload failed. Please try again.');
-    photos.push(`${SB_URL}/storage/v1/object/public/${BUCKET}/${path}`);
+    const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+    if (error) throw new Error('Photo upload failed. Please try again.');
+    photos.push(supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl);
   }
-  const res = await fetch(`${SB_URL}/rest/v1/stories`, {
-    method: 'POST',
-    headers: sbHeaders({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
-    body: JSON.stringify({ id, name: input.name, country: input.country, trip: input.trip, rating: input.rating, story: input.text, photos }),
+  const { data: auth } = await supabase.auth.getUser();
+  const { error } = await supabase.from('stories').insert({
+    id, name: input.name, country: input.country, trip: input.trip, rating: input.rating, story: input.text, photos,
+    user_id: auth.user?.id ?? null,
   });
-  if (!res.ok) throw new Error('Could not save your story. Please try again.');
+  if (error) throw new Error('Could not save your story. Please try again.');
   // Keep a copy so the author sees their post (marked "awaiting approval").
   try {
     localStorage.setItem(LOCAL_KEY, JSON.stringify([{ id, createdAt, photos, ...input }, ...readLocal()].slice(0, 20)));

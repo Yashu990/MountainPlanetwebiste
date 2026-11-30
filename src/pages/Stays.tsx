@@ -6,6 +6,7 @@ import BookingWidget from '../components/BookingWidget';
 import PageHeader from './PageHeader';
 import { Title } from '../components/portal';
 import { HotelsByStar, HotelsForEveryMood, PopularHotelDestinations } from '../components/portalSections';
+import LiveStays from '../components/LiveStays';
 import { wrap } from '../lib/portal';
 
 /** Hotels tab, travel-portal style: search band → hotels by star rating → moods → popular destinations → styles of stay. */
@@ -16,6 +17,7 @@ export default function Stays() {
       <PageHeader bg="/img/hero/phewa-lake.jpg" search={<BookingWidget initial="hotels" overlap={false} portal title="Hotel enquiry" bare />} eyebrow="Hotels" title="Hotels in Nepal," accent="3, 4 & 5 star." crumbs={[{ label: 'Hotels' }]}
         text="Luxury and boutique hotels, lakeside resorts, jungle lodges and family homestays. Tell us where and when, and our team sends current prices." />
 
+      <LiveStays title="Book Online" sub="Hotels and homestays you can book here and in the Mountain Planet app" />
       <HotelsByStar />
       <HotelsForEveryMood />
       <PopularHotelDestinations />

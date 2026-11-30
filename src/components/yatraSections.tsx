@@ -11,7 +11,6 @@ import { tours, type Tour } from '../data/tours';
 import { destinations, slug } from '../data/destinations';
 import { WHATSAPP_NUMBER, WHATSAPP_DISPLAY, waLink } from '../data/services';
 import { PHOTO_CREDITS } from '../data/photoCredits';
-import { recordEnquiry, apiEnabled } from '../lib/api';
 import { Rail } from './portal';
 import Photo from './Photo';
 import { SaveButton } from './PinCard';
@@ -203,7 +202,6 @@ export function TalkToExpert({ expertImg = '/img/expert.png' }: { expertImg?: st
     const digits = num.replace(/\D/g, '');
     if (digits.length < 7 || digits.length > 14) { setErr('Please enter a valid mobile number.'); return; }
     const phone = `${code} ${digits}`;
-    recordEnquiry({ service: 'general', name: 'Call-back request', phone, channel: apiEnabled ? 'web' : 'whatsapp', details: { Request: 'Please call me back' } });
     window.open(waLink(`Hello Mountain Planet Nepal, please call me back on ${phone}.`), '_blank', 'noopener');
     setDone(true);
   };

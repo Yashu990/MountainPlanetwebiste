@@ -6,7 +6,8 @@ import type { IconTone } from '../lib/iconTones';
 import { CONTACT, tours } from '../data/tours';
 import { WHATSAPP_NUMBER } from '../data/services';
 import { WhatsAppIcon } from './BookingWidget';
-import { recordEnquiry } from '../lib/api';
+import { sendEnquiryQuietly } from '../lib/backend';
+import { useAuth } from '../lib/auth';
 
 const INTERESTS = ['Holiday package', 'Trekking', 'Hotels & resorts', 'Homestay', 'Car rental', 'Flights', 'Cultural tour', 'Janakpur & Mithila', 'Something else'];
 const field = 'h-12 w-full rounded-xl border bg-white pl-11 pr-4 text-[15px] font-normal text-ink outline-none transition focus:ring-4';
@@ -102,22 +103,22 @@ export default function EnquiryForm({ initialMessage = '', initialTrips = [] as 
   const mail = () => `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject())}&body=${encodeURIComponent(body())}`;
 
   /** Save a copy in the backend (when configured) so the team sees every enquiry in the admin panel. */
-  const record = (via: 'WhatsApp' | 'email') => recordEnquiry({
-    service: 'trip-plan',
-    name: f.name.trim(),
-    email: f.email.trim() || undefined,
-    phone: f.phone.trim() || undefined,
-    country: f.country.trim() || undefined,
-    message: f.message.trim() || undefined,
-    details: {
-      ...(f.interests.length ? { Interests: f.interests } : {}),
-      ...(f.trips.length ? { Journeys: f.trips.map((s) => tours.find((t) => t.slug === s)?.title ?? s) } : {}),
-      ...(f.date ? { 'Start date': f.date } : {}),
-      Travellers: f.travellers,
-      Budget: f.budget,
-    },
-    channel: via === 'WhatsApp' ? 'whatsapp' : 'email',
-  });
+  const auth = useAuth();
+  const record = (via: 'WhatsApp' | 'email') => {
+    void via;
+    const email = f.email.trim() || auth.user?.email;
+    if (!email) return; // the team still gets it by WhatsApp / email
+    sendEnquiryQuietly({
+      name: f.name.trim(),
+      email,
+      country: f.country.trim() || undefined,
+      startDate: f.date || undefined,
+      travellers: f.travellers,
+      budget: f.budget,
+      tours: f.trips,
+      message: [f.interests.length ? `Interested in: ${f.interests.join(', ')}` : '', f.phone.trim() ? `Phone / WhatsApp: ${f.phone.trim()}` : '', f.message.trim()].filter(Boolean).join('\n') || undefined,
+    });
+  };
 
   const send = (via: 'WhatsApp' | 'email') => (e: React.MouseEvent) => {
     if (!validate()) { e.preventDefault(); return; }

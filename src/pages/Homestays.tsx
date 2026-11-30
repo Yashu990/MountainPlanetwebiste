@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { HeartHandshake, Leaf, Soup, Users, ArrowRight } from 'lucide-react';
 import BookingWidget from '../components/BookingWidget';
 import { HomestayVillages } from '../components/portalSections';
+import LiveStays from '../components/LiveStays';
 import PageHeader from './PageHeader';
 import { HOMESTAY_REGIONS, HOMESTAY_DAY, enquiryText } from '../data/services';
 import { WhatsAppButton } from '../components/WhatsApp';
@@ -28,6 +29,7 @@ export default function Homestays() {
             <img src="/img/annapurna.jpg" alt="Annapurna range above terraced village fields" className="absolute -left-2 bottom-8 w-[44%] rotate-[-4deg] rounded-[22px] border-[6px] border-white object-cover shadow-lift" />
           </div>
         } />
+      <LiveStays kind="homestay" title="Book a Homestay Online" sub="Family homestays you can book here and in the Mountain Planet app" />
       <HomestayVillages />
 
       <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">

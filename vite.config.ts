@@ -23,15 +23,6 @@ export default defineConfig(async ({ mode }) => {
   return {
     plugins,
     envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
-    // Local development: send API, admin and upload requests to the backend (cd backend && npm run dev),
-    // so the website and API share one origin just like on Vercel and login cookies work the same way.
-    server: {
-      proxy: {
-        '/api': 'http://localhost:4000',
-        '/admin': 'http://localhost:4000',
-        '/uploads': 'http://localhost:4000',
-      },
-    },
     define: processEnvDefines,
     build: {
       rollupOptions: {

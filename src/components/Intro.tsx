@@ -43,8 +43,13 @@ const DONE_MS = 10200;
 const entryAngles = [200, 290, 30, 110, 335, 160, 245, 70, 5];
 const entryDelays = [0, 0.35, 0.7, 0.15, 0.5, 0.9, 0.25, 0.6, 1.0];
 
+const SEEN_KEY = 'mp-intro-seen';
+/** The intro plays only on a visitor's first visit; after that, loads and refreshes go straight to the page. */
 export function introSeen() {
-  return false; // the intro plays every time the page is loaded or refreshed
+  try { return localStorage.getItem(SEEN_KEY) === '1'; } catch { return false; }
+}
+function markIntroSeen() {
+  try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* storage off: intro may play again */ }
 }
 
 // deterministic "random" so things don't jump between renders
@@ -81,7 +86,7 @@ function World({ size, ring, c }: { size: number; ring?: boolean; c: string[] })
 
 export default function Intro({ ready, setReady }: { ready: boolean; setReady: (v: boolean) => void }) {
   const calm = useReducedMotion();
-  const finish = () => setReady(true);
+  const finish = () => { markIntroSeen(); setReady(true); };
 
   useEffect(() => {
     if (ready) return;

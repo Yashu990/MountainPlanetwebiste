@@ -91,10 +91,11 @@ function ScrollTop() {
   return null;
 }
 
-/** On a full page load / refresh, always start from the home page (behind the intro). */
+/** On the first visit (when the intro plays), start from the home page behind it. Later refreshes stay on their page. */
 function StartAtHome() {
   const navigate = useNavigate();
   useEffect(() => {
+    if (introSeen()) return;
     // Account pages (and emailed reset links) must open where they point.
     if (/^\/(login|register|forgot-password|reset-password|account|book|partner|admin)\b/.test(window.location.pathname)) return;
     if (window.location.pathname !== '/' || window.location.search || window.location.hash) {

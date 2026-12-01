@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2, Hotel, House, Car, Mountain, Clock, ShieldAlert, CheckCircle2, Percent, CalendarCheck2, TrendingUp } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { myPartner, startApplication, requiredDocs, type Partner, type PartnerKind } from '../lib/partner';
@@ -17,6 +17,11 @@ export default function PartnerPage() {
   const { enabled, user, loading } = useAuth();
   const [partner, setPartner] = useState<Partner | null | undefined>(undefined);
   const [error, setError] = useState('');
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const starting = params.get('start') === '1';
+  /** Back to the "Partner with us" page (used by Cancel and after an application is cancelled). */
+  const toLanding = useCallback(() => navigate('/partner', { replace: true }), [navigate]);
   useEffect(() => { document.title = 'Partner portal · Mountain Planet Nepal'; }, []);
 
   const reload = useCallback(async () => {
@@ -32,6 +37,7 @@ export default function PartnerPage() {
   if (!enabled) return <Navigate to="/" replace />;
   if (loading || (user && partner === undefined)) return <div className="grid min-h-[50vh] place-items-center"><Loader2 className="h-8 w-8 animate-spin text-[#1A5FA8]" /></div>;
   if (!user) return <Landing />;
+  if (!partner && !starting) return <Landing loggedIn />;
 
   return (
     <div className="-mb-24 bg-[#F5F8FB] pb-24">
@@ -39,11 +45,11 @@ export default function PartnerPage() {
       <PageBand title={partner ? partner.business_name : 'Start your partner application'} sub={partner ? statusLine(partner) : 'Step 2 of 6: tell us about your business. You can save and finish later.'} crumbs={[{ label: 'Partner portal' }]} />
       <div className={`${wrap} mt-6`}>
         {error && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{error}</p>}
-        {!partner && <><Progress at={1} /><StartForm onStarted={reload} /></>}
-        {partner && (partner.status === 'draft' || partner.status === 'rejected') && <><Progress at={1} /><PartnerApplication partner={partner} onChange={reload} /></>}
+        {!partner && <><Progress at={1} /><StartForm onStarted={async () => { await reload(); toLanding(); }} onCancel={toLanding} /></>}
+        {partner && (partner.status === 'draft' || partner.status === 'rejected') && <><Progress at={1} /><PartnerApplication partner={partner} onChange={reload} onCancelled={async () => { await reload(); toLanding(); }} /></>}
         {partner?.status === 'submitted' && <Progress at={2} />}
         {partner?.status === 'submitted' && <Notice icon={Clock} tone="blue" title="Your application is being reviewed" text="Thank you! Our team checks your details and documents, usually within 2 working days. You will see the result here and in the Mountain Planet app." />}
-        {partner?.status === 'submitted' && <div className="mt-4 max-w-xl"><CancelApplication partner={partner} onDone={reload} full={false} /></div>}
+        {partner?.status === 'submitted' && <div className="mt-4 max-w-xl"><CancelApplication partner={partner} onDone={async () => { await reload(); toLanding(); }} full={false} /></div>}
         {partner?.status === 'suspended' && <Notice icon={ShieldAlert} tone="red" title="Your partner account is paused" text={partner.review_note || 'Please contact our team to find out more.'} />}
         {partner?.status === 'approved' && <PartnerDashboard partner={partner} />}
       </div>
@@ -68,9 +74,11 @@ function Notice({ icon: I, tone, title, text }: { icon: typeof Clock; tone: 'blu
   );
 }
 
-/* ---------------------------------------------------------------- not logged in */
+/* ---------------------------------------------------------------- Partner with us page (journey) */
 
-function Landing() {
+const START = encodeURIComponent('/partner?start=1');
+
+function Landing({ loggedIn = false }: { loggedIn?: boolean }) {
   const perks = [
     { I: TrendingUp, h: 'More bookings', p: 'Travellers find and book your rooms on our website and in the Mountain Planet app.' },
     { I: CalendarCheck2, h: 'You stay in control', p: 'Set prices, close dates and accept or decline every request within 2 hours.' },
@@ -78,8 +86,8 @@ function Landing() {
   ];
   const cta = (
     <div className="flex flex-wrap gap-2">
-      <Link to="/register?next=/partner" className="rounded-xl bg-gradient-to-b from-[#F7941D] to-[#EE6A12] px-5 py-3 font-bold text-white">Start my application</Link>
-      <Link to="/login?next=/partner" className="rounded-xl bg-white px-5 py-3 font-semibold text-[#1A5FA8] ring-1 ring-[#1A5FA8]/40">I have an account: log in</Link>
+      <Link to={loggedIn ? '/partner?start=1' : `/register?next=${START}`} className="rounded-xl bg-gradient-to-b from-[#F7941D] to-[#EE6A12] px-5 py-3 font-bold text-white">Start my application</Link>
+      {!loggedIn && <Link to={`/login?next=${START}`} className="rounded-xl bg-white px-5 py-3 font-semibold text-[#1A5FA8] ring-1 ring-[#1A5FA8]/40">I have an account: log in</Link>}
     </div>
   );
   return (
@@ -102,7 +110,7 @@ function Landing() {
         <Checklist />
         <PartnerFaq />
         <div className="flex flex-col items-start gap-3 rounded-2xl bg-white p-6 shadow-card ring-1 ring-line sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-ink"><b>Ready to start?</b> Create a free account, then fill in your application. It takes about 10 minutes.</p>
+          <p className="text-ink"><b>Ready to start?</b> {loggedIn ? 'Fill in your application. It takes about 10 minutes, and you can save and finish later.' : 'Create a free account, then fill in your application. It takes about 10 minutes.'}</p>
           {cta}
         </div>
       </div>
@@ -119,7 +127,7 @@ const KINDS: { id: PartnerKind; label: string; sub: string; I: typeof Hotel }[] 
   { id: 'trek', label: 'Trekking team', sub: 'Guides and porters', I: Mountain },
 ];
 
-function StartForm({ onStarted }: { onStarted: () => void }) {
+function StartForm({ onStarted, onCancel }: { onStarted: () => void; onCancel: () => void }) {
   const { user } = useAuth();
   const [kind, setKind] = useState<PartnerKind>('hotel');
   const [name, setName] = useState('');
@@ -152,6 +160,7 @@ function StartForm({ onStarted }: { onStarted: () => void }) {
       </label>
       {error && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{error}</p>}
       <button type="submit" disabled={busy} className="mt-5 rounded-xl bg-[#1A5FA8] px-6 py-3 font-bold text-white hover:bg-[#164f8d] disabled:opacity-60">{busy ? 'Starting…' : 'Start my application'}</button>
+      <button type="button" onClick={onCancel} disabled={busy} className="ml-2 mt-5 rounded-xl px-6 py-3 font-semibold text-ink ring-1 ring-line hover:bg-[#F5F8FB]">Cancel</button>
     </form>
     <aside className="h-fit rounded-2xl bg-white p-6 shadow-card ring-1 ring-line">
       <h2 className="font-bold text-ink">What you will need</h2>

@@ -49,17 +49,30 @@ const safeName = (n: string) => n.toLowerCase().replace(/[^a-z0-9.]+/g, '-').rep
 
 /* ---------------------------------------------------------------- application */
 
+/** Set when an application was cancelled on a database that cannot delete it yet: the row is treated as gone. */
+const CANCELLED_KEY = 'mp-partner-cancelled';
+const cancelledId = () => { try { return localStorage.getItem(CANCELLED_KEY); } catch { return null; } };
+const setCancelled = (id: string | null) => { try { if (id) localStorage.setItem(CANCELLED_KEY, id); else localStorage.removeItem(CANCELLED_KEY); } catch { /* storage off */ } };
+
 export async function myPartner(): Promise<Partner | null> {
   const id = await uid();
   const { data, error } = await sb().from('partners').select('*').eq('owner_id', id).maybeSingle();
   if (error) throw error;
-  return data as Partner | null;
+  const p = data as Partner | null;
+  if (p && (p.status === 'draft' || p.status === 'rejected') && cancelledId() === p.id) return null;
+  return p;
 }
 
 export async function startApplication(kind: PartnerKind, businessName: string, contact: { email?: string; phone?: string; owner?: string }) {
   const id = await uid();
-  const { error } = await sb().from('partners').insert({ owner_id: id, kind, business_name: businessName.trim(), email: contact.email || null, phone: contact.phone || null, owner_name: contact.owner || null });
-  if (error) throw error;
+  const row = { kind, business_name: businessName.trim(), email: contact.email || null, phone: contact.phone || null, owner_name: contact.owner || null };
+  const { error } = await sb().from('partners').insert({ owner_id: id, ...row });
+  if (error && error.code === '23505') {
+    // an earlier cancelled draft still exists: reuse it for the new application
+    const r = await sb().from('partners').update(row).eq('owner_id', id).in('status', ['draft', 'rejected']);
+    if (r.error) throw r.error;
+  } else if (error) throw error;
+  setCancelled(null);
 }
 
 export async function saveApplication(partnerId: string, edit: PartnerEdit) {
@@ -99,6 +112,7 @@ export async function cancelApplication(p: Partner): Promise<'deleted' | 'reset'
   for (const k of PARTNER_FIELDS) if (k !== 'kind' && k !== 'business_name') blank[k] = null;
   const r = await sb().from('partners').update(blank).eq('id', p.id);
   if (r.error) throw r.error;
+  setCancelled(p.id);
   return 'reset';
 }
 

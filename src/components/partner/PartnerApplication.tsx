@@ -10,7 +10,7 @@ import { Field, Box, inputCls } from './ui';
 import CancelApplication from './CancelApplication';
 
 /** Application editor for draft / rejected partners: details, payout, documents, agreement, submit. */
-export default function PartnerApplication({ partner, onChange }: { partner: Partner; onChange: () => void }) {
+export default function PartnerApplication({ partner, onChange, onCancelled }: { partner: Partner; onChange: () => void; onCancelled: () => void }) {
   const [form, setForm] = useState<PartnerEdit>(() => ({ ...partner }));
   const [docs, setDocs] = useState<PartnerDoc[] | null>(null);
   const [saving, setSaving] = useState(false);
@@ -132,7 +132,7 @@ export default function PartnerApplication({ partner, onChange }: { partner: Par
         {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
         <button type="button" onClick={send} disabled={sending} className="w-full rounded-xl bg-gradient-to-b from-[#F7941D] to-[#EE6A12] py-3 font-bold text-white disabled:opacity-60">{sending ? 'Sending…' : 'Send for review'}</button>
         <button type="button" onClick={() => save(true)} disabled={saving} className="w-full rounded-xl py-3 font-semibold text-ink ring-1 ring-line hover:bg-[#F5F8FB] disabled:opacity-60">{saving ? 'Saving…' : 'Save and finish later'}</button>
-        <div className="border-t border-dashed border-line pt-4"><CancelApplication partner={partner} onDone={onChange} /></div>
+        <div className="border-t border-dashed border-line pt-4"><CancelApplication partner={partner} onDone={onCancelled} /></div>
       </aside>
     </div>
   );

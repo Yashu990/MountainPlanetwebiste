@@ -63,6 +63,9 @@ export default function Account() {
               <Icon className="h-[18px] w-[18px]" /> {label}
             </button>
           ))}
+          <Link to="/partner" className="flex shrink-0 items-center gap-2.5 rounded-xl px-4 py-3 text-left text-[15px] font-semibold text-ink-soft hover:bg-white/70 lg:mt-2 lg:border-t lg:border-line lg:pt-4">
+            <Hotel className="h-[18px] w-[18px]" /> Partner portal
+          </Link>
         </nav>
         <div className="min-w-0">
           {params.get('status') && <PaymentResult status={params.get('status')!} />}

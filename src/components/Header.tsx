@@ -3,7 +3,7 @@ import type { ComponentType, ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Heart, Sparkles, X, Mail, MapPin, Plus, ArrowRight, Plane, Luggage, BedDouble, Car, Compass, BookOpen, House, Trees, ChevronRight, Camera, Headset, Landmark, Mountain, CircleUser,
+  Heart, Sparkles, X, Mail, MapPin, Plus, ArrowRight, Plane, Luggage, BedDouble, Car, Compass, BookOpen, House, Trees, ChevronRight, Camera, Headset, Landmark, Mountain, CircleUser, Store,
 } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { useAuth } from '../lib/auth';
@@ -32,6 +32,7 @@ const utilities: { label: string; sub: string; to?: string; href?: string; icon:
   { label: 'Saved trips', sub: 'Your shortlist', to: '/saved', icon: Heart },
   { label: 'Travel guides', sub: 'Seasons, permits, tips', to: '/explore?cat=Guides', icon: BookOpen },
   { label: 'Traveller stories', sub: 'From our guests', to: '/stories', icon: Camera },
+  { label: 'List your property', sub: 'Partner with us', to: '/partner', icon: Store },
   { label: 'Support', sub: WHATSAPP_DISPLAY, href: waLink('Hello Mountain Planet Nepal, I have a question.'), icon: Headset },
 ];
 

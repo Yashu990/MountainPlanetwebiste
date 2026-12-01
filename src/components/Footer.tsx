@@ -16,6 +16,7 @@ const columns: { h: string; links: FooterLink[] }[] = [
       { label: 'Our Story', to: '/#who-we-are' },
       { label: 'Why Choose Us', to: '/#why-us' },
       { label: 'Traveller Stories', to: '/stories' },
+      { label: 'Become a Partner', to: '/partner' },
     ],
   },
   {

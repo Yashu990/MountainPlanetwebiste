@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-ro
 import { MotionConfig, motion } from 'framer-motion';
 import { StoreProvider } from './lib/store';
 import { AuthProvider } from './lib/auth';
+import AuthReturn from './components/AuthReturn';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import SherpaAI from './components/SherpaAI';
@@ -158,6 +159,7 @@ export default function App() {
       <AuthProvider>
       <StoreProvider>
         <StartAtHome />
+        <AuthReturn />
         <Intro ready={ready} setReady={setReady} />
         <ScrollTop />
         <Header />

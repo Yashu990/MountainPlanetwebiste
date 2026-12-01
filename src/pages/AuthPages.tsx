@@ -183,6 +183,7 @@ function RegisterForm({ next }: { next: string }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirmSent, setConfirmSent] = useState('');
+  const partner = next.startsWith('/partner');
   const upd = (k: keyof typeof f) => (v: string) => { setF((x) => ({ ...x, [k]: v })); setErrors((e) => ({ ...e, [k]: '' })); };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -194,7 +195,7 @@ function RegisterForm({ next }: { next: string }) {
     if (Object.keys(local).length) { setErrors(local); return; }
     setBusy(true);
     try {
-      const result = await register({ name: f.name.trim(), email: f.email.trim(), password: f.password, phone: f.phone.trim() });
+      const result = await register({ name: f.name.trim(), email: f.email.trim(), password: f.password, phone: f.phone.trim(), next });
       if (result === 'confirm') setConfirmSent(f.email.trim());
       else navigate(next, { replace: true });
     } catch (x) {
@@ -209,7 +210,10 @@ function RegisterForm({ next }: { next: string }) {
       <div role="status" className="mx-auto w-full max-w-[360px] text-center">
         <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-sky text-[#1A5FA8]"><Mail className="h-8 w-8" /></span>
         <h1 className="mt-5 text-[28px] font-bold tracking-tight text-[#1A5FA8]">Check your email</h1>
-        <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">We sent a link to <b className="text-ink">{confirmSent}</b>. Open it to confirm your account, then you can log in on the website and in the Mountain Planet app.</p>
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">We sent a link to <b className="text-ink">{confirmSent}</b>. {partner
+          ? <>Open it to confirm your email. It brings you straight back to <b className="text-ink">your partner application</b>.</>
+          : <>Open it to confirm your account, then you can log in on the website and in the Mountain Planet app.</>}</p>
+        <p className="mt-3 text-[13px] text-muted">Open the link only once, in this browser.</p>
         <p className="mt-4 text-xs text-muted">No email after a few minutes? Check your spam folder.</p>
       </div>
     );
@@ -217,8 +221,8 @@ function RegisterForm({ next }: { next: string }) {
 
   return (
     <form onSubmit={submit} noValidate className="mx-auto w-full max-w-[360px] space-y-3.5">
-      <h1 className="text-center text-[32px] font-bold tracking-tight text-[#1A5FA8]">Create account</h1>
-      <p className="!mt-1 text-center text-[14px] text-muted">Save trips and track your enquiries</p>
+      <h1 className="text-center text-[32px] font-bold tracking-tight text-[#1A5FA8]">{partner ? 'Partner sign-up' : 'Create account'}</h1>
+      <p className="!mt-1 text-center text-[14px] text-muted">{partner ? 'Step 1 of 6: create your login, then fill in your application' : 'Save trips and track your enquiries'}</p>
       <Field id="reg-name" label="Full name" value={f.name} onChange={upd('name')} error={errors.name} autoComplete="name" />
       <Field id="reg-email" label="Email" type="email" icon={Mail} value={f.email} onChange={upd('email')} error={errors.email} autoComplete="email" />
       <Field id="reg-phone" label="Mobile / WhatsApp" type="tel" icon={Phone} value={f.phone} onChange={upd('phone')} error={errors.phone} autoComplete="tel" optional />

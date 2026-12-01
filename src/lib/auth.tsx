@@ -19,7 +19,7 @@ interface AuthValue {
   recovering: boolean;
   login: (email: string, password: string) => Promise<User>;
   /** Returns 'confirm' when the account needs email confirmation before first login. */
-  register: (input: { name: string; email: string; password: string; phone?: string }) => Promise<'signed-in' | 'confirm'>;
+  register: (input: { name: string; email: string; password: string; phone?: string; next?: string }) => Promise<'signed-in' | 'confirm'>;
   logout: () => Promise<void>;
   forgot: (email: string) => Promise<void>;
   setNewPassword: (password: string) => Promise<void>;
@@ -87,11 +87,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(u);
       return u!;
     },
-    async register({ name, email, password, phone }) {
+    async register({ name, email, password, phone, next }) {
+      const back = next && next.startsWith('/') && !next.startsWith('//') ? next : '/account';
+      rememberNext(back);
       const { data, error } = await supabase!.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { full_name: name.trim() }, emailRedirectTo: `${siteUrl()}/account` },
+        // the confirmation email brings them back to where they signed up (e.g. the partner application)
+        options: { data: { full_name: name.trim() }, emailRedirectTo: `${siteUrl()}${back}` },
       });
       if (error) fail(error);
       // Supabase hides "already registered" by returning a user with no identities
@@ -153,4 +156,20 @@ export function useAuth() {
   const v = useContext(Ctx);
   if (!v) throw new Error('useAuth must be used inside AuthProvider');
   return v;
+}
+
+/* After the email confirmation link signs someone in, send them where they were going (backup for when
+   Supabase falls back to the site's main URL). Kept for 3 days. */
+const NEXT_KEY = 'mp-next-after-confirm';
+function rememberNext(path: string) {
+  try { if (path !== '/account') localStorage.setItem(NEXT_KEY, JSON.stringify({ path, at: Date.now() })); } catch { /* storage off */ }
+}
+export function takeRememberedNext(): string | null {
+  try {
+    const raw = localStorage.getItem(NEXT_KEY);
+    if (!raw) return null;
+    localStorage.removeItem(NEXT_KEY);
+    const { path, at } = JSON.parse(raw) as { path: string; at: number };
+    return Date.now() - at < 3 * 864e5 && typeof path === 'string' && path.startsWith('/') && !path.startsWith('//') ? path : null;
+  } catch { return null; }
 }

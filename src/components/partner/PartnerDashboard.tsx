@@ -8,6 +8,7 @@ import {
 } from '../../lib/partner';
 import { errorText } from '../../lib/supabase';
 import { Field, Box, inputCls, npr } from './ui';
+import { Progress } from './PartnerGuide';
 
 type Tab = 'bookings' | 'listing' | 'rooms' | 'calendar';
 const TABS: { id: Tab; label: string; I: typeof Inbox }[] = [
@@ -31,8 +32,10 @@ export default function PartnerDashboard({ partner }: { partner: Partner }) {
     return () => { alive = false; };
   }, [partner.id, canList]);
 
+  const live = !canList || listing?.status === 'live' || listing?.status === 'paused';
   return (
     <div>
+      <Progress at={live ? 5 : 3} />
       <nav className="mb-5 flex gap-2 overflow-x-auto pb-1" aria-label="Partner sections">
         {TABS.map(({ id, label, I }) => (
           <button key={id} type="button" onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined}

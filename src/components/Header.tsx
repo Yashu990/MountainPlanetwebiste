@@ -32,7 +32,6 @@ const utilities: { label: string; sub: string; to?: string; href?: string; icon:
   { label: 'Saved trips', sub: 'Your shortlist', to: '/saved', icon: Heart },
   { label: 'Travel guides', sub: 'Seasons, permits, tips', to: '/explore?cat=Guides', icon: BookOpen },
   { label: 'Traveller stories', sub: 'From our guests', to: '/stories', icon: Camera },
-  { label: 'List your property', sub: 'Partner with us', to: '/partner', icon: Store },
   { label: 'Support', sub: WHATSAPP_DISPLAY, href: waLink('Hello Mountain Planet Nepal, I have a question.'), icon: Headset },
 ];
 
@@ -300,12 +299,15 @@ export default function Header() {
                   <span className="whitespace-nowrap leading-tight"><b className="block text-[13.5px] font-semibold text-ink">{label}</b><span className="hidden text-[11.5px] text-muted xl:block">{sub}</span></span>
                 </>
               );
-              const cls = 'flex items-center gap-2 rounded-lg px-3 py-1.5 transition hover:bg-canvas';
+              const cls = `${to === '/stories' ? 'hidden min-[1340px]:flex' : to?.startsWith('/explore') ? 'hidden xl:flex' : 'flex'} items-center gap-2 rounded-lg px-3 py-1.5 transition hover:bg-canvas`;
               return href
                 ? <a key={label} href={href} target="_blank" rel="noreferrer" className={cls}>{inner}</a>
                 : <Link key={label} to={to!} className={`${cls} ${isActive(to!) ? 'bg-sky/60' : ''}`}>{inner}</Link>;
             })}
           </nav>
+          <Link to="/partner" className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-[#EE6A12] px-4 py-2 text-sm font-bold text-[#C2530C] transition hover:bg-[#FFF4EA] ${isActive('/partner') ? 'bg-[#FFF4EA]' : ''}`}>
+            <Store className="h-4 w-4" /> Partner with us
+          </Link>
           <AccountButton />
           <Link to="/plan" className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#1A5FA8] to-[#2A86D6] px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_18px_-10px_rgba(26,95,168,.9)] transition hover:brightness-110 ${isActive('/plan') ? 'ring-2 ring-[#2A86D6]/40 ring-offset-2' : ''}`}>
             Plan your trip <ArrowRight className="h-4 w-4" />
@@ -443,6 +445,9 @@ export default function Header() {
               </div>
 
               <div className="mt-auto space-y-3 border-t border-line p-5">
+                <Link to="/partner" onClick={close} className="flex items-center justify-center gap-2 rounded-full border-2 border-[#EE6A12] py-3 font-bold text-[#C2530C] hover:bg-[#FFF4EA]">
+                  <Store className="h-4 w-4" /> Partner with us: list your hotel or homestay
+                </Link>
                 <Link to="/plan" onClick={close} className="flex items-center justify-center gap-2 rounded-full bg-forest-deep py-3.5 font-semibold text-white hover:bg-forest">
                   Plan your trip <ArrowRight className="h-4 w-4" />
                 </Link>

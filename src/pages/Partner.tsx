@@ -8,6 +8,7 @@ import { PageBand } from '../components/portal';
 import { wrap } from '../lib/portal';
 import PartnerApplication from '../components/partner/PartnerApplication';
 import PartnerDashboard from '../components/partner/PartnerDashboard';
+import { Journey, Checklist, PartnerFaq, Progress } from '../components/partner/PartnerGuide';
 
 /** Partner portal: apply → review → manage listing, rooms, calendar and booking requests. */
 export default function PartnerPage() {
@@ -35,8 +36,9 @@ export default function PartnerPage() {
       <PageBand title={partner ? partner.business_name : 'Become a partner'} sub={partner ? statusLine(partner) : 'List your hotel or homestay with Mountain Planet Nepal, on the website and in the app.'} crumbs={[{ label: 'Partner portal' }]} />
       <div className={`${wrap} mt-6`}>
         {error && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{error}</p>}
-        {!partner && <StartForm onStarted={reload} />}
-        {partner && (partner.status === 'draft' || partner.status === 'rejected') && <PartnerApplication partner={partner} onChange={reload} />}
+        {!partner && <><Progress at={1} /><StartForm onStarted={reload} /><div className="mt-6 space-y-6"><Journey /><Checklist /><PartnerFaq /></div></>}
+        {partner && (partner.status === 'draft' || partner.status === 'rejected') && <><Progress at={1} /><PartnerApplication partner={partner} onChange={reload} /></>}
+        {partner?.status === 'submitted' && <Progress at={2} />}
         {partner?.status === 'submitted' && <Notice icon={Clock} tone="blue" title="Your application is being reviewed" text="Thank you! Our team checks your details and documents, usually within 2 working days. You will see the result here and in the Mountain Planet app." />}
         {partner?.status === 'suspended' && <Notice icon={ShieldAlert} tone="red" title="Your partner account is paused" text={partner.review_note || 'Please contact our team to find out more.'} />}
         {partner?.status === 'approved' && <PartnerDashboard partner={partner} />}
@@ -68,12 +70,20 @@ function Landing() {
   const perks = [
     { I: TrendingUp, h: 'More bookings', p: 'Travellers find and book your rooms on our website and in the Mountain Planet app.' },
     { I: CalendarCheck2, h: 'You stay in control', p: 'Set prices, close dates and accept or decline every request within 2 hours.' },
-    { I: Percent, h: 'Simple commission', p: 'A clear commission on confirmed stays only. No sign-up fee.' },
+    { I: Percent, h: 'Simple commission', p: '10% only on confirmed bookings. Free to join, no monthly fee.' },
   ];
+  const cta = (
+    <div className="flex flex-wrap gap-2">
+      <Link to="/register?next=/partner" className="rounded-xl bg-gradient-to-b from-[#F7941D] to-[#EE6A12] px-5 py-3 font-bold text-white">Start my application</Link>
+      <Link to="/login?next=/partner" className="rounded-xl bg-white px-5 py-3 font-semibold text-[#1A5FA8] ring-1 ring-[#1A5FA8]/40">I have an account: log in</Link>
+    </div>
+  );
   return (
     <div className="-mb-24 bg-[#F5F8FB] pb-24">
-      <PageBand title="Partner with Mountain Planet" sub="For hotels, homestays, transport and trekking teams in Nepal." crumbs={[{ label: 'Partner with us' }]} />
-      <div className={`${wrap} mt-8`}>
+      <PageBand title="Partner with Mountain Planet" sub="List your hotel, lodge or homestay, or join as a transport or trekking partner. Free to join." crumbs={[{ label: 'Partner with us' }]}>
+        <div className="mt-5">{cta}</div>
+      </PageBand>
+      <div className={`${wrap} mt-8 space-y-6`}>
         <ul className="grid gap-4 sm:grid-cols-3">
           {perks.map(({ I, h, p }) => (
             <li key={h} className="rounded-2xl bg-white p-6 shadow-card ring-1 ring-line">
@@ -83,12 +93,12 @@ function Landing() {
             </li>
           ))}
         </ul>
-        <div className="mt-8 flex flex-col items-start gap-3 rounded-2xl bg-white p-6 shadow-card ring-1 ring-line sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-ink"><b>Ready to start?</b> Log in or create a free account, then fill in your application. It takes about 10 minutes.</p>
-          <div className="flex gap-2">
-            <Link to="/register?next=/partner" className="rounded-xl bg-gradient-to-b from-[#F7941D] to-[#EE6A12] px-5 py-3 font-bold text-white">Create account</Link>
-            <Link to="/login?next=/partner" className="rounded-xl px-5 py-3 font-semibold text-[#1A5FA8] ring-1 ring-[#1A5FA8]/40">Log in</Link>
-          </div>
+        <Journey />
+        <Checklist />
+        <PartnerFaq />
+        <div className="flex flex-col items-start gap-3 rounded-2xl bg-white p-6 shadow-card ring-1 ring-line sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-ink"><b>Ready to start?</b> Create a free account, then fill in your application. It takes about 10 minutes.</p>
+          {cta}
         </div>
       </div>
     </div>

@@ -3,10 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Upload, FileText, Trash2, CheckCircle2, Circle, Loader2, AlertTriangle, Eye } from 'lucide-react';
 import {
   saveApplication, submitApplication, listDocs, uploadDoc, removeDoc, docLink, requiredDocs, DOC_LABELS,
-  type Partner, type PartnerEdit, type PartnerDoc, type DocType,
+  type Partner, type PartnerEdit, type PartnerKind, type PartnerDoc, type DocType,
 } from '../../lib/partner';
 import { errorText } from '../../lib/supabase';
 import { Field, Box, inputCls } from './ui';
+import CancelApplication from './CancelApplication';
 
 /** Application editor for draft / rejected partners: details, payout, documents, agreement, submit. */
 export default function PartnerApplication({ partner, onChange }: { partner: Partner; onChange: () => void }) {
@@ -18,6 +19,11 @@ export default function PartnerApplication({ partner, onChange }: { partner: Par
   const [agree, setAgree] = useState(false);
   const [sending, setSending] = useState(false);
   const navigate = useNavigate();
+  const [changingKind, setChangingKind] = useState(false);
+  const changeKind = async (kind: PartnerKind) => {
+    setChangingKind(true); setError('');
+    try { await saveApplication(partner.id, { ...form, kind }); onChange(); } catch (e) { setError(errorText(e)); } finally { setChangingKind(false); }
+  };
 
   const loadDocs = () => listDocs(partner.id).then(setDocs).catch((e) => setError(errorText(e)));
   useEffect(() => {
@@ -67,6 +73,11 @@ export default function PartnerApplication({ partner, onChange }: { partner: Par
 
         <Box title="1. Business details">
           <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Type of business">
+              <select className={inputCls} value={partner.kind} disabled={changingKind} onChange={(e) => changeKind(e.target.value as PartnerKind)}>
+                <option value="hotel">Hotel or lodge</option><option value="homestay">Homestay</option><option value="cab">Car / transport</option><option value="trek">Trekking team</option>
+              </select>
+            </Field>
             <Field label="Business name"><input className={inputCls} value={val('business_name')} onChange={set('business_name')} maxLength={120} /></Field>
             <Field label="Owner name"><input className={inputCls} value={val('owner_name')} onChange={set('owner_name')} maxLength={120} /></Field>
             <Field label="Phone"><input className={inputCls} value={val('phone')} onChange={set('phone')} inputMode="tel" maxLength={30} placeholder="+977 98..." /></Field>
@@ -121,6 +132,7 @@ export default function PartnerApplication({ partner, onChange }: { partner: Par
         {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
         <button type="button" onClick={send} disabled={sending} className="w-full rounded-xl bg-gradient-to-b from-[#F7941D] to-[#EE6A12] py-3 font-bold text-white disabled:opacity-60">{sending ? 'Sending…' : 'Send for review'}</button>
         <button type="button" onClick={() => save(true)} disabled={saving} className="w-full rounded-xl py-3 font-semibold text-ink ring-1 ring-line hover:bg-[#F5F8FB] disabled:opacity-60">{saving ? 'Saving…' : 'Save and finish later'}</button>
+        <div className="border-t border-dashed border-line pt-4"><CancelApplication partner={partner} onDone={onChange} /></div>
       </aside>
     </div>
   );

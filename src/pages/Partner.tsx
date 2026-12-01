@@ -10,6 +10,7 @@ import { wrap } from '../lib/portal';
 import PartnerApplication from '../components/partner/PartnerApplication';
 import PartnerDashboard from '../components/partner/PartnerDashboard';
 import { Journey, Checklist, PartnerFaq, Progress } from '../components/partner/PartnerGuide';
+import CancelApplication from '../components/partner/CancelApplication';
 
 /** Partner portal: apply → review → manage listing, rooms, calendar and booking requests. */
 export default function PartnerPage() {
@@ -42,6 +43,7 @@ export default function PartnerPage() {
         {partner && (partner.status === 'draft' || partner.status === 'rejected') && <><Progress at={1} /><PartnerApplication partner={partner} onChange={reload} /></>}
         {partner?.status === 'submitted' && <Progress at={2} />}
         {partner?.status === 'submitted' && <Notice icon={Clock} tone="blue" title="Your application is being reviewed" text="Thank you! Our team checks your details and documents, usually within 2 working days. You will see the result here and in the Mountain Planet app." />}
+        {partner?.status === 'submitted' && <div className="mt-4 max-w-xl"><CancelApplication partner={partner} onDone={reload} full={false} /></div>}
         {partner?.status === 'suspended' && <Notice icon={ShieldAlert} tone="red" title="Your partner account is paused" text={partner.review_note || 'Please contact our team to find out more.'} />}
         {partner?.status === 'approved' && <PartnerDashboard partner={partner} />}
       </div>

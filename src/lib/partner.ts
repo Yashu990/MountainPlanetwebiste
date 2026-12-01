@@ -77,6 +77,31 @@ export async function submitApplication() {
   if (error) throw error;
 }
 
+/**
+ * Cancel the application so the person can start again.
+ * Uses withdraw_partner_application() when the database has it (deletes everything, also after sending).
+ * Older databases: clears a draft / rejected application and its documents instead.
+ */
+export async function cancelApplication(p: Partner): Promise<'deleted' | 'reset'> {
+  const docs = await listDocs(p.id).catch(() => [] as PartnerDoc[]);
+  const files = docs.map((d) => d.path);
+  const { error } = await sb().rpc('withdraw_partner_application');
+  if (!error) {
+    if (files.length) await sb().storage.from('partner-docs').remove(files);
+    return 'deleted';
+  }
+  const missing = error.code === 'PGRST202' || /could not find the function|schema cache/i.test(error.message);
+  if (!missing) throw error;
+  if (p.status !== 'draft' && p.status !== 'rejected') throw new Error('Your application is already with our team. Please contact us on WhatsApp to cancel it.');
+  for (const d of docs) { const r = await sb().from('partner_documents').delete().eq('id', d.id); if (r.error) throw r.error; }
+  if (files.length) await sb().storage.from('partner-docs').remove(files);
+  const blank: Record<string, null> = {};
+  for (const k of PARTNER_FIELDS) if (k !== 'kind' && k !== 'business_name') blank[k] = null;
+  const r = await sb().from('partners').update(blank).eq('id', p.id);
+  if (r.error) throw r.error;
+  return 'reset';
+}
+
 /* ---------------------------------------------------------------- documents (private bucket) */
 
 export async function listDocs(partnerId: string): Promise<PartnerDoc[]> {

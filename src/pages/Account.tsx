@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { LogOut, User as UserIcon, Heart, ClipboardList, KeyRound, Trash2, Loader2, CheckCircle2, CalendarDays, MapPin, Users, CreditCard, XCircle, Hotel } from 'lucide-react';
+import { LogOut, User as UserIcon, Heart, ClipboardList, KeyRound, Trash2, Loader2, CheckCircle2, CalendarDays, MapPin, Users, CreditCard, XCircle, Hotel, ShieldCheck } from 'lucide-react';
 import { useAuth, AuthError, type User } from '../lib/auth';
 import { useStore } from '../lib/store';
 import { tours } from '../data/tours';
@@ -66,6 +66,11 @@ export default function Account() {
           <Link to="/partner" className="flex shrink-0 items-center gap-2.5 rounded-xl px-4 py-3 text-left text-[15px] font-semibold text-ink-soft hover:bg-white/70 lg:mt-2 lg:border-t lg:border-line lg:pt-4">
             <Hotel className="h-[18px] w-[18px]" /> Partner portal
           </Link>
+          {user.role === 'admin' && (
+            <Link to="/admin" className="flex shrink-0 items-center gap-2.5 rounded-xl px-4 py-3 text-left text-[15px] font-semibold text-ink-soft hover:bg-white/70">
+              <ShieldCheck className="h-[18px] w-[18px]" /> Staff panel
+            </Link>
+          )}
         </nav>
         <div className="min-w-0">
           {params.get('status') && <PaymentResult status={params.get('status')!} />}

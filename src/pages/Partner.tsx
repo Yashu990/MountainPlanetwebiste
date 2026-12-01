@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { Loader2, Hotel, House, Car, Mountain, Clock, ShieldAlert, CheckCircle2, Percent, CalendarCheck2, TrendingUp } from 'lucide-react';
 import { useAuth } from '../lib/auth';
-import { myPartner, startApplication, type Partner, type PartnerKind } from '../lib/partner';
+import { myPartner, startApplication, requiredDocs, type Partner, type PartnerKind } from '../lib/partner';
 import { errorText } from '../lib/supabase';
 import { PageBand } from '../components/portal';
 import ExitBar from '../components/ExitBar';
@@ -36,10 +36,10 @@ export default function PartnerPage() {
   return (
     <div className="-mb-24 bg-[#F5F8FB] pb-24">
       <ExitBar label="Partner portal" account />
-      <PageBand title={partner ? partner.business_name : 'Become a partner'} sub={partner ? statusLine(partner) : 'List your hotel or homestay with Mountain Planet Nepal, on the website and in the app.'} crumbs={[{ label: 'Partner portal' }]} />
+      <PageBand title={partner ? partner.business_name : 'Start your partner application'} sub={partner ? statusLine(partner) : 'Step 2 of 6: tell us about your business. You can save and finish later.'} crumbs={[{ label: 'Partner portal' }]} />
       <div className={`${wrap} mt-6`}>
         {error && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{error}</p>}
-        {!partner && <><Progress at={1} /><StartForm onStarted={reload} /><div className="mt-6 space-y-6"><Journey /><Checklist /><PartnerFaq /></div></>}
+        {!partner && <><Progress at={1} /><StartForm onStarted={reload} /></>}
         {partner && (partner.status === 'draft' || partner.status === 'rejected') && <><Progress at={1} /><PartnerApplication partner={partner} onChange={reload} /></>}
         {partner?.status === 'submitted' && <Progress at={2} />}
         {partner?.status === 'submitted' && <Notice icon={Clock} tone="blue" title="Your application is being reviewed" text="Thank you! Our team checks your details and documents, usually within 2 working days. You will see the result here and in the Mountain Planet app." />}
@@ -132,7 +132,9 @@ function StartForm({ onStarted }: { onStarted: () => void }) {
     setBusy(true);
     try { await startApplication(kind, name, { email: user?.email, phone: user?.phone, owner: user?.name }); onStarted(); } catch (x) { setError(errorText(x)); setBusy(false); }
   };
+  const docs = requiredDocs(kind);
   return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
     <form onSubmit={start} className="rounded-2xl bg-white p-6 shadow-card ring-1 ring-line sm:p-8">
       <h2 className="text-xl font-bold text-ink">What kind of business do you have?</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -151,5 +153,15 @@ function StartForm({ onStarted }: { onStarted: () => void }) {
       {error && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{error}</p>}
       <button type="submit" disabled={busy} className="mt-5 rounded-xl bg-[#1A5FA8] px-6 py-3 font-bold text-white hover:bg-[#164f8d] disabled:opacity-60">{busy ? 'Starting…' : 'Start my application'}</button>
     </form>
+    <aside className="h-fit rounded-2xl bg-white p-6 shadow-card ring-1 ring-line">
+      <h2 className="font-bold text-ink">What you will need</h2>
+      <p className="mt-1 text-sm text-muted">For a {KINDS.find((k) => k.id === kind)?.label.toLowerCase()}. Not ready? Start now and save to finish later.</p>
+      <ul className="mt-3 space-y-2 text-sm text-ink">
+        {[...docs.map((d) => d.label), 'Phone number, city and address', 'PAN / VAT number', 'Bank account for your payments'].map((t) => (
+          <li key={t} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />{t}</li>
+        ))}
+      </ul>
+    </aside>
+    </div>
   );
 }

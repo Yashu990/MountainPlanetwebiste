@@ -128,16 +128,16 @@ const PROGRESS = ['Account', 'Application', 'Review', 'Listing', 'Live'];
 /** Compact progress bar for logged-in partners. `at` is the index of the current step. */
 export function Progress({ at }: { at: number }) {
   return (
-    <ol className="mb-6 flex items-center gap-1 overflow-x-auto rounded-2xl bg-white p-4 shadow-card ring-1 ring-line" aria-label="Your progress">
+    <ol className="mb-6 flex items-center gap-1 rounded-2xl bg-white p-4 shadow-card ring-1 ring-line" aria-label="Your progress">
       {PROGRESS.map((label, i) => {
         const done = i < at, now = i === at;
         return (
-          <li key={label} className="flex min-w-0 flex-1 items-center gap-2" aria-current={now ? 'step' : undefined}>
+          <li key={label} className={`flex items-center gap-2 ${now ? "flex-none md:min-w-0 md:flex-1" : "min-w-0 flex-1"}`} aria-current={now ? 'step' : undefined}>
             <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold ${done ? 'bg-emerald-600 text-white' : now ? 'bg-[#1A5FA8] text-white ring-4 ring-[#2A86D6]/20' : 'bg-slate-100 text-muted'}`}>
               {done ? <Check className="h-4 w-4" /> : i + 1}
             </span>
-            <span className={`whitespace-nowrap text-sm font-semibold ${now ? 'text-[#1A5FA8]' : done ? 'text-ink' : 'text-muted'}`}>{label}</span>
-            {i < PROGRESS.length - 1 && <span className={`mx-1 h-0.5 min-w-4 flex-1 rounded ${done ? 'bg-emerald-500' : 'bg-line'}`} />}
+            <span className={`whitespace-nowrap text-sm font-semibold ${now ? 'text-[#1A5FA8]' : done ? 'hidden text-ink md:inline' : 'hidden text-muted md:inline'}`}>{label}</span>
+            {i < PROGRESS.length - 1 && <span className={`mx-1 h-0.5 w-4 min-w-4 flex-1 rounded ${done ? 'bg-emerald-500' : 'bg-line'}`} />}
           </li>
         );
       })}

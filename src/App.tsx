@@ -151,6 +151,13 @@ function AppRoutes() {
   );
 }
 
+/** Trip-planner and WhatsApp bubbles are for travellers; on partner and staff pages they cover buttons. */
+function CustomerFloats() {
+  const { pathname } = useLocation();
+  if (/^\/(partner|admin)\b/.test(pathname)) return null;
+  return <><SherpaAI /><WhatsAppFloat /></>;
+}
+
 export default function App() {
   const [ready, setReady] = useState(introSeen);
   return (
@@ -167,8 +174,7 @@ export default function App() {
           {ready && <AppRoutes />}
         </main>
         <Footer />
-        <SherpaAI />
-        <WhatsAppFloat />
+        <CustomerFloats />
         <MobileTabBar />
       </StoreProvider>
       </AuthProvider>

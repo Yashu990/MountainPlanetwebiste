@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Upload, FileText, Trash2, CheckCircle2, Circle, Loader2, AlertTriangle, Eye } from 'lucide-react';
 import {
   saveApplication, submitApplication, listDocs, uploadDoc, removeDoc, docLink, requiredDocs, DOC_LABELS,
@@ -17,6 +17,7 @@ export default function PartnerApplication({ partner, onChange }: { partner: Par
   const [error, setError] = useState('');
   const [agree, setAgree] = useState(false);
   const [sending, setSending] = useState(false);
+  const navigate = useNavigate();
 
   const loadDocs = () => listDocs(partner.id).then(setDocs).catch((e) => setError(errorText(e)));
   useEffect(() => {
@@ -29,9 +30,13 @@ export default function PartnerApplication({ partner, onChange }: { partner: Par
     setForm((f) => ({ ...f, [k]: k === 'rooms_count' ? (e.target.value ? Number(e.target.value) : null) : e.target.value }));
   const val = (k: keyof PartnerEdit) => (form[k] ?? '') as string | number;
 
-  const save = async () => {
+  const save = async (exit = false) => {
     setError(''); setSaved(''); setSaving(true);
-    try { await saveApplication(partner.id, form); setSaved('Saved'); } catch (e) { setError(errorText(e)); } finally { setSaving(false); }
+    try {
+      await saveApplication(partner.id, form);
+      if (exit) { navigate('/'); return; }
+      setSaved('Saved. You can come back any time from Partner with us.');
+    } catch (e) { setError(errorText(e)); } finally { setSaving(false); }
   };
 
   const need = requiredDocs(partner.kind);
@@ -85,7 +90,7 @@ export default function PartnerApplication({ partner, onChange }: { partner: Par
             <Field label="Account number"><input className={inputCls} value={val('bank_account_number')} onChange={set('bank_account_number')} maxLength={40} /></Field>
           </div>
           <div className="mt-4 flex items-center gap-3">
-            <button type="button" onClick={save} disabled={saving} className="rounded-xl bg-[#1A5FA8] px-5 py-2.5 font-bold text-white hover:bg-[#164f8d] disabled:opacity-60">{saving ? 'Saving…' : 'Save details'}</button>
+            <button type="button" onClick={() => save()} disabled={saving} className="rounded-xl bg-[#1A5FA8] px-5 py-2.5 font-bold text-white hover:bg-[#164f8d] disabled:opacity-60">{saving ? 'Saving…' : 'Save details'}</button>
             {saved && <span className="text-sm font-semibold text-emerald-700">{saved}</span>}
           </div>
         </Box>
@@ -115,6 +120,7 @@ export default function PartnerApplication({ partner, onChange }: { partner: Par
         </label>
         {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
         <button type="button" onClick={send} disabled={sending} className="w-full rounded-xl bg-gradient-to-b from-[#F7941D] to-[#EE6A12] py-3 font-bold text-white disabled:opacity-60">{sending ? 'Sending…' : 'Send for review'}</button>
+        <button type="button" onClick={() => save(true)} disabled={saving} className="w-full rounded-xl py-3 font-semibold text-ink ring-1 ring-line hover:bg-[#F5F8FB] disabled:opacity-60">{saving ? 'Saving…' : 'Save and finish later'}</button>
       </aside>
     </div>
   );

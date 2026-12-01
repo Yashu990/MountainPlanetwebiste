@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth';
 import { adminCounts, type Counts } from '../lib/admin';
 import { errorText } from '../lib/supabase';
 import { PageBand } from '../components/portal';
+import ExitBar from '../components/ExitBar';
 import { wrap } from '../lib/portal';
 import { PartnersPanel, ListingsPanel } from '../components/admin/PartnerReview';
 import { BookingsPanel, EnquiriesPanel } from '../components/admin/Bookings';
@@ -57,6 +58,7 @@ export default function AdminPage() {
 
   return (
     <div className="-mb-24 bg-[#F5F8FB] pb-24">
+      <ExitBar label="Staff panel" account />
       <PageBand title="Staff panel" sub={`Signed in as ${user.name || user.email}`} crumbs={[{ label: 'Staff panel' }]} />
       <div className={`${wrap} mt-6 grid gap-6 lg:grid-cols-[220px_1fr]`}>
         <nav aria-label="Staff sections" className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:px-0">

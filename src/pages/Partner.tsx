@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth';
 import { myPartner, startApplication, type Partner, type PartnerKind } from '../lib/partner';
 import { errorText } from '../lib/supabase';
 import { PageBand } from '../components/portal';
+import ExitBar from '../components/ExitBar';
 import { wrap } from '../lib/portal';
 import PartnerApplication from '../components/partner/PartnerApplication';
 import PartnerDashboard from '../components/partner/PartnerDashboard';
@@ -33,6 +34,7 @@ export default function PartnerPage() {
 
   return (
     <div className="-mb-24 bg-[#F5F8FB] pb-24">
+      <ExitBar label="Partner portal" account />
       <PageBand title={partner ? partner.business_name : 'Become a partner'} sub={partner ? statusLine(partner) : 'List your hotel or homestay with Mountain Planet Nepal, on the website and in the app.'} crumbs={[{ label: 'Partner portal' }]} />
       <div className={`${wrap} mt-6`}>
         {error && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{error}</p>}
@@ -80,6 +82,7 @@ function Landing() {
   );
   return (
     <div className="-mb-24 bg-[#F5F8FB] pb-24">
+      <ExitBar label="Partner with us" />
       <PageBand title="Partner with Mountain Planet" sub="List your hotel, lodge or homestay, or join as a transport or trekking partner. Free to join." crumbs={[{ label: 'Partner with us' }]}>
         <div className="mt-5">{cta}</div>
       </PageBand>

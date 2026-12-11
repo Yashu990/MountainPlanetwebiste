@@ -2,11 +2,21 @@
 
 React + TypeScript + Vite + Tailwind site for Mountain Planet Nepal.
 
+```
+mountain-planet/
+  frontend/   the website (React + Vite): src/, public/, package.json …
+  backend/    Supabase backend shared with the app: migrations, Edge Functions (not in this Git repo)
+  vercel.json tells Vercel to build frontend/ and serve frontend/dist
+```
+
 ```bash
+cd frontend
 npm install
 npm run dev     # local preview
 npm run build   # production build (Vercel runs this)
 ```
+
+Backend (from `backend/`): `npm run db:push` (database changes), `npm run functions:deploy` (Edge Functions).
 
 ## Premium redesign (29 Nov 2026)
 
@@ -136,10 +146,10 @@ stay small and load fast.
 
 ## Backend: shared Supabase project (Nov 2026)
 
-The website uses the **same Supabase project as the Mountain Planet app** (backend lives in the app's repo:
+The website uses the **same Supabase project as the Mountain Planet app** (backend in `backend/`:
 migrations + Edge Functions). One set of customer accounts, saved trips, stories, enquiries, bookings, stays and partners.
 
-Settings: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (publishable key) in `.env.production` / `.env.local`.
+Settings: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (publishable key) in `frontend/.env.production` / `frontend/.env.local`.
 Never put the secret / service_role key in the website.
 
 | Website | Supabase |
@@ -153,10 +163,10 @@ Never put the secret / service_role key in the website.
 | My bookings: accept price, pay, cancel | `accept_booking`, `cancel_booking`, Edge Function `create-payment` |
 | Delete account | Edge Function `delete-account` |
 
-Code: `src/lib/supabase.ts` (client), `src/lib/auth.tsx` (accounts), `src/lib/backend.ts` (everything else), `src/lib/stories.ts`.
+Code: `frontend/src/lib/supabase.ts` (client), `frontend/src/lib/auth.tsx` (accounts), `frontend/src/lib/backend.ts`, `frontend/src/lib/partner.ts` (partner portal), `frontend/src/lib/admin.ts` (staff panel), `frontend/src/lib/stories.ts`.
 
 Supabase setup needed once:
-1. Deploy the Edge Functions from the app's backend repo: `npm run functions:deploy`.
+1. Deploy the Edge Functions from `backend/`: `npm run functions:deploy` (and `npm run db:push` for database changes).
 2. Authentication → URL Configuration → Redirect URLs: add the website, e.g. `https://your-site.vercel.app/**`, so
    confirmation and password-reset emails can open the website.
 3. Website payments: set `WEBSITE_ORIGINS` (comma separated website addresses) in the functions' secrets, using the

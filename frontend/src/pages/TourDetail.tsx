@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Share2, CalendarDays, Mountain, Gauge, Sun, Users, Check, Sparkles, MapPin, Star, ChevronRight, ShieldCheck } from 'lucide-react';
-import { getTour, tours } from '../data/tours';
+import { Share2, CalendarDays, Mountain, Gauge, Sun, Users, Check, X, Sparkles, MapPin, Star, ChevronRight, ShieldCheck } from 'lucide-react';
+import { getTour, tours, notIncluded } from '../data/tours';
+import CustomiseTrip, { openCustomise } from '../components/CustomiseTrip';
 import { SaveButton } from '../components/PinCard';
 import { WhatsAppButton } from '../components/WhatsApp';
 import { Title, Rail, TourCard } from '../components/portal';
@@ -13,7 +14,8 @@ const SECTIONS = [
   { id: 'overview', label: 'Overview' },
   { id: 'highlights', label: 'Highlights' },
   { id: 'itinerary', label: 'Itinerary' },
-  { id: 'inclusions', label: 'What’s included' },
+  { id: 'inclusions', label: 'Included / not included' },
+  { id: 'customise', label: 'Customise' },
 ];
 
 const card = 'rounded-2xl bg-white p-5 shadow-card ring-1 ring-line sm:p-6';
@@ -54,6 +56,7 @@ export default function TourDetail() {
       <div className="mt-5 space-y-2.5">
         <Link to={`/plan?tour=${tour.slug}`} className="flex w-full items-center justify-center rounded-xl bg-forest-deep py-3.5 text-[15px] font-bold uppercase tracking-wide text-white transition hover:bg-forest">Enquire now</Link>
         <WhatsAppButton message={`Hello Mountain Planet Nepal, I would like to know more about the ${tour.title} (${tour.days} days).`} label="Ask on WhatsApp" className="w-full !rounded-xl" />
+        <a href="#customise" onClick={(e) => { e.preventDefault(); openCustomise(); }} className="flex w-full items-center justify-center rounded-xl py-2.5 text-sm font-bold text-[#C2530C] ring-1 ring-[#EE6A12]/50 hover:bg-[#FFF4EA]">Customise this trip</a>
         <button onClick={() => askAgent(`Tell me about ${tour.title}`)} className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-ink-soft ring-1 ring-line hover:bg-canvas">
           <Sparkles className="h-4 w-4 text-accent-deep" /> Ask our trip assistant
         </button>
@@ -154,13 +157,29 @@ export default function TourDetail() {
           </section>
 
           <section id="inclusions" aria-labelledby="in-title" className={`${card} scroll-mt-36`}>
-            <h2 id="in-title" className="text-lg font-bold text-ink">What’s included</h2>
-            <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
-              {tour.includes.map((x) => (
-                <li key={x} className="flex gap-2 text-[15px] text-ink-soft"><Check className="mt-0.5 h-4 w-4 shrink-0 text-forest" /> {x}</li>
-              ))}
-            </ul>
+            <h2 id="in-title" className="text-lg font-bold text-ink">What’s included and not included</h2>
+            <div className="mt-4 grid gap-6 md:grid-cols-2">
+              <div>
+                <h3 className="text-sm font-bold uppercase tracking-wide text-forest-deep">Included</h3>
+                <ul className="mt-2.5 space-y-2.5">
+                  {tour.includes.map((x) => (
+                    <li key={x} className="flex gap-2 text-[15px] text-ink-soft"><Check className="mt-0.5 h-4 w-4 shrink-0 text-forest" /> {x}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="text-sm font-bold uppercase tracking-wide text-red-700">Not included</h3>
+                <ul className="mt-2.5 space-y-2.5">
+                  {notIncluded(tour).map((x) => (
+                    <li key={x} className="flex gap-2 text-[15px] text-ink-soft"><X className="mt-0.5 h-4 w-4 shrink-0 text-red-600" /> {x}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <p className="mt-4 text-xs text-muted">Want something from the right-hand list added? Ask for it in the customise form below.</p>
           </section>
+
+          <CustomiseTrip tour={tour} />
         </div>
 
         {/* price + enquiry card */}

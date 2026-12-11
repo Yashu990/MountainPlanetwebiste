@@ -785,3 +785,25 @@ export const SOCIAL: { facebook: string; instagram: string; youtube: string; tik
   youtube: '',
   tiktok: '',
 };
+
+/**
+ * What a package does not include, worked out from its type and its "includes" list so the two never contradict.
+ * A tour can override it with its own list later if needed.
+ */
+export function notIncluded(t: Tour): string[] {
+  const inc = t.includes.join(' ').toLowerCase();
+  const allMeals = /all meals|3 meals|lodging & meals|camping & meals/.test(inc);
+  const list = ['International flights to and from Nepal', 'Nepal visa fee (about US$30 for 15 days, paid on arrival)', 'Personal travel insurance'];
+  if (allMeals) list.push('Meals in Kathmandu and Pokhara before and after the trip');
+  else if (/breakfast|dinner/.test(inc)) list.push('Lunch and any meals not listed as included');
+  else list.push('Meals');
+  if (!/flight/.test(inc) && t.category !== 'Heli Tours') list.push('Domestic flights (we can add them)');
+  if (t.category === 'Trekking' || t.category === 'Peak Climbing') {
+    list.push('Emergency rescue and helicopter evacuation');
+    list.push('Hot showers, Wi-Fi and phone charging in teahouses');
+  }
+  if (t.category === 'Peak Climbing') list.push('Personal climbing gear (available to hire in Kathmandu)');
+  if (t.category === 'Heli Tours') list.push('Extra hotel nights if flights are delayed by weather');
+  list.push('Drinks, laundry and other personal expenses', 'Tips for guides, porters and drivers');
+  return list;
+}

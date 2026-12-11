@@ -16,7 +16,7 @@ import { WhatsAppIcon } from '../components/BookingWidget';
 
 type Kind = 'trek' | 'tour' | 'muktinath' | 'kailash' | 'pilgrim';
 /** `about` / `aboutSlugs` come from the button that opened the chat (e.g. a tour's "Enquire now"). */
-type Answers = { about?: string; aboutSlugs?: string[]; visited?: string; kind?: Kind; group?: string; when?: string; days?: string; name?: string; email?: string; phone?: string };
+type Answers = { about?: string; aboutSlugs?: string[]; source?: string; visited?: string; kind?: Kind; group?: string; when?: string; days?: string; name?: string; email?: string; phone?: string };
 type Step =
   | { key: 'visited' | 'kind' | 'group' | 'when' | 'days'; type: 'choice'; ask: (a: Answers) => string; options: { value: string; label: string }[] }
   | { key: 'name' | 'email' | 'phone'; type: 'text'; ask: (a: Answers) => string; placeholder: string; input: 'text' | 'email' | 'tel'; optional?: boolean };
@@ -98,7 +98,13 @@ function fromLink(params: URLSearchParams): Answers {
   const titles = slugs.map((s) => tours.find((t) => t.slug === s)?.title ?? YATRA_PACKAGES.find((p) => p.slug === s)?.title).filter((t): t is string => !!t);
   const msg = (params.get('msg') ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
   const about = titles.length ? titles.join(', ') : msg;
-  return about ? { about, aboutSlugs: slugs.filter((s) => tours.some((t) => t.slug === s) || YATRA_PACKAGES.some((p) => p.slug === s)) } : {};
+  // ?src=stall marks enquiries that came from the QR code at an event stall.
+  const src = (params.get('src') ?? '').toLowerCase();
+  const source = src === 'stall' ? 'Event stall (QR code)' : src ? src.replace(/[^a-z0-9 -]/g, '').slice(0, 40) : undefined;
+  return {
+    ...(source ? { source } : {}),
+    ...(about ? { about, aboutSlugs: slugs.filter((s) => tours.some((t) => t.slug === s) || YATRA_PACKAGES.some((p) => p.slug === s)) } : {}),
+  };
 }
 
 function Logo() {
@@ -206,6 +212,7 @@ export default function PlanTrip() {
   function summary(x: Answers) {
     return [
       ...(x.about ? [`Asked about: ${x.about}`] : []),
+      ...(x.source ? [`Came from: ${x.source}`] : []),
       `Trip: ${KINDS.find((k) => k.value === x.kind)?.label ?? '-'}`,
       `Been to Nepal before: ${x.visited ?? '-'}`,
       `Group: ${x.group ?? '-'}`,

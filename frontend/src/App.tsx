@@ -166,7 +166,8 @@ function TabBar() {
 }
 
 export default function App() {
-  const [ready, setReady] = useState(introSeen);
+  // The trip-planner chat (e.g. opened from a QR code at an event) skips the intro so it opens at once.
+  const [ready, setReady] = useState(() => introSeen() || /^\/plan(-trip)?\b/.test(window.location.pathname));
   return (
     <BrowserRouter>
       <MotionConfig reducedMotion="user">

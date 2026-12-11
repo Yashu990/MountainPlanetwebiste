@@ -219,6 +219,7 @@ export default function PlanTrip() {
     sendEnquiryQuietly({
       name: x.name ?? '',
       email: x.email ?? '',
+      phone: x.phone || undefined,
       startDate: x.when,
       travellers: x.group,
       tours: [...new Set([...(x.aboutSlugs ?? []), ...matches(x).map((p) => p.slug)])],

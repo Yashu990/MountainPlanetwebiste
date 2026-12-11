@@ -8,6 +8,7 @@ import { supabase } from './supabase';
 export interface EnquiryInput {
   name: string;
   email: string;
+  phone?: string;
   country?: string;
   startDate?: string;
   travellers?: string;

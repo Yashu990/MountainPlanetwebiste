@@ -5,7 +5,7 @@ React + TypeScript + Vite + Tailwind site for Mountain Planet Nepal.
 ```
 mountain-planet/
   frontend/   the website (React + Vite): src/, public/, package.json …
-  backend/    Supabase backend shared with the app: migrations, Edge Functions (not in this Git repo)
+  backend/    Supabase backend shared with the app: migrations, Edge Functions
   vercel.json tells Vercel to build frontend/ and serve frontend/dist
 ```
 

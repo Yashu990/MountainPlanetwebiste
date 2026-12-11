@@ -23,6 +23,3 @@ dist-ssr
 *.sw?
 .vite-source-tags.js
 config.bat
-
-# Supabase backend (shared with the app). Kept out of this repo until the owner decides to publish it.
-backend/

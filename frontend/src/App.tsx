@@ -22,7 +22,7 @@ const About = lazy(() => import('./pages/About'));
 const Destinations = lazy(() => import('./pages/Destinations'));
 const Place = lazy(() => import('./pages/Place'));
 const Stories = lazy(() => import('./pages/Stories'));
-const Plan = lazy(() => import('./pages/Plan'));
+const PlanTrip = lazy(() => import('./pages/PlanTrip'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Stays = lazy(() => import('./pages/Stays'));
 const StayDetail = lazy(() => import('./pages/StayDetail'));
@@ -97,7 +97,7 @@ function StartAtHome() {
   useEffect(() => {
     if (introSeen()) return;
     // Account pages (and emailed reset links) must open where they point.
-    if (/^\/(login|register|forgot-password|reset-password|account|book|partner|admin)\b/.test(window.location.pathname)) return;
+    if (/^\/(login|register|forgot-password|reset-password|account|book|partner|admin|plan|plan-trip)\b/.test(window.location.pathname)) return;
     if (window.location.pathname !== '/' || window.location.search || window.location.hash) {
       navigate('/', { replace: true });
     }
@@ -122,7 +122,8 @@ function AppRoutes() {
           <Route path="/saved" element={<Saved />} />
           <Route path="/stories" element={<Stories />} />
           <Route path="/about" element={<About />} />
-          <Route path="/plan" element={<Plan />} />
+          <Route path="/plan" element={<PlanTrip />} />
+          <Route path="/plan-trip" element={<PlanTrip />} />
           <Route path="/stays" element={<Stays />} />
           <Route path="/stays/:id" element={<StayDetail />} />
           <Route path="/homestays" element={<Homestays />} />
@@ -155,8 +156,13 @@ function AppRoutes() {
 /** Trip-planner and WhatsApp bubbles are for travellers; on partner and staff pages they cover buttons. */
 function CustomerFloats() {
   const { pathname } = useLocation();
-  if (/^\/(partner|admin)\b/.test(pathname)) return null;
+  if (/^\/(partner|admin|plan|plan-trip)\b/.test(pathname)) return null;
   return <><SherpaAI /><WhatsAppFloat /></>;
+}
+
+function TabBar() {
+  const { pathname } = useLocation();
+  return /^\/plan(-trip)?\b/.test(pathname) ? null : <MobileTabBar />;
 }
 
 export default function App() {
@@ -176,7 +182,7 @@ export default function App() {
         </main>
         <Footer />
         <CustomerFloats />
-        <MobileTabBar />
+        <TabBar />
       </StoreProvider>
       </AuthProvider>
       </MotionConfig>

@@ -16,10 +16,10 @@ import { WhatsAppIcon } from '../components/BookingWidget';
 
 type Kind = 'trek' | 'tour' | 'muktinath' | 'kailash' | 'pilgrim';
 /** `about` / `aboutSlugs` come from the button that opened the chat (e.g. a tour's "Enquire now"). */
-type Answers = { about?: string; aboutSlugs?: string[]; source?: string; visited?: string; kind?: Kind; group?: string; when?: string; days?: string; name?: string; email?: string; phone?: string };
+type Answers = { about?: string; aboutSlugs?: string[]; source?: string; visited?: string; kind?: string; group?: string; when?: string; days?: string; notes?: string; name?: string; email?: string; phone?: string };
 type Step =
   | { key: 'visited' | 'kind' | 'group' | 'when' | 'days'; type: 'choice'; ask: (a: Answers) => string; options: { value: string; label: string }[] }
-  | { key: 'name' | 'email' | 'phone'; type: 'text'; ask: (a: Answers) => string; placeholder: string; input: 'text' | 'email' | 'tel'; optional?: boolean };
+  | { key: 'notes' | 'name' | 'email' | 'phone'; type: 'text'; ask: (a: Answers) => string; placeholder: string; input: 'text' | 'email' | 'tel' | 'long'; optional?: boolean };
 
 const KINDS: { value: Kind; label: string }[] = [
   { value: 'trek', label: 'Trekking in Nepal' },
@@ -53,10 +53,22 @@ const STEPS: Step[] = [
     { value: '11 to 15 days', label: '11 to 15 days' },
     { value: '16 days or more', label: '16 days or more' },
   ] },
+  { key: 'notes', type: 'text', input: 'long', optional: true, placeholder: 'e.g. We want to see Pokhara and Chitwan, 3-star hotels, one of us is vegetarian…', ask: () => 'Anything else you would like to tell us about your trip? Places you want to see, hotels, budget, special needs… Write it in your own words, or tap Skip.' },
   { key: 'name', type: 'text', input: 'text', placeholder: 'Type your name here…', ask: () => 'Lovely. What is your name? (So we know what to call you!)' },
   { key: 'email', type: 'text', input: 'email', placeholder: 'you@example.com', ask: (a) => `Thanks ${firstName(a.name)}! What is your email? We will send your free trip plan there.` },
   { key: 'phone', type: 'text', input: 'tel', placeholder: '+91 98xxxxxxxx', optional: true, ask: () => 'Last one: your WhatsApp number? It is the quickest way for our team to reach you.' },
 ];
+
+/** Typed answers to "what kind of trip" are matched to the nearest trip type by keyword. */
+function kindOf(v?: string): Kind {
+  const t = (v ?? '').toLowerCase();
+  if (KINDS.some((k) => k.value === t)) return t as Kind;
+  if (/kailash|mansarovar/.test(t)) return 'kailash';
+  if (/muktinath/.test(t)) return 'muktinath';
+  if (/yatra|pilgrim|temple|darshan|pashupati|janak|lumbini|religio|spiritual/.test(t)) return 'pilgrim';
+  if (/trek|hike|hiking|base camp|ebc|abc|circuit|climb|peak/.test(t)) return 'trek';
+  return 'tour';
+}
 
 const firstName = (n?: string) => (n ?? '').trim().split(/\s+/)[0] || 'there';
 const label = (s: Step, a: Answers) => {
@@ -67,7 +79,8 @@ const label = (s: Step, a: Answers) => {
 const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 function check(s: Step, v: string): string | null {
-  if (s.type !== 'text') return null;
+  if (s.type === 'choice') return v.trim() ? null : 'Type your answer, or tap one of the options above.';
+  if (s.optional && !v.trim()) return null;
   if (s.key === 'name' && v.trim().length < 2) return 'Please type your name.';
   if (s.key === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())) return 'That email does not look right. Please check it.';
   if (s.key === 'phone' && v.trim() && v.replace(/\D/g, '').length < 7) return 'Please type a full phone number, or tap Skip.';
@@ -78,15 +91,17 @@ function check(s: Step, v: string): string | null {
 type Pick = { slug: string; title: string; to: string; days: number; price?: number; img: string };
 const DAY_RANGE: Record<string, [number, number]> = { 'Up to 5 days': [1, 5], '6 to 10 days': [6, 10], '11 to 15 days': [11, 15], '16 days or more': [16, 99] };
 function matches(a: Answers): Pick[] {
-  const [lo, hi] = DAY_RANGE[a.days ?? ''] ?? [1, 99];
+  const typedDays = Number((a.days ?? '').match(/\d+/)?.[0]);
+  const [lo, hi] = DAY_RANGE[a.days ?? ''] ?? (typedDays ? [Math.max(1, typedDays - 2), typedDays + 2] : [1, 99]);
+  const kind = kindOf(a.kind);
   const gap = (d: number) => (d < lo ? lo - d : d > hi ? d - hi : 0);
   let list: Pick[];
-  if (a.kind === 'trek' || a.kind === 'tour') {
-    const cats = a.kind === 'trek' ? ['Trekking', 'Peak Climbing'] : ['Culture', 'Wildlife', 'Adventure', 'Heli Tours'];
+  if (kind === 'trek' || kind === 'tour') {
+    const cats = kind === 'trek' ? ['Trekking', 'Peak Climbing'] : ['Culture', 'Wildlife', 'Adventure', 'Heli Tours'];
     list = tours.filter((t) => cats.includes(t.category)).map((t) => ({ slug: t.slug, title: t.title, to: `/tour/${t.slug}`, days: t.days, price: t.price, img: t.img }));
   } else {
     const ok = (p: (typeof YATRA_PACKAGES)[number]) =>
-      a.kind === 'kailash' ? p.group === 'kailash' : a.kind === 'muktinath' ? p.slug.includes('muktinath') : p.group === 'special' && !p.slug.includes('muktinath');
+      kind === 'kailash' ? p.group === 'kailash' : kind === 'muktinath' ? p.slug.includes('muktinath') : p.group === 'special' && !p.slug.includes('muktinath');
     list = YATRA_PACKAGES.filter(ok).map((p) => ({ slug: p.slug, title: p.title, to: `/yatra/${p.slug}`, days: p.days, price: p.price, img: PHOTO_CREDITS[p.photo]?.img ?? '/img/kathmandu.jpg' }));
   }
   return list.map((p, i) => ({ p, s: gap(p.days) * 10 + i })).sort((x, y) => x.s - y.s).slice(0, 3).map((x) => x.p);
@@ -123,7 +138,7 @@ function Bot({ children, time }: { children: React.ReactNode; time: string }) {
 function Me({ text, time }: { text: string; time: string }) {
   return (
     <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} className="flex items-center justify-end gap-3">
-      <div className="max-w-[75%] rounded-2xl rounded-br-md bg-[#2A86D6] px-4 py-2.5 text-[15px] font-medium text-white shadow-lg">{text}</div>
+      <div className="max-w-[75%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-[#2A86D6] px-4 py-2.5 text-[15px] font-medium text-white shadow-lg [overflow-wrap:anywhere]">{text}</div>
       <span className="w-10 text-[11px] text-white/85 [text-shadow:0_1px_2px_rgba(0,0,0,.6)]">{time}</span>
     </motion.div>
   );
@@ -151,6 +166,7 @@ export default function PlanTrip() {
   const [err, setErr] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const areaRef = useRef<HTMLTextAreaElement>(null);
   const done = step >= STEPS.length;
   const cur = STEPS[step];
   const picks = useMemo(() => (done ? matches(a) : []), [done, a]);
@@ -170,7 +186,7 @@ export default function PlanTrip() {
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-    if (!typing && cur?.type === 'text') inputRef.current?.focus();
+    if (!typing && cur?.type === 'text') (cur.input === 'long' ? areaRef : inputRef).current?.focus();
   }, [step, typing, cur]);
 
   function answer(value: string) {
@@ -195,7 +211,7 @@ export default function PlanTrip() {
     const prev = STEPS[step - 1];
     setA((x) => { const c = { ...x }; delete c[prev.key]; return c; });
     setTimes((t) => t.slice(0, step).map((r, i) => (i === step - 1 ? { bot: r.bot } : r)));
-    setText(prev.type === 'text' ? a[prev.key] ?? '' : '');
+    setText(prev.type === 'text' || !prev.options.some((o) => o.value === a[prev.key]) ? a[prev.key] ?? '' : '');
     setErr(null);
     setTyping(false);
     setStep(step - 1);
@@ -213,7 +229,7 @@ export default function PlanTrip() {
     return [
       ...(x.about ? [`Asked about: ${x.about}`] : []),
       ...(x.source ? [`Came from: ${x.source}`] : []),
-      `Trip: ${KINDS.find((k) => k.value === x.kind)?.label ?? '-'}`,
+      `Trip: ${KINDS.find((k) => k.value === x.kind)?.label ?? x.kind ?? '-'}`,
       `Been to Nepal before: ${x.visited ?? '-'}`,
       `Group: ${x.group ?? '-'}`,
       `When: ${x.when ?? '-'}`,
@@ -230,11 +246,11 @@ export default function PlanTrip() {
       startDate: x.when,
       travellers: x.group,
       tours: [...new Set([...(x.aboutSlugs ?? []), ...matches(x).map((p) => p.slug)])],
-      message: ['Sent from the "Plan my trip" chat.', ...summary(x)].join('\n'),
+      message: ['Sent from the "Plan my trip" chat.', ...summary(x), ...(x.notes ? ['', x.notes] : [])].join('\n'),
     });
   }
 
-  const waText = `Namaste Mountain Planet, I am ${a.name ?? ''}. I used the Plan my trip chat:\n${summary(a).join('\n')}\nEmail: ${a.email ?? ''}`;
+  const waText = `Namaste Mountain Planet, I am ${a.name ?? ''}. I used the Plan my trip chat:\n${summary(a).join('\n')}${a.notes ? `\nMy notes: ${a.notes}` : ''}\nEmail: ${a.email ?? ''}`;
 
   return (
     <div className="fixed inset-0 z-[90] flex flex-col overflow-hidden bg-[#0f2236] text-white">
@@ -279,6 +295,19 @@ export default function PlanTrip() {
                         </button>
                       ))}
                     </div>
+                    <form onSubmit={submitText} noValidate className="mt-3 max-w-[520px]">
+                      <div className={`flex items-center rounded-xl border-2 bg-white pr-2 text-ink shadow-lg ${err ? 'border-red-400' : 'border-white'}`}>
+                        <input
+                          value={text}
+                          onChange={(e) => { setText(e.target.value); setErr(null); }}
+                          placeholder="Or type your own answer…"
+                          aria-label={`Type your own answer: ${cur.ask(a)}`}
+                          className="min-w-0 flex-1 bg-transparent px-4 py-3 text-[15px] outline-none placeholder:text-muted"
+                        />
+                        <button type="submit" aria-label="Send" className="grid h-10 w-10 place-items-center rounded-lg text-[#2A86D6] transition hover:bg-[#EAF3FC]"><SendHorizontal className="h-5 w-5" /></button>
+                      </div>
+                      {err && <p className="mt-2 rounded-lg bg-white/90 px-3 py-1.5 text-sm font-medium text-red-600">{err}</p>}
+                    </form>
                   </motion.div>
                 </>
               ) : (
@@ -286,7 +315,19 @@ export default function PlanTrip() {
                   <div className="flex w-12 shrink-0 flex-col items-center gap-1 pt-1"><Logo /><span className="text-[11px] text-white/85">{times[step]?.bot}</span></div>
                   <div className="w-full max-w-[600px] rounded-2xl rounded-tl-md bg-white p-4 text-ink shadow-lg">
                     <p className="text-[15px] leading-relaxed">{cur.ask(a)}</p>
-                    <div className={`mt-3 flex items-center rounded-xl border-2 bg-white pr-2 transition ${err ? 'border-red-400' : 'border-[#2A86D6]'}`}>
+                    <div className={`mt-3 flex rounded-xl border-2 bg-white pr-2 transition ${cur.input === 'long' ? 'items-end pb-1.5' : 'items-center'} ${err ? 'border-red-400' : 'border-[#2A86D6]'}`}>
+                      {cur.input === 'long' ? (
+                        <textarea
+                          ref={areaRef}
+                          value={text}
+                          onChange={(e) => { setText(e.target.value); setErr(null); }}
+                          rows={4}
+                          maxLength={1500}
+                          placeholder={cur.placeholder}
+                          aria-label={cur.ask(a)}
+                          className="min-w-0 flex-1 resize-none bg-transparent px-4 py-3 text-[15px] leading-relaxed outline-none"
+                        />
+                      ) : (
                       <input
                         ref={inputRef}
                         value={text}
@@ -298,6 +339,7 @@ export default function PlanTrip() {
                         aria-label={cur.ask(a)}
                         className="min-w-0 flex-1 bg-transparent px-4 py-3 text-[15px] outline-none"
                       />
+                      )}
                       <button type="submit" aria-label="Send" className="grid h-10 w-10 place-items-center rounded-lg text-[#2A86D6] transition hover:bg-[#EAF3FC]"><SendHorizontal className="h-5 w-5" /></button>
                     </div>
                     {err && <p className="mt-2 text-sm font-medium text-red-600">{err}</p>}

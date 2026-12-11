@@ -25,7 +25,8 @@ export function enquiryEmails(i: EnquiryEmailInput) {
     title: tripName,
     lines: tour ? [`${tour.days} ${tour.days === 1 ? 'day' : 'days'} · from US$${tour.price_usd.toLocaleString('en-US')}`] : [pick('Trip') && pick('Trip') !== tripName ? pick('Trip')! : 'Tailor-made Nepal trip'],
   };
-  const skip = new Set(['trip', 'whatsapp', 'asked about', 'group', 'when']);
+  // "Trip" is already the card title when no tour matched; otherwise show what they chose or typed.
+  const skip = new Set(['whatsapp', 'asked about', 'group', 'when', ...(tour ? [] : ['trip'])]);
   const details: [string, string][] = [
     ['When', row.start_date ?? pick('When') ?? 'Flexible'],
     ['Travellers', row.travellers ?? pick('Group') ?? '-'],

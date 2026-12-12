@@ -171,6 +171,17 @@ export async function setReviewApproved(id: string, approved: boolean) {
   const { error } = await sb().from('reviews').update({ approved }).eq('id', id);
   if (error) throw error;
 }
+/** Staff add a review a customer sent them (WhatsApp, email, Facebook). Saved, then approved straight away. */
+export async function addCustomerReview(input: { tourSlug: string; name: string; country: string; rating: number; text: string }) {
+  const { data: auth } = await sb().auth.getUser();
+  if (!auth.user) throw new Error('Please log in again.');
+  const { data, error } = await sb().from('reviews').insert({
+    user_id: auth.user.id, tour_slug: input.tourSlug, name: input.name.trim().slice(0, 60),
+    country: input.country.trim().slice(0, 60) || null, rating: input.rating, text: input.text.trim(), approved: false,
+  }).select('id').single();
+  if (error) throw error;
+  await setReviewApproved((data as { id: string }).id, true);
+}
 export async function deleteReview(id: string) {
   const { error } = await sb().from('reviews').delete().eq('id', id);
   if (error) throw error;

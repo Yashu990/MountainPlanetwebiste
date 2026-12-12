@@ -67,7 +67,7 @@ export function TourCard({ tour }: { tour: Tour }) {
         </div>
         <div className="mt-auto pt-5">
           <div className="flex items-end justify-between gap-3 border-t border-line pt-4">
-            <span className="text-xs text-muted">From <b className="block font-display text-xl font-semibold text-ink">${tour.price.toLocaleString()}</b></span>
+            <span className="text-xs text-muted">{tour.price > 0 ? 'From' : 'Price'} <b className="block font-display text-xl font-semibold text-ink">{tour.price > 0 ? `US$${tour.price.toLocaleString()}` : 'On request'}</b></span>
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-deep transition-all group-hover:gap-2.5">
               View details <ArrowRight className="h-4 w-4" />
             </span>
@@ -125,7 +125,7 @@ export function TourPin({ tour, index = 0 }: { tour: Tour; index?: number }) {
           <h3 className="font-display text-[17px] font-semibold leading-snug text-ink">{tour.title}</h3>
           <div className="mt-1 truncate text-[13px] text-muted">{tour.region}</div>
           <div className="mt-1 text-[13px] text-ink-soft">
-            from <span className="font-bold text-ink">${tour.price.toLocaleString()}</span>
+            <span className="font-bold text-ink">{tour.days} days</span>
             <span className="text-muted"> · {tour.difficulty}</span>
           </div>
         </div>

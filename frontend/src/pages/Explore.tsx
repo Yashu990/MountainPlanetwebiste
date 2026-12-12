@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { SlidersHorizontal, X, SearchX, Search, Clock, Star, Mountain, Gauge, Check, BookOpen, ChevronRight } from 'lucide-react';
+import { SlidersHorizontal, X, SearchX, Search, Clock, Mountain, Gauge, Check, BookOpen, ChevronRight } from 'lucide-react';
 import { tours, guides, categories, boards, type Tour } from '../data/tours';
 import { SaveButton } from '../components/PinCard';
 import { PageBand } from '../components/portal';
@@ -9,9 +9,8 @@ import { wrap, days } from '../lib/portal';
 
 const SORTS = [
   { id: 'rec', label: 'Recommended' },
-  { id: 'price', label: 'Price: low to high' },
   { id: 'short', label: 'Shortest first' },
-  { id: 'rating', label: 'Top rated' },
+  { id: 'long', label: 'Longest first' },
 ];
 const LEVELS = ['Any', 'Easy', 'Moderate', 'Challenging', 'Strenuous'];
 const DUR = [
@@ -37,7 +36,6 @@ function ResultCard({ t }: { t: Tour }) {
           <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {days(t.days)}</span>
           <span className="inline-flex items-center gap-1"><Gauge className="h-3.5 w-3.5" /> {t.difficulty}</span>
           <span className="inline-flex items-center gap-1"><Mountain className="h-3.5 w-3.5" /> {t.maxAlt.toLocaleString()} m</span>
-          <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-star text-star" /> {t.rating} <span className="text-muted/80">({t.reviews})</span></span>
         </p>
         <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-ink-soft">{t.summary}</p>
         <ul className="mt-3 hidden flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-soft sm:flex">
@@ -46,8 +44,8 @@ function ResultCard({ t }: { t: Tour }) {
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-dashed border-line p-4 sm:col-span-2 lg:col-span-1 lg:flex-col lg:items-stretch lg:justify-center lg:border-l lg:border-t-0 lg:text-right">
         <div>
-          <span className="block text-xs text-muted">From, per person</span>
-          <b className="block text-[22px] font-bold leading-tight text-ink">US${t.price.toLocaleString()}</b>
+          <span className="block text-xs text-muted">{t.price > 0 ? "From, per person" : "Price"}</span>
+          <b className="block text-[22px] font-bold leading-tight text-ink">{t.price > 0 ? `US$${t.price.toLocaleString()}` : 'On request'}</b>
         </div>
         <div className="flex items-center gap-2 lg:mt-3 lg:flex-col lg:items-stretch">
           <Link to={`/tour/${t.slug}`} className="whitespace-nowrap rounded-lg bg-forest-deep px-3.5 py-2.5 text-center text-sm font-bold text-white transition hover:bg-forest">View details</Link>
@@ -92,9 +90,8 @@ export default function Explore() {
       }
       return true;
     });
-    if (sort === 'price') r = [...r].sort((a, b) => a.price - b.price);
     if (sort === 'short') r = [...r].sort((a, b) => a.days - b.days);
-    if (sort === 'rating') r = [...r].sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+    if (sort === 'long') r = [...r].sort((a, b) => b.days - a.days);
     return r;
   }, [q, cat, boardObj, level, dur, sort]);
 
@@ -148,7 +145,7 @@ export default function Explore() {
 
   return (
     <div className="-mb-24 bg-[#F5F8FB] pb-24">
-      <PageBand title={title} sub={`${shown} ${shown === 1 ? 'package' : 'packages'}${guideList.length ? ` · ${guideList.length} travel ${guideList.length === 1 ? 'guide' : 'guides'}` : ''} · prices are per person and confirmed by our team`} crumbs={[{ label: 'Holidays' }]}>
+      <PageBand title={title} sub={`${shown} ${shown === 1 ? 'package' : 'packages'}${guideList.length ? ` · ${guideList.length} travel ${guideList.length === 1 ? 'guide' : 'guides'}` : ''} · tell us your dates and we send an exact quote`} crumbs={[{ label: 'Holidays' }]}>
         <form
           role="search"
           onSubmit={(e) => { e.preventDefault(); set('q', text.trim()); }}

@@ -97,7 +97,7 @@ function matches(a: Answers): Pick[] {
   const gap = (d: number) => (d < lo ? lo - d : d > hi ? d - hi : 0);
   let list: Pick[];
   if (kind === 'trek' || kind === 'tour') {
-    const cats = kind === 'trek' ? ['Trekking', 'Peak Climbing'] : ['Culture', 'Wildlife', 'Adventure', 'Heli Tours'];
+    const cats = kind === 'trek' ? ['Trekking', 'Peak Climbing'] : ['Culture', 'Pilgrimage', 'Wildlife', 'Adventure', 'Heli Tours'];
     list = tours.filter((t) => cats.includes(t.category)).map((t) => ({ slug: t.slug, title: t.title, to: `/tour/${t.slug}`, days: t.days, price: t.price, img: t.img }));
   } else {
     const ok = (p: (typeof YATRA_PACKAGES)[number]) =>

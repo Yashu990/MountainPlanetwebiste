@@ -176,14 +176,15 @@ export function PortalInfo() {
 
 /* ------------------------------------------------------------- holiday packages */
 
-const FILTERS: { label: string; cats: Category[] }[] = [
+const FILTERS: { label: string; cats: Category[] }[] = ([
   { label: 'All', cats: [] },
   { label: 'Trekking', cats: ['Trekking'] },
   { label: 'Culture', cats: ['Culture'] },
+  { label: 'Pilgrimage', cats: ['Pilgrimage'] },
   { label: 'Wildlife', cats: ['Wildlife'] },
   { label: 'Adventure', cats: ['Adventure', 'Heli Tours'] },
   { label: 'Peak climbing', cats: ['Peak Climbing'] },
-];
+] as { label: string; cats: Category[] }[]).filter((f) => !f.cats.length || tours.some((t) => f.cats.includes(t.category)));
 
 export function PortalPackages() {
   const [f, setF] = useState(0);

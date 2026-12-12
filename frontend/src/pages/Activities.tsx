@@ -38,7 +38,7 @@ export default function Activities() {
                         <b className="mt-1 font-display text-xl font-medium leading-snug text-ink group-hover:text-forest-deep">{t.title}</b>
                         <span className="mt-auto flex items-center justify-between pt-4 text-sm text-muted">
                           <span className="inline-flex items-center gap-1"><CalendarDays className="h-4 w-4 text-forest" /> {t.days === 1 ? '1 day' : `${t.days} days`} · {t.difficulty}</span>
-                          <span>from <b className="text-ink">US${t.price.toLocaleString()}</b></span>
+                          <span>{t.days} days</span>
                         </span>
                       </div>
                     </Link>

@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Camera, MapPinned, HeartHandshake, Landmark, Headset, Layers, Route, Plus, Quote, Star, Mail } from 'lucide-react';
-import { tours, CONTACT, SOCIAL } from '../../data/tours';
-import { destinations } from '../../data/destinations';
-import { SERVICES, WHATSAPP_DISPLAY, waLink } from '../../data/services';
+import { CONTACT, SOCIAL } from '../../data/tours';
+import { WHATSAPP_DISPLAY, waLink } from '../../data/services';
 import { COMPANY, STORY } from '../../data/company';
 import { useStories, type Story } from '../../lib/stories';
 import { sharedStorage } from '../../lib/stories';
@@ -17,12 +16,7 @@ import { h2 } from '../../lib/uiTokens';
 /* ------------------------------------------------------------- about */
 
 export function HomeAbout() {
-  const facts = [
-    { n: 'Kathmandu', l: 'Our home base and office' },
-    { n: String(tours.length), l: 'Published itineraries' },
-    { n: String(destinations.length), l: 'Destinations across Nepal' },
-    { n: String(SERVICES.length), l: 'Travel services, one team' },
-  ];
+  const facts = COMPANY.stats;
   return (
     <section id="who-we-are" aria-labelledby="about-title" className="mx-auto mt-24 max-w-7xl px-4 sm:mt-28 sm:px-6">
       <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">

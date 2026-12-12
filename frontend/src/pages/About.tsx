@@ -11,7 +11,7 @@ import { Reveal, SectionHead } from '../components/ui';
 import { h2 } from '../lib/uiTokens';
 
 const expertise = [
-  { Icon: Compass, h: 'Travel expertise', p: 'Treks from Poon Hill to the Everest Three Passes, peak climbing, cultural tours, wildlife safaris, adventure sports and helicopter flights.' },
+  { Icon: Compass, h: 'Travel expertise', p: 'Treks from Poon Hill to Everest Base Camp, cultural tours across Nepal and Bhutan, Chitwan safaris and the Kailash Mansarovar Yatra.' },
   { Icon: MapPinned, h: 'Local knowledge', p: 'A Kathmandu team that knows the trails, teahouses, festivals, permits and the best season for every region.' },
   { Icon: ShieldCheck, h: 'Careful planning', p: 'Acclimatisation days built into high-altitude itineraries, permits prepared, and transport and stays arranged in advance.' },
   { Icon: HeartHandshake, h: 'Tailor-made journeys', p: 'Your dates, your pace, your comfort level and budget. Every itinerary can be changed to suit you.' },
@@ -31,6 +31,15 @@ export default function About() {
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">{STORY.intro}</p>
             <p className="mt-4 text-xl font-bold text-forest-deep">{COMPANY.tagline}</p>
+            <dl className="mt-8 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
+              {COMPANY.stats.map((f) => (
+                <div key={f.l} className="rounded-[20px] bg-white p-4 shadow-card">
+                  <dt className="sr-only">{f.l}</dt>
+                  <dd className="font-display text-3xl font-medium text-ink">{f.n}</dd>
+                  <dd className="mt-0.5 text-xs leading-snug text-muted">{f.l}</dd>
+                </div>
+              ))}
+            </dl>
           </Reveal>
           <Reveal delay={0.1} className="grid grid-cols-[1.2fr_1fr] gap-3 sm:gap-4">
             <img src="/img/people.jpg" alt="A Himalayan grandmother and child in traditional dress" className="aspect-[3/4] w-full rounded-[30px] object-cover shadow-card" />

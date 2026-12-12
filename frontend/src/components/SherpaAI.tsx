@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, Fragment } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Sparkles, X, Send, RotateCcw, Star, ArrowRight, BookOpen } from 'lucide-react';
+import { Sparkles, X, Send, RotateCcw, ArrowRight, BookOpen } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { respond, type AgentReply, type Prefs } from '../lib/agentBrain';
 import { getTour, getGuide } from '../data/tours';
@@ -162,8 +162,8 @@ export default function SherpaAI() {
                                   <div className="p-2.5">
                                     <div className="line-clamp-2 text-[13px] font-semibold leading-snug">{t.title}</div>
                                     <div className="mt-1 flex items-center justify-between text-[11px] text-muted">
-                                      <span>{t.days}d · ${t.price.toLocaleString()}</span>
-                                      <span className="flex items-center gap-0.5"><Star className="h-3 w-3 fill-star text-star" />{t.rating}</span>
+                                      <span>{t.days} days</span>
+                                      <span>{t.region}</span>
                                     </div>
                                   </div>
                                 </Link>

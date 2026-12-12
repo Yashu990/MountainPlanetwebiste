@@ -8,11 +8,11 @@ import { WhatsAppButton } from '../WhatsApp';
 import { SaveButton } from '../PinCard';
 import { SectionHead, Reveal } from '../ui';
 
-const FEATURED = ['everest-base-camp-trek', 'annapurna-base-camp', 'ghorepani-poon-hill', 'upper-mustang', 'chitwan-jungle-safari', 'kathmandu-heritage-tour']
+const FEATURED = ['everest-base-camp-trek', 'annapurna-circuit-trek', 'ghorepani-poon-hill-trek', 'kailash-mansarovar-via-kerung-lhasa', 'golden-triangle-nepal', 'mardi-himal-trek']
   .map(getTour)
   .filter((t): t is Tour => Boolean(t));
 
-const CATS: Category[] = ['Trekking', 'Culture', 'Wildlife', 'Adventure', 'Peak Climbing', 'Heli Tours'];
+const CATS: Category[] = ['Trekking', 'Culture', 'Pilgrimage', 'Wildlife', 'Adventure', 'Peak Climbing', 'Heli Tours'];
 
 export default function HomePackages() {
   const [i, setI] = useState(0);
@@ -81,7 +81,7 @@ export default function HomePackages() {
                   </ol>
 
                   <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-6">
-                    <p className="text-xs text-muted">From <b className="block font-display text-3xl font-medium text-ink">US${t.price.toLocaleString()}</b><span>per person, tailor-made</span></p>
+                    <p className="text-xs text-muted">{t.price > 0 ? 'From' : 'Price'} <b className="block font-display text-3xl font-medium text-ink">{t.price > 0 ? `US$${t.price.toLocaleString()}` : 'On request'}</b><span>{t.price > 0 ? 'per person, tailor-made' : 'Tell us your dates for a quote'}</span></p>
                     <div className="flex flex-wrap gap-2">
                       <Link to={`/tour/${t.slug}`} className="inline-flex items-center gap-1.5 rounded-full bg-forest-deep px-5 py-3 text-sm font-semibold text-white transition hover:bg-forest">Full itinerary <ArrowRight className="h-4 w-4" /></Link>
                       <WhatsAppButton size="sm" label="Ask" message={enquiryText(`${t.title} (${t.days} days)`, {})} className="!py-3" />

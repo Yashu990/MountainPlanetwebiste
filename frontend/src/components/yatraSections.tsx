@@ -140,7 +140,7 @@ const tourCard = (t: Tour): CardData => ({
   exploreTo: `/tour/${t.slug}`,
   enquiry: `Hello Mountain Planet Nepal, I would like to book the ${t.title} (${t.days} days).`,
   save: t.slug,
-  price: `From US$${t.price.toLocaleString()} per person`,
+  price: t.price > 0 ? `From US$${t.price.toLocaleString()} per person` : undefined,
 });
 
 function PackageRail({ id, title, intro, cards, label }: { id: string; title: string; intro: string; cards: CardData[]; label: string }) {

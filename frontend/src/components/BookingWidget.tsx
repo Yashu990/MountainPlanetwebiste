@@ -33,15 +33,16 @@ const guests = ['1 adult', '2 adults', '2 adults + 1 child', '2 adults + 2 child
 const VEHICLE_OPTIONS = ['Any vehicle', 'Private car', 'SUV', 'Jeep (4×4)', 'Tourist van', 'Tourist bus', 'Airport transfer'];
 const VEHICLE_IDS: Record<string, string> = { 'Private car': 'car', SUV: 'suv', 'Jeep (4×4)': 'jeep', 'Tourist van': 'van', 'Tourist bus': 'bus', 'Airport transfer': 'airport' };
 
-const ACTIVITIES: { label: string; cats: Category[] }[] = [
+const ACTIVITIES: { label: string; cats: Category[] }[] = ([
   { label: 'Any activity', cats: [] },
   { label: 'Trekking', cats: ['Trekking'] },
-  { label: 'Peak climbing', cats: ['Peak Climbing'] },
   { label: 'Cultural tour & sightseeing', cats: ['Culture'] },
+  { label: 'Pilgrimage (Kailash, Muktinath)', cats: ['Pilgrimage'] },
+  { label: 'Peak climbing', cats: ['Peak Climbing'] },
   { label: 'Wildlife safari', cats: ['Wildlife'] },
   { label: 'Adventure (paragliding, rafting)', cats: ['Adventure'] },
   { label: 'Helicopter tour', cats: ['Heli Tours'] },
-];
+] as { label: string; cats: Category[] }[]).filter((a) => !a.cats.length || tours.some((t) => a.cats.includes(t.category)));
 
 const DURATIONS: { label: string; f: (d: number) => boolean; param?: string }[] = [
   { label: 'Any length', f: () => true },
@@ -174,8 +175,8 @@ function subLine(tab: ServiceId, f: Field, val: string): string {
 type QuickPick = { title: string; sub: string; set: Record<string, string> };
 const QUICK_PICKS: Record<ServiceId, QuickPick[]> = {
   packages: [
-    { title: 'Everest', sub: 'Base camp & Gokyo treks', set: { Destination: 'Everest' } },
-    { title: 'Annapurna', sub: 'ABC, Poon Hill, circuit', set: { Destination: 'Annapurna' } },
+    { title: 'Everest', sub: 'Everest Base Camp trek', set: { Destination: 'Everest' } },
+    { title: 'Annapurna', sub: 'Circuit, Poon Hill, Mardi Himal', set: { Destination: 'Annapurna' } },
     { title: 'Pokhara', sub: 'Lakes & easy escapes', set: { Destination: 'Pokhara' } },
     { title: 'Chitwan', sub: 'Jungle safari', set: { Destination: 'Chitwan' } },
     { title: 'Kathmandu', sub: 'Heritage & culture', set: { Destination: 'Kathmandu' } },

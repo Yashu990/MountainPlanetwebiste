@@ -199,7 +199,7 @@ export interface Promotion {
 export const PROMOTIONS: Promotion[] = [
   { id: 'autumn', eyebrow: 'Trekking season', title: 'Autumn in the Himalaya', text: 'September to November brings clear skies and the classic views. Start planning your Everest or Annapurna trek.', cta: 'See treks', to: '/explore?cat=Trekking', img: '/img/ebc.jpg', tone: 'sky', active: true },
   { id: 'culture', eyebrow: 'Culture & festivals', title: 'Janakpur & Mithila art', text: 'Add a few days in Janakpur for Janaki Mandir, Mithila painting and Terai traditions.', cta: 'Discover Janakpur', to: '/destinations/janakpur', tone: 'peach', active: true },
-  { id: 'safari', eyebrow: 'Wildlife', title: 'Chitwan jungle safari', text: 'Look for one-horned rhinos by jeep and canoe, and spend an evening with Tharu villagers by the river.', cta: 'See the safari', to: '/tour/chitwan-jungle-safari', img: '/img/chitwan.jpg', tone: 'lavender', active: true },
+  { id: 'safari', eyebrow: 'Wildlife', title: 'Chitwan jungle safari', text: 'Look for one-horned rhinos by jeep and canoe, and spend an evening with Tharu villagers by the river.', cta: 'See trips with Chitwan', to: '/explore?q=chitwan', img: '/img/chitwan.jpg', tone: 'lavender', active: true },
 ];
 
 export function livePromotions(today = new Date()) {

@@ -2,7 +2,7 @@
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, ChevronRight, ChevronRight as Crumb, Clock, Star } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, ChevronRight as Crumb, Clock } from 'lucide-react';
 import type { Tour } from '../data/tours';
 import { wrap, days } from '../lib/portal';
 
@@ -39,7 +39,7 @@ export function Rail({ children, label }: { children: ReactNode; label: string }
   );
 }
 
-/** Vertical package card: photo, title, days, rating and "From" price. */
+/** Vertical package card: photo, title, days, region and price (or "on request"). */
 export function TourCard({ t, className = '' }: { t: Tour; className?: string }) {
   return (
     <Link to={`/tour/${t.slug}`} className={`group flex flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-line transition hover:-translate-y-0.5 hover:ring-accent/40 ${className}`}>
@@ -51,11 +51,10 @@ export function TourCard({ t, className = '' }: { t: Tour; className?: string })
         <b className="line-clamp-2 text-[15px] leading-snug text-ink group-hover:text-accent-deep">{t.title}</b>
         <span className="mb-4 mt-1.5 flex items-center gap-3 text-xs text-muted">
           <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {days(t.days)}</span>
-          <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-star text-star" /> {t.rating}</span>
           <span className="truncate">{t.region}</span>
         </span>
         <span className="mt-auto flex items-end justify-between border-t border-dashed border-line pt-3">
-          <span className="text-xs text-muted">From <b className="block text-lg font-bold text-ink">US${t.price.toLocaleString()}</b></span>
+          <span className="text-xs text-muted">{t.price > 0 ? 'From' : 'Price'} <b className="block text-lg font-bold text-ink">{t.price > 0 ? `US$${t.price.toLocaleString()}` : 'On request'}</b></span>
           <span className="rounded-lg bg-forest-deep px-3 py-2 text-xs font-bold text-white transition group-hover:bg-forest">View details</span>
         </span>
       </span>

@@ -177,7 +177,7 @@ export default function EnquiryForm({ initialMessage = '', initialTrips = [] as 
                       <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" aria-hidden />
                       <span className="absolute inset-x-0 bottom-0 p-2.5 text-white">
                         <b className="line-clamp-2 block text-[13px] leading-snug">{t.title}</b>
-                        <span className="text-[11.5px] text-white/85">{t.days} days · from US${t.price.toLocaleString()}</span>
+                        <span className="text-[11.5px] text-white/85">{t.days} days{t.price > 0 ? ` · from US$${t.price.toLocaleString()}` : ''}</span>
                       </span>
                       <span className={`absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full border-2 transition ${on ? 'border-[#2A86D6] bg-[#2A86D6] text-white' : 'border-white/90 bg-black/20 text-transparent'}`} aria-hidden>
                         <Check className="h-3.5 w-3.5" />

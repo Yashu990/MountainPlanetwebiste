@@ -88,11 +88,11 @@ export function extractPrefs(raw: string, prev: Prefs): Prefs {
 
 export function recommend(p: Prefs, n = 3): Tour[] {
   const scored = tours.map((t) => {
-    let s = t.rating;
+    let s = 0;
     const hay = [t.title, t.region, t.category, ...t.tags].join(' ').toLowerCase();
     for (const i of p.interests) if (hay.includes(i)) s += 4;
     if (p.days) s -= Math.min(Math.abs(t.days - p.days) * 0.6, 8) + (t.days > p.days + 1 ? 4 : 0);
-    if (p.budget) s -= t.price > p.budget ? 9 + (t.price - p.budget) / 150 : 0;
+    if (p.budget && t.price > 0) s -= t.price > p.budget ? 9 + (t.price - p.budget) / 150 : 0;
     if (p.level) s -= Math.abs(levelOf[t.difficulty] - p.level) * 2.5;
     return { t, s };
   });
@@ -101,24 +101,22 @@ export function recommend(p: Prefs, n = 3): Tour[] {
 
 function findTourMention(m: string): Tour | undefined {
   const keys: [RegExp, string][] = [
-    [/three pass|3 pass/, 'everest-three-passes'],
-    [/everest base camp|\bebc\b/, 'everest-base-camp-trek'],
-    [/gokyo/, 'gokyo-lakes-trek'],
-    [/annapurna base camp|\babc\b|sanctuary/, 'annapurna-base-camp'],
-    [/poon ?hill|ghorepani/, 'ghorepani-poon-hill'],
-    [/annapurna circuit|thorong/, 'annapurna-circuit'],
-    [/manaslu/, 'manaslu-circuit'],
-    [/langtang/, 'langtang-valley'],
-    [/mustang|lo manthang/, 'upper-mustang'],
-    [/island peak|imja/, 'island-peak-climbing'],
-    [/heli(copter)? tour|everest heli|everest by helicopter/, 'everest-heli-tour'],
-    [/chitwan|safari/, 'chitwan-jungle-safari'],
-    [/paraglid/, 'pokhara-paragliding'],
-    [/raft/, 'trishuli-rafting'],
-    [/lumbini/, 'lumbini-pilgrimage'],
-    [/bhaktapur|nagarkot/, 'bhaktapur-nagarkot'],
-    [/kathmandu (tour|heritage|sightseeing)|heritage tour/, 'kathmandu-heritage-tour'],
-    [/pokhara (tour|retreat)|phewa/, 'pokhara-lakeside-retreat'],
+    [/everest|\bebc\b|kala patthar/, 'everest-base-camp-trek'],
+    [/annapurna circuit|thorong/, 'annapurna-circuit-trek'],
+    [/mardi/, 'mardi-himal-trek'],
+    [/poon ?hill|ghorepani/, 'ghorepani-poon-hill-trek'],
+    [/langtang|gosainkunda/, 'langtang-gosainkunda-trek'],
+    [/kailash|mansarovar|manasarovar/, 'kailash-mansarovar-via-kerung-lhasa'],
+    [/lhasa|tibet/, 'kailash-mansarovar-via-lhasa'],
+    [/muktinath/, 'muktinath-temple-trek'],
+    [/mustang|kagbeni/, 'nepal-mustang-tour'],
+    [/bhutan|paro|thimphu|tiger.?s nest/, 'bhutan-tour'],
+    [/polyandry|humla|simikot/, 'land-of-polyandry-humla'],
+    [/golden triangle|chitwan|safari/, 'golden-triangle-nepal'],
+    [/lumbini/, 'nepal-tour-10-days'],
+    [/raft/, 'amazing-nepal'],
+    [/economy|budget tour|kathmandu (and|&) pokhara/, 'nepal-economy-tour'],
+    [/bhaktapur|nagarkot|kathmandu (tour|heritage|sightseeing)|heritage tour/, 'grand-tour-of-nepal'],
   ];
   for (const [re, slug] of keys) if (re.test(m)) return tours.find((t) => t.slug === slug);
 }
@@ -206,7 +204,7 @@ export function respond(input: string, prev: Prefs): { reply: AgentReply; prefs:
 
   if (tour && !/\b(recommend|suggest|similar|alternative)\b/.test(m)) {
     return r({
-      text: `**${tour.title}** — ${tour.days} day${tour.days > 1 ? 's' : ''}, ${tour.difficulty.toLowerCase()}, max altitude ${tour.maxAlt.toLocaleString()}m, from **${fmt(tour.price)}** pp.\n\n${tour.summary}\n\n**Best season:** ${tour.season}`,
+      text: `**${tour.title}** — ${tour.days} day${tour.days > 1 ? 's' : ''}, ${tour.difficulty.toLowerCase()}, max altitude ${tour.maxAlt.toLocaleString()}m${tour.price > 0 ? `, from **${fmt(tour.price)}** pp` : ''}.\n\n${tour.summary}\n\n**Best season:** ${tour.season}`,
       tours: [tour.slug],
       chips: [`Book ${tour.title}`, 'Best time to visit', 'Show popular trips'],
     });
@@ -217,7 +215,7 @@ export function respond(input: string, prev: Prefs): { reply: AgentReply; prefs:
 
   if (/^plan my trip$/.test(m) || (wantsPlan && !hasPrefs)) {
     if (/popular/.test(m)) {
-      return r({ text: 'Here are our most-loved journeys this season:', tours: ['everest-base-camp-trek', 'annapurna-base-camp', 'ghorepani-poon-hill'], chips: ['Something shorter', 'Something off the beaten path'] });
+      return r({ text: 'Here are our most-loved journeys this season:', tours: ['everest-base-camp-trek', 'annapurna-circuit-trek', 'ghorepani-poon-hill-trek'], chips: ['Something shorter', 'Something off the beaten path'] });
     }
     return r({
       text: 'Let’s design your Himalayan story! ✨ Tell me:\n• **How many days** do you have?\n• Your **budget** per person?\n• **Fitness level** — easy, moderate or challenging?\n• What excites you — Everest, culture, wildlife, adventure?',
@@ -244,8 +242,8 @@ export function respond(input: string, prev: Prefs): { reply: AgentReply; prefs:
     return { reply: { text: `Here are shorter options (~${p.days} days):`, tours: recommend(p).map((t) => t.slug) }, prefs: p };
   }
   if (/cheaper/.test(m)) {
-    const p = { ...prefs, budget: Math.round(((prefs.budget ?? 1500) * 0.6) / 50) * 50 };
-    return { reply: { text: `Great value picks under ~${fmt(p.budget!)}:`, tours: recommend(p).map((t) => t.slug) }, prefs: p };
+    const p = { ...prefs, days: Math.max(4, (prefs.days ?? 10) - 3), interests: [...prefs.interests, 'economy'] };
+    return { reply: { text: 'Good-value options: shorter trips, and 3★ hotels keep the price down. Ask us for a quote on any of these:', tours: recommend(p).map((t) => t.slug) }, prefs: p };
   }
   if (/more challenging|harder/.test(m)) {
     const p: Prefs = { ...prefs, level: 3 };
@@ -256,8 +254,8 @@ export function respond(input: string, prev: Prefs): { reply: AgentReply; prefs:
   }
 
   if (/\b(how much|cost|price|expensive|cheap)\b/.test(m)) {
-    const cheapest = [...tours].sort((a, b) => a.price - b.price).slice(0, 3);
-    return r({ text: `Our journeys range from **${fmt(cheapest[0].price)}** (day adventures) to **$2,650** (Island Peak climbing). Classic treks like Annapurna Base Camp start around **$990**. Tell me your budget and I’ll match trips to it.`, tours: cheapest.map((t) => t.slug), chips: ['Under $500', 'Under $1500', 'Plan my trip'] });
+    const shortest = [...tours].sort((a, b) => a.days - b.days).slice(0, 3);
+    return r({ text: 'Prices depend on your dates, group size and hotel category (3★, 4★ or 5★), so our team sends you an exact quote, usually within a day. The shortest trips, like these, cost the least:', tours: shortest.map((t) => t.slug), chips: ['Get a free quote', 'Plan my trip'] });
   }
 
   const guide = guides.find((g) => g.title.toLowerCase().split(' ').some((w) => w.length > 5 && m.includes(w)));

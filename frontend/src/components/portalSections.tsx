@@ -87,7 +87,8 @@ const TRENDING = ['Everest', 'Annapurna', 'Pokhara', 'Chitwan', 'Kathmandu', 'Up
 export function TrendingDestinations() {
   const items = TRENDING.map((n) => destinations.find((d) => d.name === n)!).filter(Boolean).map((d) => {
     const matching = tours.filter((t) => `${t.title} ${t.region} ${t.tags.join(' ')}`.toLowerCase().includes(d.q));
-    const from = matching.length ? Math.min(...matching.map((t) => t.price)) : null;
+    const priced = matching.filter((t) => t.price > 0);
+    const from = priced.length ? Math.min(...priced.map((t) => t.price)) : null;
     return { d, from };
   });
   return (

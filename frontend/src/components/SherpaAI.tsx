@@ -85,7 +85,7 @@ export default function SherpaAI() {
             onClick={() => setAgentOpen(true)}
             aria-label="Ask Mountain Planet — open the trip planner"
             title="Ask MP: your trip planner"
-            className="group fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-[60] grid h-14 w-14 place-items-center rounded-full bg-white p-[3px] shadow-[0_14px_34px_-10px_rgba(14,51,80,.6)] ring-1 ring-[#7BD88F]/70 transition hover:-translate-y-0.5 lg:bottom-6 md:right-6"
+            className="group fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-[60] grid h-14 w-14 place-items-center rounded-full bg-white p-[3px] shadow-[0_14px_34px_-10px_rgba(14,51,80,.6)] ring-1 ring-[#7BD88F]/70 transition hover:-translate-y-0.5 lg:bottom-6 md:right-6"
           >
             <img src="/img/ask-mp-avatar.jpg" alt="" width="320" height="320" className="mp-bob h-full w-full rounded-full object-cover" />
             <span className="absolute right-0.5 top-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-400" aria-hidden />

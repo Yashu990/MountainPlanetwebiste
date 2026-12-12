@@ -10,7 +10,6 @@ import Footer from './components/Footer';
 import SherpaAI from './components/SherpaAI';
 import Home from './pages/Home';
 import { WhatsAppFloat } from './components/WhatsApp';
-import MobileTabBar from './components/MobileTabBar';
 import { PageLoader } from './components/ui';
 
 // Every page except Home is loaded on demand, so the first visit downloads less.
@@ -160,11 +159,6 @@ function CustomerFloats() {
   return <><SherpaAI /><WhatsAppFloat /></>;
 }
 
-function TabBar() {
-  const { pathname } = useLocation();
-  return /^\/plan(-trip)?\b/.test(pathname) ? null : <MobileTabBar />;
-}
-
 export default function App() {
   // The trip-planner chat (e.g. opened from a QR code at an event) skips the intro so it opens at once.
   const [ready, setReady] = useState(() => introSeen() || /^\/plan(-trip)?\b/.test(window.location.pathname));
@@ -183,7 +177,6 @@ export default function App() {
         </main>
         <Footer />
         <CustomerFloats />
-        <TabBar />
       </StoreProvider>
       </AuthProvider>
       </MotionConfig>

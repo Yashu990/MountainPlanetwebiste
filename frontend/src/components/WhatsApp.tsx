@@ -42,7 +42,7 @@ export function WhatsAppFloat() {
       rel="noreferrer"
       aria-label={`Chat with Mountain Planet Nepal on WhatsApp (${WHATSAPP_DISPLAY})`}
       title="Chat with us on WhatsApp"
-      className="wa-ring fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4 z-[60] grid h-14 w-14 place-items-center rounded-full bg-whatsapp text-white shadow-[0_14px_34px_-10px_rgba(37,211,102,.7)] transition hover:-translate-y-0.5 lg:bottom-6 md:left-6"
+      className="wa-ring fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-[60] grid h-14 w-14 place-items-center rounded-full bg-whatsapp text-white shadow-[0_14px_34px_-10px_rgba(37,211,102,.7)] transition hover:-translate-y-0.5 lg:bottom-6 md:left-6"
     >
       <WhatsAppIcon className="h-8 w-8" />
     </a>

@@ -7,8 +7,7 @@ import { HOME_SLIDES, MobileHero } from '../HeroSlides';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, Plane, Info, CloudSun, Route, Mail, Camera, Plus,
-  Luggage, BedDouble, House, Car, Compass, MapPin, BookOpen, Tag, FileCheck, CalendarDays, Mountain, Heart, CircleHelp,
+  ArrowRight, Info, CloudSun, Route, Mail, Camera, Plus, Tag, FileCheck, CalendarDays, Mountain, Heart, CircleHelp,
 } from 'lucide-react';
 import { useStories, type Story } from '../../lib/stories';
 import ServiceIcon from '../ServiceIcon';
@@ -25,29 +24,14 @@ import { STORY } from '../../data/company';
 /* ------------------------------------------------------------- hero + search */
 
 export function PortalHero() {
-  const tiles = [
-    { label: 'Holidays', sub: 'Treks & tours', to: '/explore', icon: Luggage, tone: 'holidays' as IconTone },
-    { label: 'Flights', sub: 'Mountain flights', to: '/flights', icon: Plane, tone: 'flights' as IconTone },
-    { label: 'Hotels', sub: 'Stays & resorts', to: '/stays', icon: BedDouble, tone: 'hotels' as IconTone },
-  ];
-  const more = [
-    { label: 'Homestays', to: '/homestays', icon: House, tone: 'homestays' as IconTone },
-    { label: 'Car Rentals', to: '/car-rentals', icon: Car, tone: 'cars' as IconTone },
-    { label: 'Activities', to: '/activities', icon: Compass, tone: 'activities' as IconTone },
-    { label: 'Destinations', to: '/destinations', icon: MapPin, tone: 'destinations' as IconTone },
-    { label: 'Plan a Trip', to: '/plan', icon: Route, tone: 'plan' as IconTone },
-    { label: 'Travel Guides', to: '/explore?cat=Guides', icon: BookOpen, tone: 'guides' as IconTone },
-    { label: 'Stories', to: '/stories', icon: Camera, tone: 'stories' as IconTone },
-    { label: 'Kailash Yatra', to: '/yatra', icon: Mountain, tone: 'kailash' as IconTone },
-  ];
   return (
     <section aria-label="Search and services">
       <h1 className="sr-only">Mountain Planet Nepal: treks, tours, stays and transport across Nepal</h1>
 
       {/* phones and tablets: full-screen photo hero with a one-line search */}
       <div className="lg:hidden"><MobileHero slides={HOME_SLIDES} /></div>
-      {/* desktop: the photo band with the full search bar; tablets and desktop: the link strip */}
-      <div className="hidden md:block">
+      {/* desktop: the photo band with the full search bar; every size: the strip of quick links */}
+      <div>
         <div className="hidden lg:block"><BookingWidget overlap={false} portal fixed bg="/img/hero/poonhill-panorama.jpg" heading="Holidays in Nepal, planned by locals" slides={HOME_SLIDES} /></div>
         {/* light strip of extra links under the band */}
         <nav aria-label="More ways to plan" className="border-b border-line bg-white">
@@ -63,30 +47,6 @@ export function PortalHero() {
         </nav>
       </div>
 
-      {/* phones: big service tiles + an icon grid, like a travel app */}
-      <div className={`${wrap} pt-4 md:hidden`}>
-        <ul className="grid grid-cols-3 gap-2.5">
-          {tiles.map(({ label, sub, to, icon: I, tone }) => (
-            <li key={label}>
-              <Link to={to} className="relative flex h-[118px] flex-col overflow-hidden rounded-2xl bg-white p-3 shadow-card ring-1 ring-line active:scale-[.98]">
-                <b className="text-[15px] font-bold text-ink">{label}</b>
-                <span className="text-[11px] font-semibold text-forest">{sub}</span>
-                <ServiceIcon icon={I} tone={tone} size={52} className="absolute bottom-2.5 right-2.5" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <ul className="mt-3 grid grid-cols-4 gap-y-4 rounded-2xl bg-white px-2 py-4 shadow-card ring-1 ring-line">
-          {more.map(({ label, to, icon: I, tone }) => (
-            <li key={label}>
-              <Link to={to} className="group flex flex-col items-center gap-1.5 text-center text-[12px] font-semibold leading-tight text-ink">
-                <ServiceIcon icon={I} tone={tone} size={46} />
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
     </section>
   );
 }

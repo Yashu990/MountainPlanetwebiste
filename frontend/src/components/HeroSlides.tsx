@@ -98,8 +98,8 @@ export function MobileHero({ slides }: { slides: HeroSlide[] }) {
     <div ref={pin} className="relative h-[150svh]">
       <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#0E3350]">
         <SlideBackdrop slides={slides} index={index} pinRef={pin} />
-        {/* text sits above the bottom bar and the floating buttons */}
-        <div className="absolute inset-x-0 bottom-0 px-4 pb-[calc(9.5rem+env(safe-area-inset-bottom))] sm:px-8">
+        {/* text sits above the floating WhatsApp and Ask MP buttons */}
+        <div className="absolute inset-x-0 bottom-0 px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-8">
           <div key={index} className="min-h-[100px] text-center">
             <p className="hero-eyebrow text-[11.5px] font-bold uppercase tracking-[0.25em] text-[#FFD08A] [text-shadow:0_1px_8px_rgba(0,0,0,.6)] sm:text-[13px]">{s.eyebrow}</p>
             <p className="mx-auto mt-2 line-clamp-2 max-w-xl text-[31px] font-bold leading-[1.1] text-white drop-shadow-[0_3px_12px_rgba(0,0,0,.5)] sm:text-[40px]">

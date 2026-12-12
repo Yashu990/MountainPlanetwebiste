@@ -34,6 +34,15 @@ export async function fetchTourReviews(slug: string): Promise<Review[]> {
   return (data as Row[]).map((r) => ({ id: r.id, name: r.name, country: r.country ?? '', rating: r.rating, text: r.text, createdAt: r.created_at }));
 }
 
+/** Latest approved reviews across all packages (home page). */
+export async function fetchLatestReviews(limit = 12): Promise<(Review & { tourSlug: string })[]> {
+  if (!supabase) return [];
+  const { data, error } = await supabase.from('reviews').select('id, created_at, name, country, rating, text, tour_slug')
+    .eq('approved', true).not('tour_slug', 'is', null).order('created_at', { ascending: false }).limit(limit);
+  if (error) throw error;
+  return (data as (Row & { tour_slug: string })[]).map((r) => ({ id: r.id, name: r.name, country: r.country ?? '', rating: r.rating, text: r.text, createdAt: r.created_at, tourSlug: r.tour_slug }));
+}
+
 /** Saves the review for approval. The visitor must be logged in. */
 export async function submitTourReview(slug: string, userId: string, input: ReviewInput): Promise<void> {
   if (!supabase) throw new Error('Reviews are not available right now.');

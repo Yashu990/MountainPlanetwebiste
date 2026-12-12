@@ -1,3 +1,4 @@
+import { ExploreTheWorld, PeaksAndTrails, TravelLoversExperiences, UnchartedJourneys } from '../components/home/HomeLiveSections';
 import { PortalHero, PortalOffers, PortalInfo, PortalStories, PortalQuickLinks } from '../components/home/HomePortal';
 import { TopFlightRoutes, FavouritePlacesToStay, HotelsForEveryMood, WhyBookWithUs, TravelGuides, HeritageRail, FestivalsRail } from '../components/portalSections';
 import { TrendingDestinationsPastel, KailashPackages, SpecialYatra, NepalTourPackages, TalkToExpert } from '../components/yatraSections';
@@ -11,6 +12,10 @@ export default function Home() {
     <div className="-mb-24 bg-white pb-4">
       <PortalHero />
       <PortalOffers />
+      <ExploreTheWorld />
+      <PeaksAndTrails />
+      <TravelLoversExperiences />
+      <UnchartedJourneys />
       <TrendingDestinationsPastel />
       <KailashPackages />
       <SpecialYatra />

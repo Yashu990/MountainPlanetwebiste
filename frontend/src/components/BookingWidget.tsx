@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SlideBackdrop, SlideCaption, useAutoSlide, type HeroSlide } from './HeroSlides';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Plane, BedDouble, House, Luggage, Car, Mountain, MapPin, CalendarDays, Users, Search, Clock, Info, Mail, X, ArrowRight, CircleAlert, DoorOpen, Compass, Pencil, ArrowLeftRight, CheckCircle2, Loader2, PlaneTakeoff, Route } from 'lucide-react';
@@ -247,7 +248,11 @@ const inputCls = (bad = false) => `mt-1.5 h-12 w-full rounded-2xl border bg-whit
 
 type Phase = 'form' | 'searching' | 'results' | 'request';
 
-export default function BookingWidget({ initial = 'packages', overlap = true, prefill, title, portal = false, heading, bg, bare = false }: { initial?: ServiceId; overlap?: boolean; prefill?: Record<string, string>; title?: string; /** Compact travel-portal look used on the home page. */ portal?: boolean; /** Kept for older callers: the band never shows service pills now. */ fixed?: boolean; /** Portal only: faded title on the right of the band. */ heading?: string; /** Portal only: background photo behind the band. */ bg?: string; /** Portal only: no band of its own (it sits inside a page header that has one). */ bare?: boolean }) {
+export default function BookingWidget({ initial = 'packages', overlap = true, prefill, title, portal = false, heading, bg, bare = false, slides }: { initial?: ServiceId; overlap?: boolean; prefill?: Record<string, string>; title?: string; /** Compact travel-portal look used on the home page. */ portal?: boolean; /** Kept for older callers: the band never shows service pills now. */ fixed?: boolean; /** Portal only: faded title on the right of the band. */ heading?: string; /** Portal only: background photo behind the band. */ bg?: string; /** Portal only: no band of its own (it sits inside a page header that has one). */ bare?: boolean; /** Portal only: changing photos with a title, behind the search bar. */ slides?: HeroSlide[] }) {
+  const [heroPaused, setHeroPaused] = useState(false);
+  const [slide] = useAutoSlide(slides?.length ?? 0, heroPaused);
+  // home hero: a slimmer, pill-shaped search bar
+  const pill = !!slides?.length;
   const [tab, setTab] = useState<ServiceId>(initial);
   const auth = useAuth();
   // flights: one way or round trip (Return date only shows for round trips)
@@ -515,8 +520,8 @@ export default function BookingWidget({ initial = 'packages', overlap = true, pr
       <section aria-label={title ?? 'Search and enquire'} className="relative z-20">
         <datalist id="mp-places">{PLACES.map((p) => <option key={p} value={p} />)}</datalist>
         <datalist id="mp-airports">{AIRPORTS.map((p) => <option key={p} value={p} />)}</datalist>
-        <div className={`relative overflow-hidden ${bare ? 'pb-8 pt-1 sm:pb-10' : bg ? 'bg-[#0E3350] pb-10 pt-14 sm:pb-12 sm:pt-20' : 'bg-gradient-to-r from-[#1A5FA8] via-[#2A7FCC] to-[#45AFE6] pb-6 pt-4 sm:pb-7 sm:pt-5'}`}>
-          {bg && (
+        <div className={`relative overflow-hidden ${bare ? 'pb-8 pt-1 sm:pb-10' : slides?.length ? 'bg-[#0E3350] pb-10 pt-16 sm:pb-14 sm:pt-24 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:pb-16 lg:pt-[110px]' : bg ? 'bg-[#0E3350] pb-10 pt-14 sm:pb-12 sm:pt-20' : 'bg-gradient-to-r from-[#1A5FA8] via-[#2A7FCC] to-[#45AFE6] pb-6 pt-4 sm:pb-7 sm:pt-5'}`}>
+          {slides?.length ? <SlideBackdrop slides={slides} index={slide} /> : bg && (
             <>
               <img src={bg} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
               {/* blue tint keeps the portal look and the white text readable */}
@@ -524,8 +529,15 @@ export default function BookingWidget({ initial = 'packages', overlap = true, pr
               <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#0E3350]/60 to-transparent" aria-hidden />
             </>
           )}
+          {pill && (
+            <a href="#offers-title" aria-label="Scroll down" className="scroll-cue absolute bottom-7 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-white/80 lg:flex">
+              <span className="relative block h-9 w-[22px] rounded-full border-2 border-white/70"><span className="scroll-cue-dot absolute left-1/2 top-1.5 h-2 w-1 -translate-x-1/2 rounded-full bg-white" /></span>
+              Scroll
+            </a>
+          )}
           <div className="relative mx-auto w-full max-w-[1220px] px-3 sm:px-6">
-            {(bg || heading || tab === 'flights') && <div className="flex items-center justify-between gap-4">
+            {slides?.length ? <SlideCaption slides={slides} index={slide} /> : null}
+            {(slides?.length ? tab === 'flights' : (bg || heading || tab === 'flights')) && <div className="flex items-center justify-between gap-4">
               {/* the header already has the service tabs, so the band only shows the flights trip type */}
               {tab === 'flights' ? (
                   <div role="radiogroup" aria-label="Trip type" className="flex gap-1.5 py-0.5">
@@ -538,12 +550,13 @@ export default function BookingWidget({ initial = 'packages', overlap = true, pr
                     ))}
                   </div>
               ) : <span />}
-              <p className={`hidden shrink-0 font-bold md:block ${bg ? 'text-[26px] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,.45)]' : 'text-[20px] text-white/55'}`}>{heading ?? 'Plan Nepal with locals'}</p>
+              {!slides?.length && <p className={`hidden shrink-0 font-bold md:block ${bg ? 'text-[26px] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,.45)]' : 'text-[20px] text-white/55'}`}>{heading ?? 'Plan Nepal with locals'}</p>}
             </div>}
 
             {/* one white search bar: segments split by thin lines, big bold values, orange button on the end */}
             <form id="booking-panel" role="search" aria-label={title ?? t.label} noValidate onSubmit={submit}
-              className={`flex flex-col overflow-hidden rounded-xl bg-white ${bg || heading || tab === 'flights' ? 'mt-3.5' : 'mt-1'} shadow-[0_14px_34px_-12px_rgba(10,40,80,.55)] lg:flex-row`}>
+              onFocusCapture={() => setHeroPaused(true)} onBlurCapture={() => setHeroPaused(false)} onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)}
+              className={`flex flex-col overflow-hidden rounded-xl bg-white ${bg || heading || tab === 'flights' ? 'mt-3.5' : 'mt-1'} shadow-[0_14px_34px_-12px_rgba(10,40,80,.55)] lg:flex-row ${pill ? 'hero-rise lg:mx-auto lg:max-w-[940px] lg:rounded-full lg:p-1.5 lg:pl-3' : ''}`}>
               <div className="grid flex-1 grid-cols-2 lg:flex lg:divide-x lg:divide-line">
                 {shownFields.map((f, i) => {
                   const err = errors[f.key];
@@ -554,19 +567,19 @@ export default function BookingWidget({ initial = 'packages', overlap = true, pr
                   const val = v(f.key);
                   return (
                     <div key={id} style={{ flex: `${grow} 1 0` }}
-                      className={`relative min-w-0 border-b border-line px-4 py-3 transition focus-within:bg-sky/50 lg:border-b-0 lg:px-4 lg:py-3.5 ${wide ? 'col-span-2' : i % 2 === 1 || shownFields[i - 1]?.type === 'text' ? '' : 'border-r lg:border-r-0'} ${err ? 'bg-red-50' : ''}`}>
+                      className={`relative min-w-0 border-b border-line px-4 py-3 transition focus-within:bg-sky/50 lg:border-b-0 ${pill ? 'lg:px-5 lg:py-1.5' : 'lg:px-4 lg:py-3.5'} ${wide ? 'col-span-2' : i % 2 === 1 || shownFields[i - 1]?.type === 'text' ? '' : 'border-r lg:border-r-0'} ${err ? 'bg-red-50' : ''}`}>
                       <label htmlFor={id} className="block text-[11px] font-semibold uppercase tracking-wide text-muted">
                         {f.label.replace(' (optional)', '')}{f.required && <span className="text-red-600" aria-hidden> *</span>}
                       </label>
                       {f.type === 'text' && (
                         <input id={id} value={val} onChange={(e) => set(f.key, e.target.value)} placeholder={f.placeholder.split(/[,…]/)[0].trim()} list={f.list} autoComplete="off" maxLength={80}
                           required={f.required} aria-invalid={!!err} aria-describedby={`${id}-sub`}
-                          className="mt-0.5 block w-full truncate bg-transparent text-[22px] font-bold leading-tight text-ink outline-none placeholder:text-ink/25" />
+                          className={`mt-0.5 block w-full truncate bg-transparent font-bold leading-tight text-ink outline-none placeholder:text-ink/25 ${pill ? 'text-[22px] lg:text-[17px]' : 'text-[22px]'}`} />
                       )}
                       {f.type === 'date' && (
                         <>
                           <span className="mt-0.5 block whitespace-nowrap leading-tight text-ink" aria-hidden>
-                            {val ? <><b className="text-[24px] font-bold">{bigDate(val).day}</b> <span className="text-[15px] font-semibold">{bigDate(val).month}</span></> : <b className="text-[18px] font-bold text-ink/30">Add date</b>}
+                            {val ? <><b className={`font-bold ${pill ? 'text-[24px] lg:text-[17px]' : 'text-[24px]'}`}>{bigDate(val).day}</b> <span className="text-[15px] font-semibold lg:text-[14px]">{bigDate(val).month}</span></> : <b className={`font-bold text-ink/30 ${pill ? 'text-[18px] lg:text-[16px]' : 'text-[18px]'}`}>Add date</b>}
                           </span>
                           {/* the real date input covers the segment, so a click anywhere opens the calendar */}
                           <input id={id} type="date" value={val} min={(f.after && v(f.after)) || today()} onChange={(e) => set(f.key, e.target.value)}
@@ -577,11 +590,11 @@ export default function BookingWidget({ initial = 'packages', overlap = true, pr
                       )}
                       {f.type === 'select' && (
                         <select id={id} value={selectVal(f)} onChange={(e) => set(f.key, e.target.value)} aria-describedby={`${id}-sub`}
-                          className="mt-0.5 block w-full cursor-pointer truncate bg-transparent !pr-6 text-[18px] font-bold leading-tight text-ink outline-none [background-position:right_0_center]">
+                          className={`mt-0.5 block w-full cursor-pointer truncate bg-transparent !pr-6 font-bold leading-tight text-ink outline-none [background-position:right_0_center] ${pill ? 'text-[18px] lg:text-[16px]' : 'text-[18px]'}`}>
                           {f.options.map((o) => <option key={o}>{o}</option>)}
                         </select>
                       )}
-                      <p id={`${id}-sub`} className={`mt-0.5 truncate text-[12px] ${err ? 'font-semibold text-red-700' : 'text-muted'}`}>{err ?? subLine(tab, f, val)}</p>
+                      <p id={`${id}-sub`} className={`mt-0.5 truncate text-[12px] ${pill ? 'lg:text-[11.5px]' : ''} ${err ? 'font-semibold text-red-700' : 'text-muted'}`}>{err ?? subLine(tab, f, val)}</p>
                       {tab === 'flights' && f.key === 'From' && (
                         <button type="button" onClick={swapFlight} aria-label="Swap departure and arrival"
                           className="absolute bottom-0 right-5 z-10 grid h-8 w-8 translate-y-1/2 place-items-center rounded-full bg-white text-accent-deep shadow-card ring-1 ring-line transition hover:text-accent lg:bottom-auto lg:right-0 lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-1/2">
@@ -593,13 +606,13 @@ export default function BookingWidget({ initial = 'packages', overlap = true, pr
                 })}
               </div>
               <button type="submit" disabled={phase === 'searching'}
-                className="flex h-14 shrink-0 items-center justify-center gap-2 bg-gradient-to-b from-[#F7941D] to-[#EE6A12] px-8 text-[20px] font-bold uppercase tracking-wide text-white transition hover:brightness-105 active:brightness-95 disabled:opacity-80 lg:h-auto lg:w-[170px] lg:px-4">
+                className={`flex h-14 shrink-0 items-center justify-center gap-2 bg-gradient-to-b from-[#F7941D] to-[#EE6A12] px-8 text-[20px] font-bold uppercase tracking-wide text-white transition hover:brightness-105 active:brightness-95 disabled:opacity-80 lg:h-auto lg:px-4 ${pill ? 'lg:w-[136px] lg:rounded-full lg:text-[16px] lg:shadow-[0_8px_18px_-8px_rgba(238,106,18,.8)]' : 'lg:w-[170px]'}`}>
                 {phase === 'searching' ? <Loader2 className="h-5 w-5 animate-spin" /> : null} {phase === 'searching' ? 'Searching' : 'Search'}
               </button>
             </form>
 
             {/* popular searches, styled like a travel portal's optional fare cards */}
-            {picks.length > 0 && (
+            {picks.length > 0 && !slides?.length && (
               <div className="mt-4 flex items-center gap-3">
                 <p className="hidden shrink-0 text-[15px] font-bold leading-tight text-white sm:block">Popular<br /><span className="text-[13px] font-semibold text-white/80">(Optional):</span></p>
                 <div className="no-scrollbar -mx-3 flex gap-2.5 overflow-x-auto px-3 sm:mx-0 sm:px-0">

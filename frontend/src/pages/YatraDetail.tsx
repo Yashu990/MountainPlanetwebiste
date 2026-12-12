@@ -65,7 +65,7 @@ export default function YatraDetail() {
             <p className="text-xs text-muted">{p.price ? 'per person' : 'Tell us your dates and group size for a quote'}</p>
             <div className="mt-5 space-y-2.5">
               <WhatsAppButton message={`Hello Mountain Planet Nepal, I would like details and price for "${p.title}" (${duration}).`} label="Enquire on WhatsApp" className="w-full !rounded-xl" />
-              <a href={`tel:+${WHATSAPP_NUMBER}`} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F9CB1C] py-3 font-semibold text-ink hover:brightness-95"><PhoneCall className="h-4 w-4" /> Call {WHATSAPP_DISPLAY}</a>
+              <a href={`tel:+${WHATSAPP_NUMBER}`} className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest py-3 font-semibold text-white hover:bg-forest-deep"><PhoneCall className="h-4 w-4" /> Call {WHATSAPP_DISPLAY}</a>
               <Link to={`/plan?msg=${encodeURIComponent(`I'm interested in: ${p.title}`)}`} className="flex w-full items-center justify-center rounded-xl py-2.5 text-sm font-semibold text-ink-soft ring-1 ring-line hover:bg-canvas">Send a detailed request</Link>
             </div>
           </div>

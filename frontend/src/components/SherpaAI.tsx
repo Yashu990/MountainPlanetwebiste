@@ -84,17 +84,12 @@ export default function SherpaAI() {
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setAgentOpen(true)}
             aria-label="Ask Mountain Planet — open the trip planner"
-            className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-[60] flex items-center gap-3 rounded-full bg-white p-1.5 text-ink shadow-[0_14px_40px_-10px_rgba(38,53,45,.35)] ring-1 ring-line transition hover:-translate-y-0.5 lg:bottom-6 md:right-6 md:py-2 md:pl-2 md:pr-5"
+            title="Ask MP: your trip planner"
+            className="group fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-[60] grid h-14 w-14 place-items-center rounded-full bg-white p-[3px] shadow-[0_14px_34px_-10px_rgba(14,51,80,.6)] ring-1 ring-[#7BD88F]/70 transition hover:-translate-y-0.5 lg:bottom-6 md:right-6"
           >
-            <span className="relative grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-gold to-ember">
-              <Sparkles className="h-5 w-5" />
-              <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-400" />
-            </span>
-            <span className="hidden text-left leading-tight md:block">
-              <span className="block text-sm font-bold">Ask MP</span>
-              <span className="block text-xs text-muted">Your trip planner · online</span>
-              <span className="mt-1 flex w-fit items-center gap-1.5 rounded-md bg-white px-1.5 py-0.5"><span className="text-[8px] font-bold uppercase tracking-[0.2em] text-[#4b2a8a]/70">Powered by</span><img src="/boticx-logo.jpg" alt="Boticx Labs" className="h-5 w-auto" /></span>
-            </span>
+            <img src="/img/ask-mp-avatar.jpg" alt="" width="320" height="320" className="mp-bob h-full w-full rounded-full object-cover" />
+            <span className="absolute right-0.5 top-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-400" aria-hidden />
+            <span className="pointer-events-none absolute right-full mr-3 hidden whitespace-nowrap rounded-full bg-[#0E3350] px-3 py-1.5 text-[12.5px] font-bold text-white opacity-0 shadow-lg transition group-hover:opacity-100 md:block">Ask MP</span>
           </motion.button>
         )}
       </AnimatePresence>
@@ -121,7 +116,7 @@ export default function SherpaAI() {
                 <div className="absolute inset-0 bg-gradient-to-b from-sage/40 to-sage" />
                 <div className="relative flex items-center gap-3">
                   <span className="grid h-12 w-12 place-items-center overflow-hidden rounded-2xl bg-white ring-1 ring-line">
-                    <img src="/logo-mark.webp" alt="" className="h-8 w-auto" />
+                    <img src="/img/ask-mp-avatar.jpg" alt="" className="h-full w-full object-cover" />
                   </span>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 font-display text-lg font-semibold">

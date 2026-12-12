@@ -76,7 +76,7 @@ export default function IndiaTravel() {
           </table>
         </div>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link to="/yatra/muktinath-by-road-from-gorakhpur" className="inline-flex items-center gap-1.5 rounded-lg bg-[#2E2A7A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#3A3594]">Muktinath by road from Gorakhpur <ArrowRight className="h-4 w-4" /></Link>
+          <Link to="/yatra/muktinath-by-road-from-gorakhpur" className="inline-flex items-center gap-1.5 rounded-lg bg-[#1A5FA8] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#164F8C]">Muktinath by road from Gorakhpur <ArrowRight className="h-4 w-4" /></Link>
           <Link to="/yatra/kailash-mansarovar-ex-nepalgunj" className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-ink ring-1 ring-line hover:bg-canvas">Kailash from Nepalgunj <ArrowRight className="h-4 w-4" /></Link>
         </div>
       </section>

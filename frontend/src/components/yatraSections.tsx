@@ -18,13 +18,13 @@ import { WhatsAppIcon } from './BookingWidget';
 import { wrap } from '../lib/portal';
 
 const nd = (n: number, d: number) => `${n} Night${n === 1 ? '' : 's'} / ${d} Day${d === 1 ? '' : 's'}`;
-const DOTS = ['bg-[#F4D35E]', 'bg-[#7FD1C7]', 'bg-[#C3A6E8]'];
+const DOTS = ['bg-forest', 'bg-accent', 'bg-[#7FC4A0]'];
 const cardW = 'w-[84%] shrink-0 sm:w-[calc(50%-8px)] lg:w-[calc(25%-12px)]';
 
 /** Small decorative divider under section titles. */
 function Ornament() {
   return (
-    <svg viewBox="0 0 340 24" className="mx-auto mt-3 h-5 w-64 text-[#D7262E]" aria-hidden="true">
+    <svg viewBox="0 0 340 24" className="mx-auto mt-3 h-5 w-64 text-forest" aria-hidden="true">
       <path d="M10 12h120M210 12h120" stroke="currentColor" strokeWidth="1.6" />
       <path d="M2 12l8-5 8 5-8 5zM322 12l8-5 8 5-8 5z" fill="currentColor" />
       <path d="M150 12c0-6 8-8 12-3 2-7 14-7 16 0 4-5 12-3 12 3s-8 8-12 3c-2 7-14 7-16 0-4 5-12 3-12-3z" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -36,7 +36,7 @@ function Ornament() {
 function Heading({ id, children, intro }: { id: string; children: React.ReactNode; intro?: string }) {
   return (
     <div className="text-center">
-      <h2 id={id} className="text-[26px] font-bold tracking-tight text-[#3F4B5B] sm:text-[38px]">{children}</h2>
+      <h2 id={id} className="title-line text-[26px] font-bold tracking-tight text-ink sm:text-[38px]">{children}</h2>
       {intro ? <p className="mx-auto mt-4 max-w-5xl text-[15px] leading-relaxed text-ink sm:text-[17px]">{intro}</p> : <Ornament />}
     </div>
   );
@@ -44,7 +44,7 @@ function Heading({ id, children, intro }: { id: string; children: React.ReactNod
 
 /* ------------------------------------------------------------------ trending destinations (pastel cards) */
 
-const PASTELS = ['bg-[#F1F9E6]', 'bg-[#E9F1FD]', 'bg-[#FDF1DF]', 'bg-[#FDD9DF]'];
+const PASTELS = ['bg-[#EAF5EF]', 'bg-[#DCEFFA]', 'bg-[#F2EEFA]', 'bg-[#EFF7FC]'];
 
 export function TrendingDestinationsPastel() {
   const fromDest = (name: string) => destinations.find((d) => d.name === name);
@@ -70,7 +70,7 @@ export function TrendingDestinationsPastel() {
                 ? <Photo slug={it.photo} alt={it.name} className="aspect-square rounded-lg" />
                 : <img src={it.img} alt={it.name} loading="lazy" className="aspect-square w-full rounded-lg object-cover" />}
               <b className="mt-3 block truncate px-1 text-[16px] font-bold text-ink">{it.name}</b>
-              <span className="mt-1 block text-[15px] font-bold text-[#D7262E] group-hover:underline">Know More</span>
+              <span className="mt-1 block text-[15px] font-bold text-forest group-hover:underline">Know More</span>
             </Link>
           ))}
         </Rail>
@@ -88,7 +88,7 @@ function PackageCard({ c }: { c: CardData }) {
     <article className={`group flex flex-col overflow-hidden rounded-xl bg-white shadow-[0_8px_26px_-14px_rgba(0,0,0,.35)] ring-1 ring-black/5 ${cardW}`}>
       <div className="relative">
         {c.image}
-        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-md bg-black/75 px-2 py-1 text-[12.5px] font-medium text-white"><Clock className="h-3.5 w-3.5 text-[#F4D35E]" /> {c.duration}</span>
+        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-md bg-black/75 px-2 py-1 text-[12.5px] font-medium text-white"><Clock className="h-3.5 w-3.5 text-white" /> {c.duration}</span>
         {c.save && <span className="absolute right-3 top-3"><SaveButton slug={c.save} variant="icon" /></span>}
       </div>
       <div className="flex flex-1 flex-col px-4 pb-4 pt-3.5">
@@ -99,15 +99,15 @@ function PackageCard({ c }: { c: CardData }) {
           ))}
         </ul>
         <p className="mt-3 flex items-start gap-1.5 border-y border-dashed border-line py-2.5 text-[13px] text-ink">
-          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2E2A7A]" />
-          <span><b className="font-bold text-[#2E2A7A]">{c.routeLabel}:</b> {c.route}</span>
+          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1A5FA8]" />
+          <span><b className="font-bold text-[#1A5FA8]">{c.routeLabel}:</b> {c.route}</span>
         </p>
         <p className="mt-2 text-[13px] text-muted">{c.price ?? 'Price on request'}</p>
         <div className="mt-auto grid grid-cols-2 gap-2 pt-3">
-          <a href={waLink(c.enquiry)} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#F9CB1C] px-3 py-2.5 text-[14px] font-semibold text-ink transition hover:brightness-95">
+          <a href={waLink(c.enquiry)} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-forest px-2 py-2.5 text-[14px] font-semibold text-white transition hover:bg-forest-deep">
             <PhoneCall className="h-4 w-4" /> Enquire Now
           </a>
-          <Link to={c.exploreTo} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2E2A7A] px-3 py-2.5 text-[14px] font-semibold text-white transition hover:bg-[#3A3594]">
+          <Link to={c.exploreTo} className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#1A5FA8] px-2 py-2.5 text-[14px] font-semibold text-white transition hover:bg-[#164F8C]">
             Explore <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -207,10 +207,10 @@ export function TalkToExpert({ expertImg = '/img/expert.png' }: { expertImg?: st
   };
 
   return (
-    <section aria-labelledby="expert-title" className="mt-14 overflow-hidden bg-[#FBEBD7] md:mt-20 md:pt-10">
+    <section aria-labelledby="expert-title" className="mt-14 overflow-hidden bg-[#EAF4FA] md:mt-20 md:pt-10">
       <div className={`${wrap} grid grid-cols-1 items-center gap-6 md:grid-cols-2`}>
         <div className="min-w-0 py-10 text-center md:pb-12 md:pt-2">
-          <h2 id="expert-title" className="text-[30px] font-bold tracking-tight text-[#2B2240] sm:text-[36px]">Talk to Our Expert</h2>
+          <h2 id="expert-title" className="text-[30px] font-bold tracking-tight text-ink sm:text-[36px]">Talk to Our Expert</h2>
           <p className="mt-1 text-[16px] text-ink-soft">Our travel experts are just one call away.</p>
           {done ? (
             <p role="status" className="mx-auto mt-7 flex max-w-md items-start gap-2 rounded-xl bg-white px-4 py-3 text-left text-[15px] text-ink shadow-sm">
@@ -218,7 +218,7 @@ export function TalkToExpert({ expertImg = '/img/expert.png' }: { expertImg?: st
             </p>
           ) : (
             <form onSubmit={submit} noValidate className="mx-auto mt-6 max-w-md">
-              <label htmlFor="expert-phone" className="block text-[15px] font-bold text-[#2B2240]">Enter Your Mobile Number</label>
+              <label htmlFor="expert-phone" className="block text-[15px] font-bold text-ink">Enter Your Mobile Number</label>
               <div className={`mt-2.5 flex items-center overflow-hidden rounded-md border bg-white shadow-sm ${err ? 'border-red-500' : 'border-[#9A9AA5]'}`}>
                 <label className="relative flex shrink-0 items-center gap-1 pl-3 pr-1 text-[20px]">
                   <span aria-hidden>{flag}</span>
@@ -231,11 +231,11 @@ export function TalkToExpert({ expertImg = '/img/expert.png' }: { expertImg?: st
                   className="h-12 min-w-0 flex-1 bg-transparent px-2 text-[16px] text-ink outline-none" />
               </div>
               {err && <p id="expert-err" className="mt-1.5 text-left text-sm font-semibold text-red-700">{err}</p>}
-              <button type="submit" className="mt-4 rounded-md bg-[#D7262E] px-8 py-3 text-[16px] font-semibold text-white shadow-sm transition hover:bg-[#BC1F27]">Submit</button>
+              <button type="submit" className="mt-4 rounded-md bg-forest px-8 py-3 text-[16px] font-semibold text-white shadow-sm transition hover:bg-forest-deep">Submit</button>
             </form>
           )}
           <p className="mt-6 text-[16px] text-ink">Or click to call directly:</p>
-          <a href={`tel:+${WHATSAPP_NUMBER}`} className="mt-1 block text-[28px] font-bold tracking-tight text-[#2B2240] hover:text-[#D7262E] sm:text-[34px]">{WHATSAPP_DISPLAY}</a>
+          <a href={`tel:+${WHATSAPP_NUMBER}`} className="mt-1 block text-[28px] font-bold tracking-tight text-ink hover:text-forest-deep sm:text-[34px]">{WHATSAPP_DISPLAY}</a>
           <a href={waLink('Hello Mountain Planet Nepal, I would like to talk to an expert.')} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#1DA851] hover:underline"><WhatsAppIcon className="h-4 w-4" /> or chat on WhatsApp</a>
         </div>
 

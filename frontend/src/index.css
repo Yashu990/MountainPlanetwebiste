@@ -208,3 +208,57 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
   .progress-run { animation: none; transform: scaleX(1); }
   html { scroll-behavior: auto; }
 }
+
+/* home hero: the slide title fades up when the photo changes */
+@keyframes hero-caption-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.hero-caption-in { animation: hero-caption-in .7s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .hero-caption-in { animation: none; } }
+
+/* home page header floating over the hero photo (desktop) */
+@keyframes hdr-drop { from { transform: translateY(-100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { header { animation: none !important; } }
+.hdr-over { text-shadow: 0 1px 8px rgb(0 0 0 / .35); }
+.hdr-over .text-ink, .hdr-over .text-ink-soft, .hdr-over .text-\[\#1A5FA8\] { color: #fff; }
+.hdr-over .text-muted { color: rgb(255 255 255 / .78); }
+.hdr-over .text-accent-deep { color: #FFD08A; }
+.hdr-over .text-\[\#C2530C\] { color: #FFB27A; }
+.hdr-over .bg-white, .hdr-over .bg-sky\/60 { background-color: transparent; }
+.hdr-over .border-line { border-color: rgb(255 255 255 / .35); }
+.hdr-over .ring-\[\#1A5FA8\]\/40 { --tw-ring-color: rgb(255 255 255 / .55); }
+.hdr-over .hover\:bg-canvas:hover, .hdr-over .lg\:hover\:bg-canvas:hover, .hdr-over .hover\:bg-sky\/60:hover, .hdr-over .hover\:bg-\[\#FFF4EA\]:hover { background-color: rgb(255 255 255 / .14); }
+.hdr-over .hover\:text-\[\#1A5FA8\]:hover { color: #CFE6FF; }
+
+/* Ask MP avatar: gentle bob */
+@keyframes mp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+.mp-bob { animation: mp-bob 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mp-bob { animation: none; } }
+
+/* ---------- motion polish (all of it is switched off for reduced motion) ---------- */
+/* hero: eyebrow fades in, title words rise one by one, the search bar floats up on first load */
+@keyframes hero-word { from { opacity: 0; transform: translateY(.45em); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes hero-eyebrow { from { opacity: 0; letter-spacing: .5em; } to { opacity: 1; letter-spacing: .25em; } }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(28px) scale(.98); } to { opacity: 1; transform: none; } }
+.hero-word { display: inline-block; white-space: pre; animation: hero-word .8s cubic-bezier(.2,.7,.2,1) both; }
+.hero-eyebrow { animation: hero-eyebrow 1s ease-out both; }
+.hero-rise { animation: hero-rise 1s cubic-bezier(.2,.7,.2,1) .35s both; }
+/* "scroll" hint at the bottom of the hero */
+@keyframes scroll-dot { 0% { opacity: 0; transform: translate(-50%, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 12px); } }
+@keyframes scroll-cue-in { from { opacity: 0; } to { opacity: 1; } }
+.scroll-cue { animation: scroll-cue-in 1s ease-out 1.4s both; transition: color .2s; }
+.scroll-cue:hover { color: #fff; }
+.scroll-cue-dot { animation: scroll-dot 1.8s ease-in-out infinite; }
+/* cards: lift a little and slowly zoom the photo on hover */
+main a.group:has(img.object-cover), main article.group:has(img.object-cover) { transition: transform .45s cubic-bezier(.2,.7,.2,1), box-shadow .45s; }
+main a.group:has(img.object-cover):hover, main article.group:has(img.object-cover):hover { transform: translateY(-5px); box-shadow: 0 22px 40px -22px rgba(14,51,80,.45); }
+main .group img.object-cover { transition: transform 1s cubic-bezier(.2,.7,.2,1); }
+main .group:hover img.object-cover { transform: scale(1.07); }
+/* section titles: a short green line that draws in when the title scrolls into view */
+.title-line::after { content: ''; display: block; width: 64px; height: 3px; margin: 14px auto 0; border-radius: 3px; background: linear-gradient(90deg, var(--color-forest), var(--color-accent)); }
+@supports (animation-timeline: view()) {
+  @keyframes title-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .title-line::after { animation: title-line linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-word, .hero-eyebrow, .hero-rise, .scroll-cue, .scroll-cue-dot, .title-line::after { animation: none !important; }
+  main a.group, main article.group, main .group img.object-cover { transition: none !important; transform: none !important; }
+}

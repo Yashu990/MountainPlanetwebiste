@@ -3,7 +3,7 @@ import type { ComponentType, ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Heart, Sparkles, X, Mail, MapPin, Plus, ArrowRight, Plane, Luggage, BedDouble, Car, Compass, BookOpen, House, Trees, ChevronRight, Camera, Headset, Landmark, Mountain, CircleUser, Store,
+  Heart, Sparkles, X, Mail, MapPin, Plus, ArrowRight, Plane, Luggage, BedDouble, Car, Compass, BookOpen, House, Trees, ChevronRight,  Landmark, Mountain, CircleUser, Store,
 } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { useAuth } from '../lib/auth';
@@ -25,14 +25,6 @@ const primary: { label: string; to: string; icon: Icon; tone: IconTone }[] = [
   { label: 'Activities', to: '/activities', icon: Compass, tone: 'activities' },
   { label: 'Destinations', to: '/destinations', icon: MapPin, tone: 'destinations' },
   { label: 'Heritage', to: '/heritage', icon: Landmark, tone: 'heritage' },
-];
-
-/** Top-row help links (desktop), each with a short sub-line. */
-const utilities: { label: string; sub: string; to?: string; href?: string; icon: Icon }[] = [
-  { label: 'Saved trips', sub: 'Your shortlist', to: '/saved', icon: Heart },
-  { label: 'Travel guides', sub: 'Seasons, permits, tips', to: '/explore?cat=Guides', icon: BookOpen },
-  { label: 'Traveller stories', sub: 'From our guests', to: '/stories', icon: Camera },
-  { label: 'Support', sub: WHATSAPP_DISPLAY, href: waLink('Hello Mountain Planet Nepal, I have a question.'), icon: Headset },
 ];
 
 /** Everything else lives in the menu. */
@@ -85,6 +77,15 @@ function MenuBody({ onNavigate, compact }: { onNavigate: () => void; compact?: b
         <Link to="/stories" onClick={onNavigate} aria-current={isActive('/stories') ? 'page' : undefined} className={`${item} ${isActive('/stories') ? activeItem : ''}`}>
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-forest-deep ring-1 ring-line"><BookOpen className="h-[17px] w-[17px]" /></span>
           <span className="min-w-0"><span className={label}>Stories</span><span className={desc}>From people who travelled with us</span></span>
+        </Link>
+      ),
+    },
+    {
+      key: 'guides',
+      node: (
+        <Link to="/explore?cat=Guides" onClick={onNavigate} className={item}>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-forest-deep ring-1 ring-line"><Compass className="h-[17px] w-[17px]" /></span>
+          <span className="min-w-0"><span className={label}>Travel guides</span><span className={desc}>Seasons, permits and tips</span></span>
         </Link>
       ),
     },
@@ -282,58 +283,31 @@ export default function Header() {
   // only pages that live in the menu alone (everything else has its own tab in the header)
   const menuActive = ['/stories'].some(isActive);
   const close = () => setOpen(false);
+  // home page on desktop: the header floats over the hero photo, then turns solid white once the page scrolls
+  const over = pathname === '/' && wide;
+  const glass = over && !scrolled && !open;
 
   return (
     <>
-      {/* desktop top row: logo, help links and the main call to action (scrolls away) */}
-      <div className="hidden border-b border-line bg-white lg:block">
-        <div className="mx-auto flex h-[74px] w-full max-w-[1220px] items-center gap-6 px-6">
+      {/* one bar: logo, service tabs, menu and actions (desktop) / compact bar (phones) */}
+      <header className={`${over ? 'fixed inset-x-0 top-0' : 'sticky top-0'} z-50 border-b transition-[background-color,box-shadow,border-color] duration-300 ${glass ? 'hdr-over border-transparent bg-transparent text-white' : `bg-white text-ink ${scrolled || open ? 'border-transparent shadow-[0_6px_20px_-12px_rgba(38,55,70,.35)]' : 'border-line'}`}`}>
+        <div className="relative mx-auto flex h-16 w-full max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:h-[76px] lg:gap-4 xl:gap-6">
           <Link to="/" className="flex shrink-0 items-center" aria-label="Mountain Planet Nepal — home">
-            <img src="/logo-full-dark.webp" alt="Mountain Planet — Heaven is a myth, Himalayas are real" width="900" height="593" className="h-[56px] w-auto" />
-          </Link>
-          <nav aria-label="Help and your trips" className="ml-auto flex items-center gap-1">
-            {utilities.map(({ label, sub, to, href, icon: I }) => {
-              const inner = (
-                <>
-                  <I className="h-[18px] w-[18px] shrink-0 text-accent-deep" />
-                  <span className="whitespace-nowrap leading-tight"><b className="block text-[13.5px] font-semibold text-ink">{label}</b><span className="hidden text-[11.5px] text-muted xl:block">{sub}</span></span>
-                </>
-              );
-              const cls = `${to === '/stories' ? 'hidden min-[1340px]:flex' : to?.startsWith('/explore') ? 'hidden xl:flex' : 'flex'} items-center gap-2 rounded-lg px-3 py-1.5 transition hover:bg-canvas`;
-              return href
-                ? <a key={label} href={href} target="_blank" rel="noreferrer" className={cls}>{inner}</a>
-                : <Link key={label} to={to!} className={`${cls} ${isActive(to!) ? 'bg-sky/60' : ''}`}>{inner}</Link>;
-            })}
-          </nav>
-          <Link to="/partner" className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-[#EE6A12] px-4 py-2 text-sm font-bold text-[#C2530C] transition hover:bg-[#FFF4EA] ${isActive('/partner') ? 'bg-[#FFF4EA]' : ''}`}>
-            <Store className="h-4 w-4" /> Partner with us
-          </Link>
-          <AccountButton />
-          <Link to="/plan" className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#1A5FA8] to-[#2A86D6] px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_18px_-10px_rgba(26,95,168,.9)] transition hover:brightness-110 ${isActive('/plan') ? 'ring-2 ring-[#2A86D6]/40 ring-offset-2' : ''}`}>
-            Plan your trip <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </div>
-
-      {/* service tabs row (desktop) / compact bar (phones); this part stays on screen */}
-      <header className={`sticky top-0 z-50 border-b bg-white text-ink transition-shadow duration-300 ${scrolled || open ? 'border-transparent shadow-[0_6px_20px_-12px_rgba(38,55,70,.35)]' : 'border-line'}`}>
-        <div className="relative mx-auto flex h-16 w-full max-w-[1220px] items-center gap-3 px-4 sm:px-6 lg:h-[52px]">
-          <Link to="/" className="flex shrink-0 items-center lg:hidden" aria-label="Mountain Planet Nepal — home">
-            <img src="/logo-full-dark.webp" alt="Mountain Planet — Heaven is a myth, Himalayas are real" width="900" height="593" className="h-11 w-auto" />
+            <img src={glass ? '/logo-full.webp' : '/logo-full-dark.webp'} alt="Mountain Planet — Heaven is a myth, Himalayas are real" width="900" height="593" className="h-11 w-auto lg:h-[54px]" />
           </Link>
 
-          <nav aria-label="Main menu" className="-ml-3 hidden h-full items-stretch lg:flex">
+          <nav aria-label="Main menu" className="hidden h-full items-stretch lg:flex">
             {primary.map(({ label, to, icon: I, tone }) => (
               <NavLink
                 key={to}
                 to={to}
                 className={({ isActive: a }) =>
-                  `group relative flex items-center gap-1.5 px-1.5 text-[13.5px] font-semibold transition xl:gap-2 xl:px-2.5 xl:text-[14.5px] ${a ? 'text-[#1A5FA8]' : 'text-ink hover:text-[#1A5FA8]'}`
+                  `group relative flex items-center gap-1.5 whitespace-nowrap px-1.5 text-[13.5px] font-semibold transition xl:px-2.5 xl:text-[14.5px] 2xl:px-2 ${a ? 'text-[#1A5FA8]' : 'text-ink hover:text-[#1A5FA8]'}`
                 }
               >
                 {({ isActive: a }) => (
                   <>
-                    <ServiceIcon icon={I} tone={tone} size={28} active={a} />
+                    <span className={`hidden rounded-[8px] 2xl:block ${glass ? 'bg-white/95 shadow-sm' : ''}`}><ServiceIcon icon={I} tone={tone} size={26} active={a} /></span>
                     {label}
                     {a && <motion.span layoutId="nav-line" className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-[#1A5FA8]" />}
                   </>
@@ -342,7 +316,7 @@ export default function Header() {
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-0">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <span className="lg:hidden"><SavedLink /></span>
             <span className="lg:hidden"><AccountButton compact /></span>
 
@@ -358,11 +332,18 @@ export default function Header() {
               }`}
             >
               <MenuGlyph open={open} />
-              <span className="hidden lg:inline">More</span>
+              <span className="hidden xl:inline">More</span>
               {menuActive && !open && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-forest" aria-hidden="true" />}
             </button>
 
-            <Link to="/plan" className="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#1A5FA8] to-[#2A86D6] px-5 py-2.5 text-sm font-bold text-white sm:inline-flex lg:hidden">
+            <span className="hidden lg:contents">
+              <Link to="/partner" title="Partner with us" className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-[#EE6A12] px-2.5 py-2 text-sm xl:px-3.5 font-bold text-[#C2530C] transition hover:bg-[#FFF4EA] ${isActive('/partner') ? 'bg-[#FFF4EA]' : ''}`}>
+                <Store className="h-4 w-4" /><span className="hidden xl:inline">Partner</span><span className="hidden min-[1800px]:inline">with us</span>
+              </Link>
+              <span className="min-[1800px]:hidden"><AccountButton compact /></span>
+              <span className="hidden min-[1800px]:contents"><AccountButton /></span>
+            </span>
+            <Link to="/plan" className={`hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#1A5FA8] to-[#2A86D6] px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_18px_-10px_rgba(26,95,168,.9)] transition hover:brightness-110 sm:inline-flex ${isActive('/plan') ? 'lg:ring-2 lg:ring-[#2A86D6]/40 lg:ring-offset-2' : ''}`}>
               Plan your trip <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

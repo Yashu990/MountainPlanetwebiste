@@ -1,3 +1,4 @@
+import { HOME_SLIDES } from '../HeroSlides';
 /**
  * Travel-portal style home sections: compact, card-based, sans-serif headings.
  * Everything shown here comes from the site's own data (tours, destinations, services):
@@ -45,7 +46,7 @@ export function PortalHero() {
 
       {/* tablets and desktop: the blue search band */}
       <div className="hidden md:block">
-        <BookingWidget overlap={false} portal fixed bg="/img/hero/poonhill-panorama.jpg" heading="Holidays in Nepal, planned by locals" />
+        <BookingWidget overlap={false} portal fixed bg="/img/hero/poonhill-panorama.jpg" heading="Holidays in Nepal, planned by locals" slides={HOME_SLIDES} />
         {/* light strip of extra links under the band */}
         <nav aria-label="More ways to plan" className="border-b border-line bg-white">
           <ul className={`${wrap} no-scrollbar flex items-center gap-6 overflow-x-auto py-2.5`}>

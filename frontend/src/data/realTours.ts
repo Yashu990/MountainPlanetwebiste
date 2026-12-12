@@ -553,7 +553,7 @@ export const realTours: Tour[] = [
       "Jungle activities in Chitwan as per the program.",
       "Entrance fees and National park tickets as per the program.",
       "TIMS card and ACAP (Annapurna Conservation Area Permit)",
-      "An English-guide for sightseeing in cities as per the program.",
+      "An English-speaking guide for sightseeing in cities as per the program.",
       "English-speaking local guide for trekking in the Annapurna region.",
       "One porter for the group during the trek.",
       "Transfer in an AC Car for sightseeing in cities, Local jeep for pickup and drop off for trekking as per the program.",
@@ -687,7 +687,7 @@ export const realTours: Tour[] = [
       "Accommodation in a 4-star hotel in Kathmandu with breakfast (3 nights, single room)",
       "Accommodation on the trek in lodges with breakfast (7 nights, single room)",
       "All transfers and jeep rides are according to the program.",
-      "Services of an English-guide for the entire trek",
+      "Services of an English-speaking guide for the entire trek",
       "Services of a porter for the entire trek",
       "All permits required for trekking in Nepal.",
       "Permit for entry into Langtang National Park"
@@ -737,7 +737,7 @@ export const realTours: Tour[] = [
       {
         "day": "Day 1",
         "title": "Fly to Pokhara, drive to Pitam Deurali, trek to Rest Camp",
-        "detail": "After breakfast, transfer to the local airport. Early flight (08:30) Kathmandu – Pokhara (25 min). Arrival in Pokhara (830 m) and meeting with the local English-guide at the airport. Transfer by jeep (2 hours) from the airport to the village of Pitam Deurali (2100 m). You can have lunch in the village, then trek (4 hours) through the Forest Camp (2600 m) to Rest Camp (2650 m). Overnight in a lodge at Rest Camp."
+        "detail": "After breakfast, transfer to the local airport. Early flight (08:30) Kathmandu – Pokhara (25 min). Arrival in Pokhara (830 m) and meeting with the local English-speaking guide at the airport. Transfer by jeep (2 hours) from the airport to the village of Pitam Deurali (2100 m). You can have lunch in the village, then trek (4 hours) through the Forest Camp (2600 m) to Rest Camp (2650 m). Overnight in a lodge at Rest Camp."
       },
       {
         "day": "Day 2",

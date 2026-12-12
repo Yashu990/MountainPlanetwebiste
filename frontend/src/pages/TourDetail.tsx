@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Share2, CalendarDays, Mountain, Gauge, Sun, Users, Check, X, Sparkles, MapPin, ChevronRight, ChevronDown, ShieldCheck, BedDouble } from 'lucide-react';
 import { getTour, tours, notIncluded } from '../data/tours';
 import CustomiseTrip, { openCustomise } from '../components/CustomiseTrip';
+import TourReviews from '../components/TourReviews';
 import { SaveButton } from '../components/PinCard';
 import { WhatsAppButton } from '../components/WhatsApp';
 import { Title, Rail, TourCard } from '../components/portal';
@@ -16,6 +17,7 @@ const SECTIONS = [
   { id: 'itinerary', label: 'Itinerary' },
   { id: 'hotels', label: 'Hotels' },
   { id: 'inclusions', label: 'Included / not included' },
+  { id: 'reviews', label: 'Reviews' },
   { id: 'customise', label: 'Customise' },
 ];
 
@@ -224,6 +226,8 @@ export default function TourDetail() {
             </div>
             <p className="mt-4 text-xs text-muted">Want something from the right-hand list added? Ask for it in the customise form below.</p>
           </section>
+
+          <TourReviews slug={tour.slug} title={tour.title} className={`${card} scroll-mt-36`} />
 
           <CustomiseTrip tour={tour} />
         </div>

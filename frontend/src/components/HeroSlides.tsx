@@ -2,7 +2,8 @@
 // each slide has a small coloured line, a big title and an optional "View trip" link.
 // The search bar itself is not part of this file and never moves.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 
 export interface HeroSlide {
   img: string;
@@ -36,15 +37,23 @@ export function useAutoSlide(count: number, paused: boolean) {
 }
 
 /** Stacked photos that cross-fade; only the first loads eagerly. */
-export function SlideBackdrop({ slides, index }: { slides: HeroSlide[]; index: number }) {
+export function SlideBackdrop({ slides, index, pinRef }: { slides: HeroSlide[]; index: number; pinRef?: RefObject<HTMLDivElement | null> }) {
   const [loaded, setLoaded] = useState(1);
   useEffect(() => { const id = window.setTimeout(() => setLoaded(slides.length), 1200); return () => window.clearTimeout(id); }, [slides.length]);
+  // while the hero is held on screen (desktop), scrolling slowly zooms the whole photo in; then the page scrolls on
+  const calm = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: pinRef, offset: ['start start', 'end end'] });
+  const zoom = useTransform(scrollYProgress, [0, 1], [1, 1.25]);
+  const dim = useTransform(scrollYProgress, [0.55, 1], [0, 0.3]);
   return (
     <div className="absolute inset-0" aria-hidden>
+      <motion.div className="absolute inset-0 origin-center will-change-transform" style={calm ? undefined : { scale: zoom }}>
       {slides.slice(0, Math.max(loaded, index + 1)).map((s, k) => (
         <img key={s.img} src={s.img} alt="" fetchPriority={k === 0 ? 'high' : 'low'} decoding="async"
           className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] ease-out motion-reduce:transition-none ${k === index ? 'scale-105 opacity-100 duration-[1200ms,7000ms]' : 'scale-100 opacity-0 duration-[1200ms,0ms]'}`} />
       ))}
+      </motion.div>
+      {!calm && <motion.div className="absolute inset-0 bg-[#0B2236]" style={{ opacity: dim }} />}
       {/* dark at the top and bottom so the title and the search bar stay readable on bright photos */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-[#0E3350]/75" />
       {/* soft shade under the floating menu, part of the photo (no hard edge) */}

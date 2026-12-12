@@ -253,6 +253,7 @@ export default function BookingWidget({ initial = 'packages', overlap = true, pr
   const [slide] = useAutoSlide(slides?.length ?? 0, heroPaused);
   // home hero: a slimmer, pill-shaped search bar
   const pill = !!slides?.length;
+  const pinRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<ServiceId>(initial);
   const auth = useAuth();
   // flights: one way or round trip (Return date only shows for round trips)
@@ -520,20 +521,16 @@ export default function BookingWidget({ initial = 'packages', overlap = true, pr
       <section aria-label={title ?? 'Search and enquire'} className="relative z-20">
         <datalist id="mp-places">{PLACES.map((p) => <option key={p} value={p} />)}</datalist>
         <datalist id="mp-airports">{AIRPORTS.map((p) => <option key={p} value={p} />)}</datalist>
-        <div className={`relative overflow-hidden ${bare ? 'pb-8 pt-1 sm:pb-10' : slides?.length ? 'bg-[#0E3350] pb-10 pt-16 sm:pb-14 sm:pt-24 lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center lg:pb-16 lg:pt-[110px]' : bg ? 'bg-[#0E3350] pb-10 pt-14 sm:pb-12 sm:pt-20' : 'bg-gradient-to-r from-[#1A5FA8] via-[#2A7FCC] to-[#45AFE6] pb-6 pt-4 sm:pb-7 sm:pt-5'}`}>
-          {slides?.length ? <SlideBackdrop slides={slides} index={slide} /> : bg && (
+        {/* home hero on desktop: the photo is held on screen while it zooms, then the page scrolls on */}
+        <div ref={pinRef} className={pill ? 'lg:h-[175svh]' : ''}>
+        <div className={`relative overflow-hidden ${bare ? 'pb-8 pt-1 sm:pb-10' : slides?.length ? 'bg-[#0E3350] pb-10 pt-16 sm:pb-14 sm:pt-24 lg:sticky lg:top-0 lg:flex lg:h-[100svh] lg:flex-col lg:justify-center lg:pb-16 lg:pt-[110px]' : bg ? 'bg-[#0E3350] pb-10 pt-14 sm:pb-12 sm:pt-20' : 'bg-gradient-to-r from-[#1A5FA8] via-[#2A7FCC] to-[#45AFE6] pb-6 pt-4 sm:pb-7 sm:pt-5'}`}>
+          {slides?.length ? <SlideBackdrop slides={slides} index={slide} pinRef={pinRef} /> : bg && (
             <>
               <img src={bg} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
               {/* blue tint keeps the portal look and the white text readable */}
               <div className="absolute inset-0 bg-gradient-to-r from-[#0F4C8A]/85 via-[#1A5FA8]/55 to-[#2A86D6]/25" aria-hidden />
               <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#0E3350]/60 to-transparent" aria-hidden />
             </>
-          )}
-          {pill && (
-            <a href="#offers-title" aria-label="Scroll down" className="scroll-cue absolute bottom-7 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-white/80 lg:flex">
-              <span className="relative block h-9 w-[22px] rounded-full border-2 border-white/70"><span className="scroll-cue-dot absolute left-1/2 top-1.5 h-2 w-1 -translate-x-1/2 rounded-full bg-white" /></span>
-              Scroll
-            </a>
           )}
           <div className="relative mx-auto w-full max-w-[1220px] px-3 sm:px-6">
             {slides?.length ? <SlideCaption slides={slides} index={slide} /> : null}
@@ -633,6 +630,7 @@ export default function BookingWidget({ initial = 'packages', overlap = true, pr
               <p className="mt-3 flex items-start gap-1.5 text-[12.5px] text-white/85"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {t.hint} Nothing is booked until you confirm.</p>
             )}
           </div>
+        </div>
         </div>
 
         {(phase !== 'form' || errorList.length > 0) && (

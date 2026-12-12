@@ -241,12 +241,6 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 .hero-word { display: inline-block; white-space: pre; animation: hero-word .8s cubic-bezier(.2,.7,.2,1) both; }
 .hero-eyebrow { animation: hero-eyebrow 1s ease-out both; }
 .hero-rise { animation: hero-rise 1s cubic-bezier(.2,.7,.2,1) .35s both; }
-/* "scroll" hint at the bottom of the hero */
-@keyframes scroll-dot { 0% { opacity: 0; transform: translate(-50%, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 12px); } }
-@keyframes scroll-cue-in { from { opacity: 0; } to { opacity: 1; } }
-.scroll-cue { animation: scroll-cue-in 1s ease-out 1.4s both; transition: color .2s; }
-.scroll-cue:hover { color: #fff; }
-.scroll-cue-dot { animation: scroll-dot 1.8s ease-in-out infinite; }
 /* cards: lift a little and slowly zoom the photo on hover */
 main a.group:has(img.object-cover), main article.group:has(img.object-cover) { transition: transform .45s cubic-bezier(.2,.7,.2,1), box-shadow .45s; }
 main a.group:has(img.object-cover):hover, main article.group:has(img.object-cover):hover { transform: translateY(-5px); box-shadow: 0 22px 40px -22px rgba(14,51,80,.45); }
@@ -259,6 +253,6 @@ main .group:hover img.object-cover { transform: scale(1.07); }
   .title-line::after { animation: title-line linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-word, .hero-eyebrow, .hero-rise, .scroll-cue, .scroll-cue-dot, .title-line::after { animation: none !important; }
+  .hero-word, .hero-eyebrow, .hero-rise, .title-line::after { animation: none !important; }
   main a.group, main article.group, main .group img.object-cover { transition: none !important; transform: none !important; }
 }

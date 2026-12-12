@@ -226,12 +226,17 @@ export default function Header() {
   const isActive = useIsActive();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40);
+      // home hero is held for 75% of a screen while it zooms; the header turns white once it starts to leave
+      setPastHero(window.scrollY > window.innerHeight * 0.8);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -285,7 +290,7 @@ export default function Header() {
   const close = () => setOpen(false);
   // home page on desktop: the header floats over the hero photo, then turns solid white once the page scrolls
   const over = pathname === '/' && wide;
-  const glass = over && !scrolled && !open;
+  const glass = over && !pastHero && !open;
 
   return (
     <>

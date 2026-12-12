@@ -235,7 +235,7 @@ export default function Header() {
     const onScroll = () => {
       setScrolled(window.scrollY > 40);
       // home hero is held for 75% of a screen while it zooms; the header turns white once it starts to leave
-      setPastHero(window.scrollY > window.innerHeight * 0.8);
+      setPastHero(window.scrollY > window.innerHeight * (window.innerWidth >= 1024 ? 0.8 : 0.45));
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -288,8 +288,8 @@ export default function Header() {
   // only pages that live in the menu alone (everything else has its own tab in the header)
   const menuActive = ['/stories'].some(isActive);
   const close = () => setOpen(false);
-  // home page on desktop: the header floats over the hero photo, then turns solid white once the page scrolls
-  const over = pathname === '/' && wide;
+  // home page: the header floats over the hero photo, then turns solid white once the hero starts to leave
+  const over = pathname === '/';
   const glass = over && !pastHero && !open;
 
   return (

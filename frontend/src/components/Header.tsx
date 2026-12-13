@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { useAuth } from '../lib/auth';
-import ServiceIcon from './ServiceIcon';
 import type { IconTone } from '../lib/iconTones';
 import { CONTACT } from '../data/tours';
 import { waLink, WHATSAPP_DISPLAY, FLIGHT_ROUTES } from '../data/services';
@@ -302,7 +301,7 @@ export default function Header() {
           </Link>
 
           <nav aria-label="Main menu" className="hidden h-full items-stretch lg:flex">
-            {primary.map(({ label, to, icon: I, tone }) => (
+            {primary.map(({ label, to }) => (
               <NavLink
                 key={to}
                 to={to}
@@ -312,7 +311,6 @@ export default function Header() {
               >
                 {({ isActive: a }) => (
                   <>
-                    <span className={`hidden rounded-[8px] 2xl:block ${glass ? 'bg-white/95 shadow-sm' : ''}`}><ServiceIcon icon={I} tone={tone} size={26} active={a} /></span>
                     {label}
                     {a && <motion.span layoutId="nav-line" className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-[#1A5FA8]" />}
                   </>
@@ -343,13 +341,13 @@ export default function Header() {
 
             <span className="hidden lg:contents">
               <Link to="/partner" title="Partner with us" className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-[#EE6A12] px-2.5 py-2 text-sm xl:px-3.5 font-bold text-[#C2530C] transition hover:bg-[#FFF4EA] ${isActive('/partner') ? 'bg-[#FFF4EA]' : ''}`}>
-                <Store className="h-4 w-4" /><span className="hidden xl:inline">Partner</span><span className="hidden min-[1800px]:inline">with us</span>
+                <span>Partner</span><span className="hidden min-[1800px]:inline">with us</span>
               </Link>
               <span className="min-[1800px]:hidden"><AccountButton compact /></span>
               <span className="hidden min-[1800px]:contents"><AccountButton /></span>
             </span>
             <Link to="/plan" className={`hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#1A5FA8] to-[#2A86D6] px-5 py-2.5 text-sm font-bold text-white shadow-[0_8px_18px_-10px_rgba(26,95,168,.9)] transition hover:brightness-110 sm:inline-flex ${isActive('/plan') ? 'lg:ring-2 lg:ring-[#2A86D6]/40 lg:ring-offset-2' : ''}`}>
-              Plan your trip <ArrowRight className="h-4 w-4" />
+              Plan your trip
             </Link>
           </div>
 
